@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>言葉の地図 — 上位語から下位語へ広がるサンバースト図</title>
+<meta name="description" content="言葉の地図 — 上位語から下位語へ広がるサンバースト図">
+<meta property="og:type" content="website">
+<meta property="og:title" content="言葉の地図">
+<meta property="og:description" content="上位語から下位語へ広がるサンバースト図">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/wnsunburst.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/wnsunburst.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8;
+    --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9;
+    --frontier:#ffd24a; --current:#ff6b6b; --path:#4ade80; --goal:#c084fc; --visited:#2f5d8a;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+         background:var(--bg); color:var(--text); line-height:1.6; }
+  header { padding:16px 24px; border-bottom:1px solid var(--line);
+           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header .sub { color:var(--muted); font-size:13px; }
+  header .lnks { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
+  header .lnk { display:inline-flex; align-items:center; gap:6px;
+    background:var(--panel2); color:var(--accent); border:1px solid var(--line);
+    border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; text-decoration:none; }
+  header .lnk:hover { border-color:var(--accent); background:var(--panel); }
+  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
+
+  .controls { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
+  .field { display:flex; flex-direction:column; gap:5px; }
+  .field label { font-size:11px; color:var(--muted); letter-spacing:.04em; }
+  select, input[type=text], button { font-family:inherit; }
+  select, input[type=text] { background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 10px; font-size:14px; }
+  input[type=text] { width:170px; }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer; }
+  button:hover:not(:disabled) { border-color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .msg { font-size:13px; color:#c0392b; min-height:18px; margin:-6px 0 8px; }
+
+  .crumbs { display:flex; flex-wrap:wrap; gap:4px; align-items:center; font-size:13px; color:var(--muted); margin-bottom:10px; min-height:28px; }
+  .chip { display:inline-block; padding:1px 10px; border-radius:999px; background:var(--panel2); border:1px solid var(--line);
+    color:var(--text); font-size:13px; cursor:pointer; }
+  .chip:hover { border-color:var(--accent); color:var(--accent); background:#fff; }
+  .chip.cur { background:var(--accent); border-color:var(--accent); color:#fff; cursor:default; }
+
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:16px; align-items:start; }
+  @media (max-width:920px) { .layout { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
+  .stage { padding:8px; }
+  #cv { display:block; width:min(100%,80vh); aspect-ratio:1/1; margin:0 auto; border-radius:8px; background:#f7f9fc; }   /* 高さを max-height で縮めると絵が潰れるので、幅の側で制限する */
+  .info h3 { margin:0; font-size:20px; }
+  .info .syn { font-size:13px; color:var(--muted); margin:2px 0 8px; }
+  .info dl { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; margin:0 0 10px; font-size:13px; }
+  .info dt { color:var(--muted); } .info dd { margin:0; }
+  .info .sec { font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  .chips { display:flex; flex-wrap:wrap; gap:5px; }
+  .note { font-size:12px; color:var(--muted); }
+  .legend { font-size:12px; color:var(--muted); margin:6px 4px 0; }
+  #loading { padding:40px; text-align:center; color:var(--muted); }
+  .err { color:#c0392b; }
+  footer.lic { max-width:1180px; margin:0 auto; padding:0 24px 40px; font-size:12px; color:var(--muted); line-height:1.7; }
+  footer.lic a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>言葉の地図（サンバースト図）</h1>
+  <span class="sub">中心から外へ、上位語（広い意味）→ 下位語（具体的な意味）と広がるサンバースト図。クリックで拡大</span>
+  <span class="lnks">
+    <a class="lnk" href="wnsugoroku.html">🎲 ワードすごろく</a>
+    <a class="lnk" href="wnlca.html">🌳 共通のご先祖さま</a>
+    <a class="lnk" href="wn.html">📖 辞書引き</a>
+    <a class="lnk" href="https://note.com/kkuramitsu/n/n61de05bd9aca" target="_blank" rel="noopener">📝 講義ノート</a>
+  </span>
+</header>
+
+<div class="wrap">
+  <div class="controls">
+    <div class="field"><label>語を探す（名詞）</label>
+      <div style="display:flex;gap:6px"><input type="text" id="q" placeholder="例：猫、ケーキ" disabled><button id="btnFind" disabled>地図で探す</button></div></div>
+    <div class="field"><label>見える層の数</label>
+      <select id="rings"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option></select></div>
+    <button id="btnHome" disabled>⌂ 全体に戻る</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="crumbs" id="crumbs"></div>
+
+  <div class="layout">
+    <div>
+      <div class="card stage"><canvas id="cv"></canvas>
+        <div class="legend">扇をクリック＝その枝を拡大／中心の円をクリック＝ひとつ上へ／扇にカーソルを合わせると右に詳細。扇の幅は「その枝に含まれる語の数」に比例。</div></div>
+    </div>
+    <div class="side">
+      <div class="card info" id="info"><div id="loading">辞書データを読み込み中…</div></div>
+      <div class="card note"><b>地図の見方</b><br>
+        1 つの扇が 1 つの意味（synset）。内側の輪ほど広い意味で、外へ行くほど具体的になります（例：もの → 生き物 → … → イヌ科動物 → 犬）。
+        色は、いま見ている範囲の中での位置で変わります（拡大すると枝ごとに色が分かれます）。1 つの語が複数の親を持つ場合は、最初の親の下にだけ描いています。
+        扇が小さくて名前が出ないときは、クリックで拡大してください。</div>
+    </div>
+  </div>
+</div>
+
+<footer class="lic">
+  <b>データの出典とライセンス</b>：
+  <a href="https://bond-lab.github.io/wnja/" target="_blank" rel="noopener">日本語 WordNet 1.1</a>（© 2009–2011 NICT（情報通信研究機構）ほか）
+  <a href="data/LICENSE-wnjpn.txt" target="_blank" rel="noopener">［ライセンス全文］</a>／
+  <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">Princeton WordNet 3.0</a>（© 2006 Princeton University. All rights reserved.）
+  <a href="data/LICENSE-wordnet-princeton.txt" target="_blank" rel="noopener">［ライセンス全文］</a>。
+  いずれも、著作権表示と免責条項を付ければ、目的を問わず無償で利用・改変・再配布できます（現状有姿で提供・保証なし）。
+  NICT・Princeton University の名称を宣伝に使うことはできません。
+</footer>
+
+<script src="data/wn_tree.js" onerror="dataFailed()"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function dataFailed() { $('info').innerHTML = '<div id="loading" class="err">data/wn_tree.js を読み込めませんでした。<br>scripts/make_wn_data.py で生成してください。</div>'; }
+
+/*LOGIC*/
+// ---- 木（上位語→下位語）。T[i] = [日本語語[], 親[idx], (日本語が無いときだけ)英語名[]] ----
+// 複数の親を持つ語は、日本語名のある最初の親の下にだけ置く（地図は木にする）
+let T = null, N = null, ROOT = 0, W = {};
+const TAU = Math.PI * 2;
+function build(t) {
+  T = t; W = {};
+  N = T.map((s, i) => {
+    s[0].forEach(w => (W[w] || (W[w] = [])).push(i));
+    const ja = s[0].length > 0;
+    return {i, p: -1, kids: [], d: 0, v: 1, x0: 0, x1: 1, hue: null, ja,
+            name: ja ? s[0][0] : ((s[2] || [])[0] || '?').replace(/_/g, ' ')};
+  });
+  T.forEach((s, i) => {
+    if (!s[1].length) { ROOT = i; return; }
+    const p = s[1].find(q => T[q][0].length) ?? s[1][0];
+    N[i].p = p; N[p].kids.push(i);
+  });
+  const order = [ROOT];                                    // 幅優先
+  for (let k = 0; k < order.length; k++) for (const c of N[order[k]].kids) { N[c].d = N[order[k]].d + 1; order.push(c); }
+  for (let k = order.length - 1; k >= 0; k--) {            // 葉の数 v（太さ）
+    const n = N[order[k]];
+    if (n.kids.length) {
+      n.v = n.kids.reduce((a, c) => a + N[c].v, 0);
+      n.kids.sort((a, b) => N[b].v - N[a].v || (N[a].name < N[b].name ? -1 : 1));
+    }
+  }
+  N[ROOT].x0 = 0; N[ROOT].x1 = 1;
+  for (const id of order) {                                // 角度の割り当てと色
+    const n = N[id]; let cur = n.x0;
+    for (const c of n.kids) {
+      const m = N[c]; m.x0 = cur; cur += (n.x1 - n.x0) * m.v / n.v; m.x1 = cur;
+      m.hue = m.d === 3 ? ((m.x0 + m.x1) / 2) * 360 : n.hue;
+    }
+  }
+}
+const pathOf = i => { const out = []; for (let c = i; c !== -1; c = N[c].p) out.push(c); return out.reverse(); };   // 根 … i
+/*END*/
+
+/* ---- 描画 ---- */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let S = 700, rings = 5, view = {x0: 0, x1: 1, fd: 0}, focus = 0, selected = -1, hover = -1, hl = new Set(), arcs = [], anim = null;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const geom = () => { const R = S / 2 - 6, r0 = R * 0.17; return {cx: S / 2, cy: S / 2, R, r0, rw: (R - r0) / rings}; };
+function fillOf(n) {                                         // 色＝いま見ている範囲の中での角度（拡大すると枝ごとに色が分かれる）
+  const dom = view.x1 - view.x0, m = ((n.x0 + n.x1) / 2 - view.x0) / dom;
+  const hue = clamp(m, 0, 1) * 300, l = Math.max(46, 72 - Math.max(0, n.d - view.fd - 1) * 4);
+  return `hsl(${hue} 62% ${l}%)`;
+}
+function resize() {
+  const w = cv.clientWidth || 700, dpr = window.devicePixelRatio || 1;
+  S = w; cv.width = w * dpr; cv.height = w * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw();
+}
+function draw() {
+  if (!N) return;
+  const {cx, cy, r0, rw} = geom(), dom = view.x1 - view.x0;
+  ctx.clearRect(0, 0, S, S);
+  arcs = [];
+  for (const n of N) {
+    const t1 = n.d - view.fd, t0 = t1 - 1;
+    if (t1 <= 0 || t0 >= rings) continue;
+    const a0 = clamp((n.x0 - view.x0) / dom, 0, 1) * TAU, a1 = clamp((n.x1 - view.x0) / dom, 0, 1) * TAU;
+    if (a1 - a0 < 0.004) continue;
+    const ri = r0 + clamp(t0, 0, rings) * rw, ro = r0 + clamp(t1, 0, rings) * rw;
+    if (ro - ri < 0.5) continue;
+    ctx.beginPath();
+    ctx.arc(cx, cy, ro, a0 - Math.PI / 2, a1 - Math.PI / 2);
+    ctx.arc(cx, cy, ri, a1 - Math.PI / 2, a0 - Math.PI / 2, true);
+    ctx.closePath();
+    ctx.fillStyle = fillOf(n); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.8; ctx.stroke();
+    arcs.push({n, a0, a1, ri, ro});
+  }
+  // 強調（検索した語とそこへの道すじ、ホバー）
+  for (const a of arcs) {
+    const hot = hl.has(a.n.i), isSel = a.n.i === selected, isHov = a.n.i === hover;
+    if (!hot && !isHov) continue;
+    ctx.beginPath();
+    ctx.arc(cx, cy, a.ro, a.a0 - Math.PI / 2, a.a1 - Math.PI / 2);
+    ctx.arc(cx, cy, a.ri, a.a1 - Math.PI / 2, a.a0 - Math.PI / 2, true);
+    ctx.closePath();
+    ctx.strokeStyle = isSel ? '#e03030' : isHov ? '#1a2030' : '#e0a800';
+    ctx.lineWidth = isSel ? 4 : isHov ? 2.5 : 3; ctx.stroke();
+  }
+  // ラベル
+  ctx.fillStyle = '#10182a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '12px -apple-system,"Hiragino Sans","Yu Gothic",sans-serif';
+  for (const a of arcs) {
+    const rm = (a.ri + a.ro) / 2, len = (a.a1 - a.a0) * rm, th = a.ro - a.ri, am = (a.a0 + a.a1) / 2 - Math.PI / 2;
+    if (th < 12) continue;
+    let rot, avail;
+    if (len >= 26 && len * 0.9 >= Math.min(th, 70)) { rot = am + Math.PI / 2; avail = len - 6; }      // 弧に沿って
+    else if (th >= 34 && len >= 12) { rot = am; avail = th - 6; }                                      // 半径方向
+    else continue;
+    let t = a.n.name, w = ctx.measureText(t).width;
+    if (w > avail) { t = t.slice(0, Math.max(1, Math.floor(t.length * avail / w) - 1)) + '…'; if (t.length < 2) continue; }
+    rot = ((rot % TAU) + TAU) % TAU; if (rot > Math.PI / 2 && rot < 3 * Math.PI / 2) rot += Math.PI;
+    ctx.save(); ctx.translate(cx + rm * Math.cos(am), cy + rm * Math.sin(am)); ctx.rotate(rot); ctx.fillText(t, 0, 0); ctx.restore();
+  }
+  // 中心
+  const f = N[focus];
+  ctx.beginPath(); ctx.arc(cx, cy, r0 - 2, 0, TAU); ctx.fillStyle = f.p === -1 ? '#ffffff' : fillOf(f); ctx.fill();
+  ctx.strokeStyle = '#d6dce8'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#10182a'; ctx.font = '700 15px -apple-system,"Hiragino Sans","Yu Gothic",sans-serif';
+  let ct = f.name; const cw = r0 * 1.6; if (ctx.measureText(ct).width > cw) ct = ct.slice(0, Math.max(1, Math.floor(ct.length * cw / ctx.measureText(ct).width) - 1)) + '…';
+  ctx.fillText(ct, cx, cy - 6);
+  ctx.font = '11px -apple-system,"Hiragino Sans","Yu Gothic",sans-serif'; ctx.fillStyle = '#5d6b82';
+  ctx.fillText(f.p === -1 ? '全体' : '▲ひとつ上へ', cx, cy + 12);
+}
+
+/* ---- 拡大（アニメーション） ---- */
+function zoomTo(id, instant) {
+  focus = id;
+  const n = N[id], to = {x0: n.x0, x1: n.x1, fd: n.d};
+  if (instant) { view = to; draw(); ui(); return; }
+  const from = {...view}, t0 = performance.now(), D = 520;
+  anim = t0;
+  const step = now => {
+    if (anim !== t0) return;
+    const t = Math.min(1, (now - t0) / D), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    view = {x0: from.x0 + (to.x0 - from.x0) * e, x1: from.x1 + (to.x1 - from.x1) * e, fd: from.fd + (to.fd - from.fd) * e};
+    draw();
+    if (t < 1) requestAnimationFrame(step); else anim = null;
+  };
+  requestAnimationFrame(step);
+  ui();
+}
+function selectNode(id) {                                   // 語を地図の上で示す：道すじを強調し、近くまで拡大
+  selected = id; hl = new Set(pathOf(id));
+  const anc = pathOf(id), d = N[id].d;
+  zoomTo(anc[Math.max(0, d - 3)]);
+}
+
+/* ---- 右の詳細・パンくず ---- */
+const chip = (id, cur) => `<span class="chip${cur ? ' cur' : ''}" data-z="${id}">${esc(N[id].name)}</span>`;
+function infoOf(id) {
+  const n = N[id], syn = T[id][0].slice(1, 7).join('・');
+  const kids = n.kids.slice(0, 16);
+  return `<h3>${esc(n.name)}</h3>
+    <div class="syn">${n.ja ? (syn ? '別名：' + esc(syn) : '') : '日本語の語がない上位語（英語名）'}</div>
+    <dl><dt>深さ</dt><dd>${n.d}（根の「${esc(N[ROOT].name)}」＝0）</dd>
+        <dt>子（下位語）</dt><dd>${n.kids.length} 個</dd>
+        <dt>含まれる葉</dt><dd>${n.v.toLocaleString()} 個</dd></dl>
+    <div class="sec">道すじ（上位 → この語）</div>
+    <div class="chips">${pathOf(id).map((p, k, a) => chip(p, p === id)).join('<span style="color:var(--muted)">›</span>')}</div>
+    ${kids.length ? `<div class="sec">子（下位語）${n.kids.length > kids.length ? '　大きい順に ' + kids.length + ' 個' : ''}</div>
+      <div class="chips">${kids.map(k => chip(k)).join('')}</div>` : '<div class="sec">これより下はありません（いちばん具体的な意味）</div>'}`;
+}
+function ui() {
+  $('crumbs').innerHTML = pathOf(focus).map(i => `<span class="chip${i === focus ? ' cur' : ''}" data-z="${i}">${esc(N[i].name)}</span>`).join('<span>›</span>');
+  $('info').innerHTML = infoOf(hover >= 0 ? hover : selected >= 0 ? selected : focus);
+}
+
+/* ---- ヒットテスト・操作 ---- */
+function hit(ev) {
+  const r = cv.getBoundingClientRect(), mx = (ev.clientX - r.left) * S / r.width - S / 2, my = (ev.clientY - r.top) * S / r.height - S / 2;
+  const {r0} = geom(), rr = Math.hypot(mx, my);
+  if (rr < r0) return {center: true};
+  let ang = Math.atan2(my, mx) + Math.PI / 2; ang = (ang + TAU) % TAU;
+  for (let k = arcs.length - 1; k >= 0; k--) { const a = arcs[k]; if (rr >= a.ri && rr < a.ro && ang >= a.a0 && ang < a.a1) return {n: a.n.i}; }
+  return null;
+}
+cv.addEventListener('mousemove', e => {
+  if (!N) return;
+  const h = hit(e), id = h && h.n != null ? h.n : -1;
+  cv.style.cursor = h ? 'pointer' : 'default';
+  if (id !== hover) { hover = id; draw(); $('info').innerHTML = infoOf(hover >= 0 ? hover : selected >= 0 ? selected : focus); }
+});
+cv.addEventListener('mouseleave', () => { if (hover !== -1) { hover = -1; draw(); ui(); } });
+cv.addEventListener('click', e => {
+  if (!N) return;
+  const h = hit(e); if (!h) return;
+  if (h.center) { if (N[focus].p !== -1) zoomTo(N[focus].p); return; }
+  selected = h.n; hl = new Set(pathOf(h.n));
+  if (N[h.n].kids.length) zoomTo(h.n); else { draw(); ui(); }
+});
+document.addEventListener('click', e => { const c = e.target.closest('[data-z]'); if (c && N) { selected = -1; hl = new Set(); hover = -1; zoomTo(+c.dataset.z); } });
+
+/* ---- 検索 ---- */
+function find() {
+  const w = $('q').value.trim(), m = $('msg'); m.textContent = '';
+  if (!w) return;
+  if (!W[w]) { m.textContent = `「${w}」は名詞の辞書に見つかりませんでした。`; return; }
+  const ids = W[w];
+  selectNode(ids[0]);
+  if (ids.length > 1) m.innerHTML = `<span style="color:var(--muted)">「${esc(w)}」は ${ids.length} 個の意味があります。ほかの意味：</span> ` +
+    ids.slice(1, 8).map(i => `<span class="chip" data-s="${i}">${esc(N[N[i].p >= 0 ? N[i].p : i].name)} の仲間</span>`).join(' ');
+}
+document.addEventListener('click', e => { const c = e.target.closest('[data-s]'); if (c && N) { $('msg').textContent = ''; selectNode(+c.dataset.s); } });
+$('btnFind').onclick = find;
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') find(); });
+$('btnHome').onclick = () => { selected = -1; hl = new Set(); $('msg').textContent = ''; zoomTo(ROOT); };
+$('rings').onchange = () => { rings = +$('rings').value; draw(); };
+window.addEventListener('resize', resize);
+
+function init() {
+  if (!window.WNTREE) return;
+  build(window.WNTREE.s);
+  for (const id of ['q', 'btnFind', 'btnHome']) $(id).disabled = false;
+  focus = ROOT; view = {x0: 0, x1: 1, fd: 0};
+  resize(); ui();
+}
+init();
+</script>
+</body>
+</html>

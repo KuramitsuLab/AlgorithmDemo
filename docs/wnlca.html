@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>共通のご先祖さま — 2つの言葉の家系図をさかのぼろう</title>
+<meta name="description" content="共通のご先祖さま — 2つの言葉の家系図をさかのぼろう">
+<meta property="og:type" content="website">
+<meta property="og:title" content="共通のご先祖さま">
+<meta property="og:description" content="2つの言葉の家系図をさかのぼろう">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/wnlca.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/wnlca.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8;
+    --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9;
+    --frontier:#ffd24a; --current:#ff6b6b; --path:#4ade80; --goal:#c084fc; --visited:#2f5d8a;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+         background:var(--bg); color:var(--text); line-height:1.6; }
+  header { padding:16px 24px; border-bottom:1px solid var(--line);
+           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header .sub { color:var(--muted); font-size:13px; }
+  header .lnk { margin-left:auto; display:inline-flex; align-items:center; gap:6px;
+    background:var(--panel2); color:var(--accent); border:1px solid var(--line);
+    border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; text-decoration:none; }
+  header .lnk:hover { border-color:var(--accent); background:var(--panel); }
+  .wrap { max-width:900px; margin:0 auto; padding:20px 24px 60px; }
+
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:16px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  input[type=text] { flex:1; min-width:220px; font:inherit; font-size:18px; padding:10px 14px;
+    background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; }
+  input[type=text]:focus { outline:2px solid var(--accent); outline-offset:-1px; background:#fff; }
+  button { font-family:inherit; background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:10px 18px; font-size:14px; cursor:pointer; }
+  button:hover:not(:disabled) { border-color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .examples { margin-top:10px; font-size:12px; color:var(--muted); }
+  .examples a { display:inline-block; margin:2px 6px 2px 0; padding:2px 10px; border-radius:999px; background:var(--panel2);
+    border:1px solid var(--line); color:var(--accent); cursor:pointer; text-decoration:none; font-size:13px; }
+  .examples a:hover { border-color:var(--accent); background:#fff; }
+  .msg { color:#c0392b; font-size:14px; margin-top:10px; }
+  .hint { color:var(--muted); font-size:13px; margin-top:8px; }
+
+  .res h2 { margin:0 0 6px; font-size:20px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .res h2 .t { padding:2px 16px; border-radius:12px; color:#fff; font-size:20px; }
+  .res h2 .t.a { background:var(--accent); } .res h2 .t.b { background:var(--current); }
+  .res h2 .sp { color:var(--muted); font-size:15px; font-weight:400; }
+  .res p { margin:4px 0; }
+  .dist { font-size:14px; color:var(--muted); }
+  .dist b { color:var(--text); }
+  .above { font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin:12px 0 0; }
+  .above .chip { padding:1px 9px; border-radius:999px; background:var(--panel2); border:1px solid var(--line); color:var(--text); }
+  .tree svg { width:100%; height:auto; display:block; }
+  .tree text { font-family:inherit; }
+  .note { font-size:12px; color:var(--muted); margin-top:8px; }
+  #loading { padding:40px; text-align:center; color:var(--muted); }
+  .err { color:#c0392b; }
+  footer.lic { max-width:1180px; margin:0 auto; padding:0 24px 40px; font-size:12px; color:var(--muted); line-height:1.7; }
+  footer.lic a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>共通のご先祖さま</h1>
+  <span class="sub">言葉は上位語（より広い意味）へつながる家系図を持つ。2語の家系図をさかのぼって、いちばん近い共通のご先祖さまを探す</span>
+  <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+    <a class="lnk" style="margin-left:0" href="wnsugoroku.html">🎲 ワードすごろく</a>
+    <a class="lnk" style="margin-left:0" href="wnsunburst.html">🗺 言葉の地図</a>
+    <a class="lnk" style="margin-left:0" href="wn.html">📖 辞書引き</a>
+    <a class="lnk" style="margin-left:0" href="https://note.com/kkuramitsu/n/n61de05bd9aca" target="_blank" rel="noopener">📝 講義ノート</a>
+  </span>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="row">
+      <input type="text" id="q" placeholder="2つの言葉を空白で区切って入力（例：チョコレート パン）" autocomplete="off" autofocus disabled>
+      <button class="primary" id="btnGo" disabled>さかのぼる</button>
+    </div>
+    <div class="examples">例：
+      <a data-q="チョコレート パン">チョコレート パン</a><a data-q="口紅 鉛筆">口紅 鉛筆</a><a data-q="猫 犬">猫 犬</a>
+      <a data-q="猫 桜">猫 桜</a><a data-q="医者 先生">医者 先生</a><a data-q="電車 飛行機">電車 飛行機</a>
+      <a data-q="りんご トマト">りんご トマト</a><a data-q="手 足">手 足</a>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div id="out"><div id="loading">辞書データを読み込み中…</div></div>
+</div>
+
+<footer class="lic">
+  <b>データの出典とライセンス</b>：
+  <a href="https://bond-lab.github.io/wnja/" target="_blank" rel="noopener">日本語 WordNet 1.1</a>（© 2009–2011 NICT（情報通信研究機構）ほか）
+  <a href="data/LICENSE-wnjpn.txt" target="_blank" rel="noopener">［ライセンス全文］</a>／
+  <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">Princeton WordNet 3.0</a>（© 2006 Princeton University. All rights reserved.）
+  <a href="data/LICENSE-wordnet-princeton.txt" target="_blank" rel="noopener">［ライセンス全文］</a>。
+  いずれも、著作権表示と免責条項を付ければ、目的を問わず無償で利用・改変・再配布できます（現状有姿で提供・保証なし）。
+  NICT・Princeton University の名称を宣伝に使うことはできません。
+</footer>
+
+<script src="data/wn_tree.js" onerror="dataFailed()"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function dataFailed() { $('out').innerHTML = '<div id="loading" class="err">data/wn_tree.js を読み込めませんでした。<br>scripts/make_wn_data.py で生成してください。</div>'; }
+
+/*LOGIC*/
+// ---- 家系図データ（名詞のみ）。T[i] = [日本語語[], 親[idx], (日本語が無いときだけ)英語名[]] ----
+let T = null, W = {};
+function loadTree(t) {
+  T = t; W = {};
+  T.forEach((s, i) => s[0].forEach(w => (W[w] || (W[w] = [])).push(i)));
+}
+const isJa = i => T[i][0].length > 0;
+const label = i => isJa(i) ? T[i][0][0] : ((T[i][2] || [])[0] || '?');
+
+// i から親をたどった全祖先と、最短の歩数・たどり道
+function up(i) {
+  const dist = new Map([[i, 0]]), prev = new Map();
+  let q = [i];
+  while (q.length) {
+    const nx = [];
+    for (const x of q) for (const p of T[x][1]) if (!dist.has(p)) { dist.set(p, dist.get(x) + 1); prev.set(p, x); nx.push(p); }
+    q = nx;
+  }
+  return {dist, prev};
+}
+const depthMemo = new Map();                       // 根までの最短の歩数（根＝0）
+function depth(x) {
+  if (!depthMemo.has(x)) {
+    let m = Infinity;
+    for (const [n, d] of up(x).dist) if (!T[n][1].length) m = Math.min(m, d);
+    depthMemo.set(x, m);
+  }
+  return depthMemo.get(x);
+}
+// 2語（それぞれ複数の意味を持つ）の、いちばん近い共通のご先祖。歩数の合計が最小、同点なら深い方
+function lca(wa, wb) {
+  let best = null;
+  for (const a of W[wa] || []) for (const b of W[wb] || []) {
+    const ua = up(a), ub = up(b);
+    for (const [x, da] of ua.dist) {
+      const db = ub.dist.get(x);
+      if (db === undefined) continue;
+      const sc = da + db, dp = depth(x);
+      if (!best || sc < best.sc || (sc === best.sc && dp > best.dp)) best = {a, b, l: x, da, db, sc, dp, ua, ub};
+    }
+  }
+  return best;
+}
+// 祖先 `to` から出発点 `src` までの道 [to, …, src]（上から下）
+function pathTo(u, src, to) {
+  const p = [to];
+  while (p[p.length - 1] !== src) p.push(u.prev.get(p[p.length - 1]));
+  return p;
+}
+function aboveOf(l) {                               // l より上（根まで）。親が複数なら最初の親
+  const out = []; let c = l;
+  while (T[c][1].length) { c = T[c][1][0]; out.push(c); }
+  return out;
+}
+/*END*/
+
+/* ---- 描画：V字ツリー（2語が LCA で出会う） ---- */
+function node(x, y, text, kind, sub) {
+  const w = Math.min(210, 34 + text.length * 16), h = 38;
+  const st = {leaf: ['var(--accent)', 'var(--accent)', '#fff'], leafB: ['var(--current)', 'var(--current)', '#fff'],
+    lca: ['var(--path)', '#2a9d5b', '#06122a'], mid: ['var(--panel2)', 'var(--line)', 'var(--text)']}[kind];
+  return `<g><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="19" fill="${st[0]}" stroke="${st[1]}" stroke-width="${kind === 'lca' ? 3 : 1.5}"/>
+    <text x="${x}" y="${y + 6}" text-anchor="middle" font-size="16" font-weight="${kind === 'mid' ? 500 : 700}" fill="${st[2]}">${esc(text)}</text>
+    ${sub ? `<text x="${x}" y="${y + 33}" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(sub)}</text>` : ''}</g>`;
+}
+const subOf = (id, word) => isJa(id) ? T[id][0].filter(w => w !== word).slice(0, 3).join('・') : '英語名';
+
+function famSvg(wa, wb, r) {
+  const pa = pathTo(r.ua, r.a, r.l).slice(1), pb = pathTo(r.ub, r.b, r.l).slice(1);   // LCA の下 → 葉
+  const n = Math.max(pa.length, pb.length), step = 64, cx = 360, lx = 160, rx = 560, y0 = 36;
+  const H = y0 + Math.max(n, 0) * step + 52;
+  let lines = '', nodes = '';
+  const col = (path, x, word, kind) => {
+    let px = cx, py = y0;
+    path.forEach((id, k) => {
+      const y = y0 + (k + 1) * step, last = k === path.length - 1;
+      lines += `<line x1="${px}" y1="${py + 19}" x2="${x}" y2="${y - 19}" stroke="var(--line)" stroke-width="2.5"/>`;
+      nodes += node(x, y, last ? word : label(id), last ? kind : 'mid', last ? subOf(id, word) : (isJa(id) ? '' : '英語名'));
+      px = x; py = y;
+    });
+  };
+  col(pa, lx, wa, 'leaf'); col(pb, rx, wb, 'leafB');
+  const ltext = r.da === 0 ? wa : r.db === 0 ? wb : label(r.l);
+  nodes += node(cx, y0, ltext, 'lca', r.da === 0 || r.db === 0 ? '' : (isJa(r.l) ? '' : '英語名'));
+  return `<svg viewBox="0 0 720 ${H}" role="img" aria-label="家系図">${lines}${nodes}</svg>`;
+}
+
+function render(wa, wb) {
+  const r = lca(wa, wb), L = esc(label(r.l));
+  const nA = W[wa].length, nB = W[wb].length;
+  const ab = aboveOf(r.l);
+  const chip = i => `<span class="chip">${esc(label(i))}${isJa(i) ? '' : '（英）'}</span>`;
+  const shown = ab.length <= 6 ? ab.map(chip) : [...ab.slice(0, 4).map(chip), '<span>…</span>', chip(ab[ab.length - 1])];
+  const walk = (w, d) => d === 0 ? `<b>${esc(w)}</b> は「${L}」そのもの` : `<b>${esc(w)}</b> から <b>${d}</b> 歩`;
+  let lead;
+  if (r.sc === 0) lead = `<p>「${esc(wa)}」と「${esc(wb)}」は同じ意味の仲間（同義語）です。`;
+  else if (r.da === 0 || r.db === 0) lead = `<p>片方がもう片方のご先祖さまです。`;
+  else lead = `<p>いちばん近い共通のご先祖さまは「<b>${L}</b>」です。`;
+  $('out').innerHTML = `
+    <div class="card res">
+      <h2><span class="t a">${esc(wa)}</span><span class="sp">と</span><span class="t b">${esc(wb)}</span><span class="sp">の共通のご先祖さま ▶</span></h2>
+      ${lead}</p>
+      <p class="dist">${walk(wa, r.da)}、${walk(wb, r.db)}さかのぼると「${L}」で出会います。家系図での 2 語の距離は <b>${r.sc}</b> 歩。距離が短いほど意味が近い言葉です。</p>
+      <div class="tree">${famSvg(wa, wb, r)}</div>
+      ${ab.length ? `<div class="above">さらに上へ： ${shown.join('<span>›</span>')}</div>` : ''}
+      <p class="note">緑＝いちばん近い共通のご先祖さま。「英語名」は日本語の語がない上位語です。${
+        nA > 1 || nB > 1 ? `「${esc(nA > 1 ? wa : wb)}」のように複数の意味を持つ語は、2 語の距離が最短になる意味の組で描いています（下の小さな字はその意味の別名）。` : ''}</p>
+    </div>`;
+}
+
+/* ---- 入力 ---- */
+function go(text, noHash) {
+  const msg = $('msg'); msg.textContent = '';
+  const ws = text.trim().split(/[\s　]+/).filter(Boolean);
+  if (ws.length !== 2) { msg.textContent = '2つの言葉を空白で区切って入力してください（例：チョコレート パン）。'; return; }
+  const [a, b] = ws;
+  for (const w of [a, b]) if (!W[w]) { msg.textContent = `「${w}」は名詞の辞書に見つかりませんでした。名詞の基本形で入力してください。`; return; }
+  const r = lca(a, b);
+  if (!r) { msg.textContent = `「${a}」と「${b}」には共通のご先祖さまが見つかりませんでした。`; return; }
+  $('q').value = `${a} ${b}`;
+  if (!noHash) history.pushState(null, '', '#' + encodeURIComponent(`${a} ${b}`));
+  render(a, b);
+}
+$('btnGo').onclick = () => go($('q').value);
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') go($('q').value); });
+document.addEventListener('click', e => { const a = e.target.closest('[data-q]'); if (a && T) go(a.dataset.q); });
+window.addEventListener('popstate', () => { if (T) route(); });
+function route() { const h = decodeURIComponent(location.hash.slice(1)); if (h) go(h, true); }
+
+function init() {
+  if (!window.WNTREE) return;
+  loadTree(window.WNTREE.s);
+  $('q').disabled = $('btnGo').disabled = false;
+  $('q').focus();
+  $('out').innerHTML = '<div class="card hint">2つの言葉を入れると、それぞれの家系図をさかのぼって、出会う場所（共通のご先祖さま）を図にします。</div>';
+  if (location.hash.length > 1) route(); else go('チョコレート パン', true);
+}
+init();
+</script>
+</body>
+</html>

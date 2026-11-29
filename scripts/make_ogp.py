@@ -40,9 +40,15 @@ ADVANCE = {
     "tm": "['inc','inc','inc','write','right','inc','inc','write','right'].forEach(function(o){"
           "document.querySelector('[data-op='+o+']').click();});",
     "gpa": "",
+    # WordNet 系（データ読み込み後に init() が走り終えた状態で実行される）
+    "wn": "render('犬');",
+    "wnlca": "go('口紅 鉛筆',true);",
+    "wnsugoroku": "go('猫 犬',true);stop();goTo(2);",
+    "wnsunburst": "var id=W['犬'][0];selected=id;hl=new Set(pathOf(id));zoomTo(pathOf(id)[N[id].d-3],true);"
+                  "document.getElementById('cv').style.width='600px';resize();",
 }
-ANCHOR_SEL = {"hanoi": "#modeViz .layout"}   # 既定は .layout / .stage 以外を基準にしたい教材
-MARGIN = {"hanoi": -4}   # 切り出し位置の余白（既定 12px）
+ANCHOR_SEL = {"hanoi": "#modeViz .layout", "wnlca": "#out .res", "wnsugoroku": "#out"}   # 既定は .layout / .stage 以外を基準にしたい教材
+MARGIN = {"hanoi": -4, "wnsunburst": 4}   # 切り出し位置の余白（既定 12px）
 ANCHOR_TOP = {"logic", "adder", "tm"}   # 再生ボタンが無い対話型：先頭から撮る
 
 def chrome(*args):
@@ -59,7 +65,9 @@ def shoot(name):
              "document.title='Y='+Math.round(e?e.getBoundingClientRect().top+scrollY:0);")
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d) / f"{name}.html"
-        tmp.write_text(src.replace("</body>", f"<script>{js}{probe}</script></body>"), encoding="utf-8")
+        # 一時フォルダには data/ が無いので、外出しデータ（wn 系の data/*.js）は元の場所の絶対パスで読む
+        src_abs = src.replace('src="data/', f'src="file://{DOCS}/data/')
+        tmp.write_text(src_abs.replace("</body>", f"<script>{js}{probe}</script></body>"), encoding="utf-8")
         y = 0
         if name not in ANCHOR_TOP:
             out = chrome(f"--window-size={W},{H}", "--dump-dom", f"file://{tmp}").stdout

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ワードすごろく — 猫からケーキまで何歩？家系図を上って下りる</title>
+<meta name="description" content="ワードすごろく — 猫からケーキまで何歩？家系図を上って下りる">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ワードすごろく">
+<meta property="og:description" content="猫からケーキまで何歩？家系図を上って下りる">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/wnsugoroku.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/wnsugoroku.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8;
+    --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9;
+    --frontier:#ffd24a; --current:#ff6b6b; --path:#4ade80; --goal:#c084fc; --visited:#2f5d8a;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+         background:var(--bg); color:var(--text); line-height:1.6; }
+  header { padding:16px 24px; border-bottom:1px solid var(--line);
+           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header .sub { color:var(--muted); font-size:13px; }
+  header .lnks { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
+  header .lnk { display:inline-flex; align-items:center; gap:6px;
+    background:var(--panel2); color:var(--accent); border:1px solid var(--line);
+    border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; text-decoration:none; }
+  header .lnk:hover { border-color:var(--accent); background:var(--panel); }
+  .wrap { max-width:960px; margin:0 auto; padding:20px 24px 60px; }
+
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:16px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  input[type=text] { flex:1; min-width:220px; font:inherit; font-size:18px; padding:10px 14px;
+    background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; }
+  input[type=text]:focus { outline:2px solid var(--accent); outline-offset:-1px; background:#fff; }
+  button { font-family:inherit; background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:10px 16px; font-size:14px; cursor:pointer; }
+  button:hover:not(:disabled) { border-color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .examples { margin-top:10px; font-size:12px; color:var(--muted); }
+  .examples a { display:inline-block; margin:2px 6px 2px 0; padding:2px 10px; border-radius:999px; background:var(--panel2);
+    border:1px solid var(--line); color:var(--accent); cursor:pointer; text-decoration:none; font-size:13px; }
+  .examples a:hover { border-color:var(--accent); background:#fff; }
+  .msg { color:#c0392b; font-size:14px; margin-top:10px; }
+  .hint { color:var(--muted); font-size:13px; }
+
+  h2.q { margin:0 0 12px; font-size:20px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  h2.q .t { padding:2px 16px; border-radius:12px; color:#fff; }
+  h2.q .t.a { background:var(--accent); } h2.q .t.b { background:var(--current); }
+  h2.q .sp { color:var(--muted); font-size:15px; font-weight:400; }
+  .metrics { display:grid; grid-template-columns:1fr 1.4fr; gap:14px; }
+  @media (max-width:720px) { .metrics { grid-template-columns:1fr; } }
+  .m { border:1px solid var(--line); border-radius:10px; padding:12px 16px; background:var(--panel2); }
+  .m .lb { font-size:12px; color:var(--muted); }
+  .m .big { font-size:38px; font-weight:700; line-height:1.2; }
+  .m .big small { font-size:16px; font-weight:400; color:var(--muted); margin-left:4px; }
+  .m .det { font-size:13px; color:var(--muted); margin-top:2px; }
+  .bar { position:relative; height:16px; border-radius:8px; margin:8px 0 2px;
+    background:linear-gradient(90deg,#ffd9d9,#fff1c4 50%,#c9f5d9); border:1px solid var(--line); }
+  .bar .mk { position:absolute; top:-5px; width:6px; height:24px; border-radius:3px; background:var(--text); transform:translateX(-3px); }
+  .bar-sc { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); }
+  .formula { margin-top:10px; font-size:14px; }
+  .formula code { background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:1px 7px; font-family:Consolas,Menlo,monospace; font-size:13px; }
+
+  .board svg { width:100%; height:auto; display:block; }
+  .board text { font-family:inherit; }
+  .board .sq { cursor:pointer; }
+  .board .sq:hover rect { stroke:var(--accent); }
+  .now { text-align:center; font-size:16px; margin:6px 0 2px; min-height:28px; }
+  .now b { font-size:18px; }
+  .playbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  .playbar input[type=range] { accent-color:var(--accent); }
+  #progress { flex:1; min-width:160px; }
+  #stepLabel { font-size:13px; color:var(--muted); min-width:78px; text-align:right; }
+  .speed { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+  .speed input { width:90px; }
+  .note { font-size:12px; color:var(--muted); margin-top:10px; }
+  .leg { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
+  .leg i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-1px; border:1px solid var(--line); }
+  #loading { padding:40px; text-align:center; color:var(--muted); }
+  .err { color:#c0392b; }
+  footer.lic { max-width:1180px; margin:0 auto; padding:0 24px 40px; font-size:12px; color:var(--muted); line-height:1.7; }
+  footer.lic a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>ワードすごろく</h1>
+  <span class="sub">家系図を「上ってから下りる」と、2つの言葉は何歩でつながる？　家系図での近さ＝似ている度（0〜1）も計算する</span>
+  <span class="lnks">
+    <a class="lnk" href="wnlca.html">🌳 共通のご先祖さま</a>
+    <a class="lnk" href="wnsunburst.html">🗺 言葉の地図</a>
+    <a class="lnk" href="wn.html">📖 辞書引き</a>
+    <a class="lnk" href="https://note.com/kkuramitsu/n/n61de05bd9aca" target="_blank" rel="noopener">📝 講義ノート</a>
+  </span>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="row">
+      <input type="text" id="q" placeholder="2つの言葉を空白で区切って入力（例：猫 ケーキ）" autocomplete="off" autofocus disabled>
+      <button class="primary" id="btnGo" disabled>すごろくを作る</button>
+    </div>
+    <div class="examples">例：
+      <a data-q="猫 ケーキ">猫 ケーキ</a><a data-q="猫 犬">猫 犬</a><a data-q="猫 桜">猫 桜</a>
+      <a data-q="チョコレート パン">チョコレート パン</a><a data-q="口紅 鉛筆">口紅 鉛筆</a>
+      <a data-q="医者 先生">医者 先生</a><a data-q="電車 飛行機">電車 飛行機</a><a data-q="手 足">手 足</a>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div id="out"><div id="loading">辞書データを読み込み中…</div></div>
+</div>
+
+<footer class="lic">
+  <b>データの出典とライセンス</b>：
+  <a href="https://bond-lab.github.io/wnja/" target="_blank" rel="noopener">日本語 WordNet 1.1</a>（© 2009–2011 NICT（情報通信研究機構）ほか）
+  <a href="data/LICENSE-wnjpn.txt" target="_blank" rel="noopener">［ライセンス全文］</a>／
+  <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">Princeton WordNet 3.0</a>（© 2006 Princeton University. All rights reserved.）
+  <a href="data/LICENSE-wordnet-princeton.txt" target="_blank" rel="noopener">［ライセンス全文］</a>。
+  いずれも、著作権表示と免責条項を付ければ、目的を問わず無償で利用・改変・再配布できます（現状有姿で提供・保証なし）。
+  NICT・Princeton University の名称を宣伝に使うことはできません。
+</footer>
+
+<script src="data/wn_tree.js" onerror="dataFailed()"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function dataFailed() { $('out').innerHTML = '<div id="loading" class="err">data/wn_tree.js を読み込めませんでした。<br>scripts/make_wn_data.py で生成してください。</div>'; }
+
+/*LOGIC*/
+// ---- 家系図データ（名詞のみ）。T[i] = [日本語語[], 親[idx], (日本語が無いときだけ)英語名[]] ----
+let T = null, W = {};
+function loadTree(t) {
+  T = t; W = {};
+  T.forEach((s, i) => s[0].forEach(w => (W[w] || (W[w] = [])).push(i)));
+}
+const isJa = i => T[i][0].length > 0;
+const label = i => isJa(i) ? T[i][0][0] : ((T[i][2] || [])[0] || '?');
+
+// i から親をたどった全祖先と、最短の歩数・たどり道
+function up(i) {
+  const dist = new Map([[i, 0]]), prev = new Map();
+  let q = [i];
+  while (q.length) {
+    const nx = [];
+    for (const x of q) for (const p of T[x][1]) if (!dist.has(p)) { dist.set(p, dist.get(x) + 1); prev.set(p, x); nx.push(p); }
+    q = nx;
+  }
+  return {dist, prev};
+}
+const minDm = new Map(), maxDm = new Map();
+function minDepth(x) {                              // 根までの最短の歩数（根＝0）
+  if (!minDm.has(x)) minDm.set(x, T[x][1].length ? 1 + Math.min(...T[x][1].map(minDepth)) : 0);
+  return minDm.get(x);
+}
+function maxDepth(x) {                              // 根までの最長の歩数（根＝0）
+  if (!maxDm.has(x)) maxDm.set(x, T[x][1].length ? 1 + Math.max(...T[x][1].map(maxDepth)) : 0);
+  return maxDm.get(x);
+}
+// 意味 a, b（synset）の Wu-Palmer 類似度（NLTK の wup_similarity と同じ定義）
+//   wup = 2d / (len1 + len2 + 2d)   d＝共通の上位語(subsumer)の深さ（根を1と数える）, len＝そこまでの最短歩数
+//   subsumer＝共通の上位語のうち「最短の深さ」が最大のもの（同点は最長の深さが大きい方）
+function wupPair(a, b) {
+  const ua = up(a), ub = up(b), common = [];
+  for (const x of ua.dist.keys()) if (ub.dist.has(x)) common.push(x);
+  if (!common.length) return null;
+  const md = Math.max(...common.map(minDepth));
+  let s = null;
+  for (const x of common) if (minDepth(x) === md && (s === null || maxDepth(x) > maxDepth(s))) s = x;
+  const d = maxDepth(s) + 1, l1 = ua.dist.get(s), l2 = ub.dist.get(s);
+  // すごろくの道：2語がいちばん短い歩数で出会う祖先（同点は深い方）
+  let l = null, da = 0, db = 0, best = Infinity;
+  for (const x of common) {
+    const sc = ua.dist.get(x) + ub.dist.get(x);
+    if (sc < best || (sc === best && minDepth(x) > minDepth(l))) { best = sc; l = x; da = ua.dist.get(x); db = ub.dist.get(x); }
+  }
+  return {a, b, ua, ub, wup: 2 * d / (l1 + l2 + 2 * d), s, d, l1, l2, l, da, db, sc: best};
+}
+// 2語（それぞれ複数の意味を持つ）：似ている度が最大になる意味の組を採用（同点は歩数が短い方）
+function compare(wa, wb) {
+  let best = null;
+  for (const a of W[wa] || []) for (const b of W[wb] || []) {
+    const r = wupPair(a, b);
+    if (r && (!best || r.wup > best.wup + 1e-12 || (Math.abs(r.wup - best.wup) < 1e-12 && r.sc < best.sc))) best = r;
+  }
+  return best;
+}
+// 祖先 `to` から出発点 `src` までの道 [to, …, src]（上から下）
+function pathTo(u, src, to) {
+  const p = [to];
+  while (p[p.length - 1] !== src) p.push(u.prev.get(p[p.length - 1]));
+  return p;
+}
+/*END*/
+
+/* ---- すごろくの道： A（スタート）→ 上る → 折り返し（共通のご先祖）→ 下りる → B（ゴール） ---- */
+function buildPath(wa, wb, r) {
+  const up_ = pathTo(r.ua, r.a, r.l).reverse();                  // a … l
+  const down = pathTo(r.ub, r.b, r.l).slice(1);                  // l の次 … b
+  const ids = up_.concat(down), top = up_.length - 1, last = ids.length - 1;
+  return ids.map((id, i) => {
+    const start = i === 0, goal = i === last;
+    const word = start ? wa : goal ? wb : null;
+    const text = word ?? label(id);
+    let sub = '';
+    if (word) sub = isJa(id) ? T[id][0].filter(w => w !== word).slice(0, 2).join('・') : '';
+    else if (!isJa(id)) sub = '英語名';
+    return {id, i, text, sub, start, goal, top: i === top, dir: i < top ? 'up' : i > top ? 'down' : ''};
+  });
+}
+
+/* ---- 盤面（蛇行する SVG） ---- */
+const COLS = 5, SW = 118, SH = 64, GX = 22, GY = 50, MX = 24, MY = 30;
+function pos(i) {
+  const row = Math.floor(i / COLS), c = i % COLS, col = row % 2 === 0 ? c : COLS - 1 - c;
+  return {x: MX + col * (SW + GX), y: MY + row * (SH + GY)};
+}
+function boardSvg(path, cur) {
+  const rows = Math.ceil(path.length / COLS), Wd = MX * 2 + COLS * SW + (COLS - 1) * GX, Ht = MY * 2 + rows * SH + (rows - 1) * GY;
+  let lines = '', sq = '';
+  path.forEach((p, i) => {
+    const a = pos(i);
+    if (i > 0) {
+      const b = pos(i - 1);
+      lines += `<line x1="${b.x + SW / 2}" y1="${b.y + SH / 2}" x2="${a.x + SW / 2}" y2="${a.y + SH / 2}" stroke="${i <= cur ? 'var(--accent)' : 'var(--line)'}" stroke-width="${i <= cur ? 5 : 4}" stroke-linecap="round"/>`;
+    }
+  });
+  path.forEach((p, i) => {
+    const a = pos(i);
+    let fill = p.dir === 'up' ? '#e6f0fc' : p.dir === 'down' ? '#fdeaea' : '#fff';
+    let stroke = 'var(--line)', tc = 'var(--text)';
+    if (p.top) { fill = 'var(--path)'; stroke = '#2a9d5b'; tc = '#06122a'; }
+    if (p.start) { fill = 'var(--accent)'; stroke = 'var(--accent)'; tc = '#fff'; }
+    if (p.goal) { fill = 'var(--current)'; stroke = 'var(--current)'; tc = '#fff'; }
+    const isCur = i === cur;
+    const badge = p.start ? 'START' : p.goal ? 'GOAL' : p.top ? '▲折り返し' : p.dir === 'up' ? '↑上る' : '↓下りる';
+    sq += `<g class="sq" data-i="${i}"><title>${esc(p.text)}（${i} 歩目）</title>
+      <rect x="${a.x}" y="${a.y}" width="${SW}" height="${SH}" rx="12" fill="${fill}" stroke="${isCur ? '#e0a800' : stroke}" stroke-width="${isCur ? 5 : (p.top || p.start || p.goal ? 2.5 : 1.5)}"/>
+      <text x="${a.x + 8}" y="${a.y + 15}" font-size="10" fill="${p.start || p.goal ? '#fff' : 'var(--muted)'}">${i}　${badge}</text>
+      <text x="${a.x + SW / 2}" y="${a.y + 40}" text-anchor="middle" font-size="${p.text.length > 7 ? 13 : 16}" font-weight="${p.start || p.goal || p.top ? 700 : 500}" fill="${tc}">${esc(p.text.length > 10 ? p.text.slice(0, 9) + '…' : p.text)}</text>
+      ${p.sub ? `<text x="${a.x + SW / 2}" y="${a.y + 57}" text-anchor="middle" font-size="9.5" fill="${p.start || p.goal ? '#fff' : 'var(--muted)'}">${esc(p.sub.length > 14 ? p.sub.slice(0, 13) + '…' : p.sub)}</text>` : ''}</g>`;
+  });
+  const t = pos(cur);
+  const token = `<g pointer-events="none"><circle cx="${t.x + SW - 4}" cy="${t.y + 4}" r="15" fill="var(--frontier)" stroke="#06122a" stroke-width="2"/>
+    <text x="${t.x + SW - 4}" y="${t.y + 9.5}" text-anchor="middle" font-size="14" font-weight="700" fill="#06122a">${cur}</text></g>`;
+  return `<svg viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="ワードすごろくの盤面">${lines}${sq}${token}</svg>`;
+}
+
+/* ---- 状態・再生（frames = 0..最後のマス） ---- */
+let path = [], cur = 0, timer = null, S = null;
+const total = () => path.length - 1;
+
+function renderFrame() {
+  $('board').innerHTML = boardSvg(path, cur);
+  const p = path[cur];
+  const what = p.start ? 'スタート' : p.goal ? 'ゴール！' : p.top ? '▲ ここが折り返し（共通のご先祖さま）' : p.dir === 'up' ? '↑ 上っている' : '↓ 下りている';
+  $('now').innerHTML = `<b>${cur}</b> 歩目：「<b>${esc(p.text)}</b>」　<span style="color:var(--muted)">${what}</span>`;
+  $('progress').max = total(); $('progress').value = cur;
+  $('stepLabel').textContent = `${cur} / ${total()} 歩`;
+  $('btnPlay').textContent = timer ? '⏸ 止める' : '▶ 再生';
+  for (const id of ['btnFirst', 'btnPrev']) $(id).disabled = cur === 0;
+  for (const id of ['btnNext', 'btnLast']) $(id).disabled = cur === total();
+}
+function goTo(i) { cur = Math.max(0, Math.min(total(), i)); renderFrame(); }
+function stop() { if (timer) { clearTimeout(timer); timer = null; } }
+function tick() {
+  if (cur >= total()) { stop(); renderFrame(); return; }
+  goTo(cur + 1);
+  timer = setTimeout(tick, 1100 - $('speed').value * 100);
+}
+function play() {
+  if (timer) { stop(); renderFrame(); return; }
+  if (cur >= total()) cur = 0;
+  timer = setTimeout(tick, 200); renderFrame();
+}
+
+/* ---- 結果の表示 ---- */
+function render(wa, wb, r) {
+  stop();
+  path = buildPath(wa, wb, r); cur = 0; S = r;
+  const steps = r.sc, L = esc(label(r.l));
+  const nA = W[wa].length, nB = W[wb].length;
+  const detail = steps === 0 ? '同じ意味の仲間（同義語）です'
+    : r.da === 0 || r.db === 0 ? `${r.da === 0 ? '下りる' : '上る'} ${steps} 歩だけ（片方がもう片方のご先祖さま）`
+    : `上る <b>${r.da}</b> 歩 ＋ 下りる <b>${r.db}</b> 歩（折り返しは「${L}」）`;
+  const pct = Math.round(r.wup * 1000) / 10;
+  $('out').innerHTML = `
+    <div class="card">
+      <h2 class="q"><span class="t a">${esc(wa)}</span><span class="sp">から</span><span class="t b">${esc(wb)}</span><span class="sp">まで、何歩？</span></h2>
+      <div class="metrics">
+        <div class="m"><div class="lb">すごろくの歩数</div><div class="big">${steps}<small>歩</small></div><div class="det">${detail}</div></div>
+        <div class="m"><div class="lb">似ている度（Wu-Palmer 類似度 wup_similarity）</div>
+          <div class="big">${r.wup.toFixed(3)}<small>（0〜1）</small></div>
+          <div class="bar"><div class="mk" style="left:${pct}%"></div></div>
+          <div class="bar-sc"><span>0 まったく別</span><span>1 同じ</span></div></div>
+      </div>
+      <div class="formula">共通のご先祖さま「<b>${esc(label(r.s))}</b>」の深さ <code>d = ${r.d}</code>（根の「実体」を 1 と数える）、
+        そこまで ${esc(wa)} から <code>${r.l1}</code> 歩・${esc(wb)} から <code>${r.l2}</code> 歩 →
+        <code>wup = 2d / ((d+${r.l1}) + (d+${r.l2})) = ${2 * r.d} / ${2 * r.d + r.l1 + r.l2} = ${r.wup.toFixed(3)}</code>
+        <br><span class="hint">深いところ（具体的なところ）で出会うほど似ている。歩数が同じでも、出会う場所が深いほど値は大きい。</span></div>
+    </div>
+    <div class="card board">
+      <div class="now" id="now"></div>
+      <div id="board"></div>
+      <div class="playbar">
+        <button id="btnFirst">⏮</button><button id="btnPrev">◀ 戻る</button><button class="primary" id="btnPlay">▶ 再生</button>
+        <button id="btnNext">次へ ▶</button><button id="btnLast">⏭</button>
+        <input type="range" id="progress" min="0" max="${total()}" value="0">
+        <span id="stepLabel"></span>
+        <label class="speed">速さ<input type="range" id="speed" min="1" max="9" value="5"></label>
+      </div>
+      <div class="leg"><span><i style="background:var(--accent)"></i>スタート</span><span><i style="background:#e6f0fc"></i>↑上る（より広い意味へ）</span>
+        <span><i style="background:var(--path)"></i>▲折り返し（共通のご先祖さま）</span><span><i style="background:#fdeaea"></i>↓下りる（より具体的な意味へ）</span>
+        <span><i style="background:var(--current)"></i>ゴール</span></div>
+      <p class="note">マスは WordNet の意味（synset）。上る＝上位語（より広い意味）へ、下りる＝下位語（より具体的な意味）へ 1 歩ずつ進みます。「英語名」は日本語の語がないマスです。${
+        nA > 1 || nB > 1 ? `「${esc(nA > 1 ? wa : wb)}」のように複数の意味を持つ語は、似ている度が最大になる意味の組を使っています（スタート／ゴールの下の小さな字はその意味の別名）。` : ''}</p>
+    </div>`;
+  $('btnFirst').onclick = () => { stop(); goTo(0); };
+  $('btnPrev').onclick = () => { stop(); goTo(cur - 1); };
+  $('btnNext').onclick = () => { stop(); goTo(cur + 1); };
+  $('btnLast').onclick = () => { stop(); goTo(total()); };
+  $('btnPlay').onclick = play;
+  $('progress').oninput = e => { stop(); goTo(+e.target.value); };
+  $('board').onclick = e => { const g = e.target.closest('[data-i]'); if (g) { stop(); goTo(+g.dataset.i); } };
+  renderFrame();
+}
+
+/* ---- 入力 ---- */
+function go(text, noHash) {
+  const msg = $('msg'); msg.textContent = '';
+  const ws = text.trim().split(/[\s　]+/).filter(Boolean);
+  if (ws.length !== 2) { msg.textContent = '2つの言葉を空白で区切って入力してください（例：猫 ケーキ）。'; return; }
+  const [a, b] = ws;
+  for (const w of [a, b]) if (!W[w]) { msg.textContent = `「${w}」は名詞の辞書に見つかりませんでした。名詞の基本形で入力してください。`; return; }
+  const r = compare(a, b);
+  if (!r) { msg.textContent = `「${a}」と「${b}」には共通のご先祖さまが見つかりませんでした。`; return; }
+  $('q').value = `${a} ${b}`;
+  if (!noHash) history.pushState(null, '', '#' + encodeURIComponent(`${a} ${b}`));
+  render(a, b, r);
+}
+$('btnGo').onclick = () => go($('q').value);
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') go($('q').value); });
+document.addEventListener('click', e => { const a = e.target.closest('[data-q]'); if (a && T) go(a.dataset.q); });
+window.addEventListener('popstate', () => { if (T) route(); });
+document.addEventListener('keydown', e => {
+  if (!path.length || e.target.tagName === 'INPUT' && e.target.type === 'text') return;
+  if (e.key === 'ArrowRight') { stop(); goTo(cur + 1); } else if (e.key === 'ArrowLeft') { stop(); goTo(cur - 1); }
+  else if (e.key === ' ') { e.preventDefault(); play(); }
+});
+function route() { const h = decodeURIComponent(location.hash.slice(1)); if (h) go(h, true); }
+
+function init() {
+  if (!window.WNTREE) return;
+  loadTree(window.WNTREE.s);
+  $('q').disabled = $('btnGo').disabled = false;
+  $('q').focus();
+  if (location.hash.length > 1) route(); else go('猫 ケーキ', true);
+}
+init();
+</script>
+</body>
+</html>
