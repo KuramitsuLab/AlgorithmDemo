@@ -52,12 +52,6 @@
   .meter .sc { display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); margin-top:2px; }
   .big { font-size:34px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; }
   .verdict { font-size:16px; font-weight:700; margin-left:10px; }
-  .rank { font-size:13.5px; }
-  .rank div { display:flex; gap:8px; align-items:center; padding:3px 6px; border-radius:6px; cursor:pointer; }
-  .rank div:hover { background:var(--panel2); }
-  .rank .n { width:48px; font-variant-numeric:tabular-nums; color:var(--muted); text-align:right; flex:none; }
-  .rank .bar { width:90px; height:10px; background:var(--panel2); border-radius:5px; overflow:hidden; flex:none; }
-  .rank .bar i { display:block; height:100%; }
   .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12.5px; margin-top:8px; }
   .legend span i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
   .tip { position:fixed; pointer-events:none; background:#1a2030; color:#fff; font-size:12px; padding:5px 9px; border-radius:6px; display:none; max-width:320px; z-index:9; }
@@ -145,13 +139,6 @@
     </div></details>
   </div>
 
-  <div class="step">
-    <h3><i>6</i>試してみよう：自分の文を入れて近い文を探す</h3>
-    <p class="lead">好きな文を入れると、用意した文のうち<b>意味がいちばん近いもの</b>を順に並べます。単語が同じでなくても拾えるか、試してみてください（例：<code>パフェが食べたい</code>、<code>明日までに課題を出さないと</code>）。これが<b>意味検索</b>の基本のしくみです。</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="q" placeholder="ここに文を入力" style="flex:1;min-width:200px"><button id="addBtn" disabled>探す</button></div>
-    <div class="help" style="margin:8px 0">基準にしている文A：<b id="aName"></b>（④⑤にも「あなたの文」として加わります）</div>
-    <div class="rank" id="rank"></div>
-  </div>
   <footer class="help" style="border-top:1px solid var(--line);padding-top:12px;margin-top:8px">
     使用モデル：<b>Ruri v3</b>（日本語の文埋め込みモデル、<b>名古屋大学</b>が開発・公開）。リリースの解説：<a href="https://zenn.dev/hpp/articles/b5132c64c40d24" target="_blank" rel="noopener">Zenn の記事</a>。
     このページではブラウザ上で動かすため、ONNX 形式に変換された <code>sirasagi62/ruri-v3-30m-ONNX</code>（30m・256次元）を <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">Transformers.js</a> 経由で使っています。
@@ -235,7 +222,7 @@ async function loadModel(){
     pipe = await pipeline('feature-extraction', EMB_MODEL, { dtype: 'q8', progress_callback: p => {
       if (p.status === 'progress' && p.file) { files[p.file] = p.progress; const v = Object.values(files); st('モデルを取得中… ' + Math.round(v.reduce((a, b) => a + b, 0) / v.length) + '%'); }
     } });
-    $('loadBtn').textContent = '読み込み済み ✓'; $('goBtn').disabled = false; $('addBtn').disabled = false;
+    $('loadBtn').textContent = '読み込み済み ✓'; $('goBtn').disabled = false;
     await embedAll();
   } catch (e) {
     pipe = null; $('loadBtn').disabled = false; st('読み込みに失敗：' + (e.message || e) + '（ネット接続を確認してください）');
@@ -296,7 +283,7 @@ function computePCA(){
 }
 
 // ---- 描画 ----
-function renderAll(){ drawVec(); drawHeat(); drawMap(); drawRank(); }
+function renderAll(){ drawVec(); drawHeat(); drawMap(); }
 
 function divColor(v, s){ // 赤(正)/青(負)
   const t = Math.max(-1, Math.min(1, v / s));
@@ -406,17 +393,6 @@ $('map').addEventListener('click', e => {
   if (best) { if (e.shiftKey) selB = best.k; else selA = best.k; if (selA === selB) selB = (selA + 1) % items.length; renderAll(); }
 });
 
-function drawRank(){
-  const a = vecs[selA];
-  const order = items.map((x, i) => ({ i, c: dot(a, vecs[i]) })).filter(o => o.i !== selA).sort((p, q) => q.c - p.c);
-  $('aName').textContent = items[selA].t;
-  $('rank').innerHTML = order.map(o => {
-    const t = Math.max(0, o.c);
-    return `<div data-i="${o.i}" style="${o.i === selB ? 'background:#fff6d6' : ''}"><span class="n">${o.c.toFixed(3)}</span><span class="bar"><i style="width:${t * 100}%;background:${PALETTE[groups.indexOf(items[o.i].g) % PALETTE.length]}"></i></span><span>${items[o.i].t} <small style="color:var(--muted)">${items[o.i].g}</small></span></div>`;
-  }).join('');
-  $('rank').querySelectorAll('div[data-i]').forEach(d => d.onclick = () => { selB = +d.dataset.i; renderAll(); });
-}
-
 // ---- イベント ----
 $('loadBtn').onclick = loadModel;
 $('goBtn').onclick = embedAll;
@@ -431,13 +407,6 @@ document.querySelectorAll('#chips button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#chips button').forEach(x => x.classList.remove('on')); b.classList.add('on');
   $('txt').value = PRESETS[b.dataset.p]; $('presetNote').textContent = NOTES[b.dataset.p]; selA = 0; selB = 1; if (pipe) embedAll(); });
 $('presetNote').textContent = NOTES.topics;
-$('addBtn').onclick = () => {
-  const t = $('q').value.trim(); if (!t) return;
-  const lines = $('txt').value.split('\n').filter(l => !l.startsWith('あなたの文|'));
-  $('txt').value = lines.join('\n').replace(/\s*$/, '') + '\nあなたの文|' + t;
-  selA = parse().length - 1; selB = 0; embedAll();
-};
-$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('addBtn').disabled) $('addBtn').click(); });
 $('txt').value = PRESETS.topics;
 </script>
 </body>
