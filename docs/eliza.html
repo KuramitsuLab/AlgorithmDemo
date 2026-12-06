@@ -72,12 +72,17 @@ select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);
 <div class="controls">
   <div class="grp">マッチ方式
     <span class="seg">
-      <label><input type="radio" name="mode" value="kw" checked><span>キーワード</span></label><label><input type="radio" name="mode" value="re"><span>正規表現</span></label><label><input type="radio" name="mode" value="sim"><span>類似度（TF-IDF）</span></label>
+      <label><input type="radio" name="mode" value="kw" checked><span>キーワード</span></label><label><input type="radio" name="mode" value="re"><span>正規表現</span></label><label><input type="radio" name="mode" value="sim"><span>類似度（TF-IDF）</span></label><label><input type="radio" name="mode" value="emb"><span>埋め込み（Ruri）</span></label>
     </span>
   </div>
   <div class="grp" id="simCtl" style="display:none">文字
     <select id="ngram"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select>-gram　しきい値
     <input type="range" id="thr" min="0.02" max="0.8" step="0.01" value="0.1"><b id="thrv">0.10</b>
+  </div>
+  <div class="grp" id="embCtl" style="display:none">
+    <button class="pri" id="embBtn">モデルを読み込む</button>
+    <span class="src" id="embSt">未読み込み（初回のみ数十MBをダウンロード。要ネット接続）</span>
+    しきい値 <input type="range" id="ethr" min="0.75" max="1" step="0.005" value="0.86"><b id="ethrv">0.86</b>
   </div>
   <div class="grp">
     <button class="pri" id="upBtn">台本 CSV をアップロード</button>
@@ -106,7 +111,7 @@ select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);
     <div class="card">
       <h2>直前の入力でマッチした規則</h2>
       <div id="hits" class="muted">まだ入力がありません。</div>
-      <div class="legend"><span><mark class="kw">　</mark> マッチした部分</span><span><mark class="kw cap">　</mark> 取り出した部分（応答の <code>{0}</code> に入る）</span></div>
+      <div class="legend"><span><mark class="kw">　</mark> マッチした部分</span></div>
     </div>
     <div class="card">
       <h2>記憶（「記憶」列）</h2>
@@ -122,16 +127,16 @@ select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);
       <h2>しくみ</h2>
       <div class="muted" style="line-height:1.7">
         ① 全規則を調べ、マッチしたものを集める → ② <b>優先度</b>が最大のもの（同点なら台本で先の行）を採用 → ③ 応答を順番に選ぶ。<br>
-        <b>キーワード</b>：台本の「キーワード」列の語（複数は <code>|</code> か空白区切り）が入力に含まれるかだけを見る。列がなければパターンから言葉（<code>(?:不安|心配)</code> なら「不安」「心配」）を取り出す。<code>{0}</code> には最初にマッチした語がそのまま入る。<br>
-        <b>類似度</b>：入力と各規則（キーワード・パターン中の語・例文をまとめたもの）を<b>文字 n-gram の TF-IDF ベクトル</b>にして、コサイン類似度が最大でしきい値以上の規則を採用（優先度は使わない）。入力と共通の n-gram を着色。<b>表記が似ていれば拾えるが、言い換えは拾えない</b>。<br><b>正規表現</b>：台本の「正規表現」列をそのまま使う。<code>([^、。はがもを]+)(?:が|は)好き</code> のように丸括弧で「何が好きか」を取り出して応答に差し込める。
+        <b>キーワード</b>：台本の「キーワード」列の語（複数は <code>|</code> か空白区切り）が入力に含まれるかだけを見る。列がなければパターンから言葉（<code>(?:不安|心配)</code> なら「不安」「心配」）を取り出す。<br>
+        <b>類似度</b>：入力と各規則（キーワード・パターン中の語・例文をまとめたもの）を<b>文字 n-gram の TF-IDF ベクトル</b>にして、コサイン類似度が最大でしきい値以上の規則を採用（優先度は使わない）。入力と共通の n-gram を着色。<b>表記が似ていれば拾えるが、言い換えは拾えない</b>。<br><b>埋め込み</b>：Transformers.js で日本語の埋め込みモデル <code>Ruri v3 (30m)</code> をブラウザ内で動かし、入力と各規則の<b>例文</b>を意味ベクトルにしてコサイン類似度が最大の規則を採用。<b>言い換えも拾える</b>が、どの文字が効いたかは示せない（着色なし）。<br><b>正規表現</b>：台本の「正規表現」列をそのまま使う。<code>([^、。はがもを]+)(?:が|は)好き</code> のように丸括弧で「何が好きか」を取り出して応答に差し込める。
       </div>
     </div>
   </div>
 </div>
-<footer>CSV の列：分類, 優先度, キーワード, 正規表現, 応答（ヘッダー行の列名で認識。正規表現が空の行は「該当なし」の応答。旧形式の ID/パターン/応答1〜4/記憶/例文 の列にも対応）。応答中の <code>{0}</code> はマッチした部分文字列（正規表現は1つ目の丸括弧、無ければマッチ全体。キーワードは最初にマッチした語）。</footer>
+<footer>CSV の列：分類, 優先度, キーワード, 正規表現, 応答（ヘッダー行の列名で認識。正規表現が空の行は「該当なし」の応答。旧形式の ID/パターン/応答1〜4/記憶 の列にも対応。例文1〜3 があると、例文チップ・類似度・埋め込みに使う）。</footer>
 
 <script>
-const DEFAULT_CSV = "分類,優先度,キーワード,正規表現,応答\n気持ち,8,不安,(?:不安|心配|ついていけ|自信がな|やっていけ),その気持ち、すごくわかります。私も入学前は同じでした。どんなところが一番不安ですか？\n気持ち,7,迷い,(?:迷って|迷う|悩んで|悩む|決められ),迷いますよね。ほかの学科と比べて迷っていますか？それとも、ほかの大学と？\n気持ち,6,得意,[^、。はがもを]+(?:が|は)(?:好き|得意),好きなことがあるのはいいですね！それはこの学科でも活かせると思いますよ。どんなところが好きですか？\n気持ち,6,苦手,[^、。はがもを]+(?:が|は|も)(?:苦手|嫌い|できない),苦手なんですね。入学してから困らないか、気になっていますか？\n気持ち,4,難しい,[^、。はがもを]+(?:は|って|が)(?:難しい|むずかしい|大変|きつい),正直、最初は大変でした。でも友達と教え合ってなんとかなりましたよ。何か心配なことがありますか？\n気持ち,6,夢,(?:夢|目標|なりたい)(?:は|が)?(.*),いいですね！その目標、ぜひ聞かせてください。どうしてそう思うようになったんですか？\n気持ち,2,私の,(?:私|わたし|僕|ぼく|俺)の(.+),そうなんですね。そのこと、もう少し教えてもらえますか？\n学科・勉強,7,未経験,(?:未経験|初心者|やったことな|やったことがな|経験がな|触ったことな|触ったことがな),大丈夫です！私の学年も半分くらいは未経験でした。1年生の授業は基礎からなので安心してください。今は何か触っていますか？\n学科・勉強,6,数学,(?:数学|数Ⅲ|数III|数3|微分|積分|線形代数|統計),数学は正直けっこう使います。でも1年生で高校の復習から入るので、苦手でもなんとかなりましたよ。数学は好きですか？\n学科・勉強,6,プログラミング,(?:プログラミング|プログラム|コード|Python|パイソン|Java|C言語),1年生ではPythonから始めました。最初は簡単なゲームを作ったりして、けっこう楽しかったです。プログラミングに興味がありますか？\n学科・勉強,6,AI,(?:AI|人工知能|機械学習|ChatGPT|生成AI|データサイエンス),AIの授業は3年生から本格的になります。私も今ちょうど機械学習の授業を取っていますよ。AIのどんなところに興味がありますか？\n学科・勉強,4,授業,(?:授業|講義|カリキュラム|勉強|学べ|学ぶ|習う),1年生は基礎の授業が中心で、2年生から実験や演習が増えます。特に気になる分野はありますか？\n学科・勉強,5,好きな授業,(?:好きな|面白い|おもしろい|楽しい)(?:授業|講義|科目),私が一番好きなのは、チームでアプリを作る演習です。自分たちで作ったものが動くとうれしいですよ。どんな授業だったら楽しそうですか？\n学科・勉強,5,課題,(?:課題|レポート|宿題|提出),課題は週に2〜3個くらいです。忙しい週もありますが、友達と図書館で一緒にやると乗り切れます。課題の量が気になりますか？\n学科・勉強,5,テスト,(?:テスト|試験|単位|留年|成績|GPA),テストは学期末にまとめてある授業が多いです。毎回出席して課題を出していれば、単位はちゃんと取れますよ。テスト勉強は得意な方ですか？\n学科・勉強,5,研究室,(?:研究室|ゼミ|卒研|卒業研究|卒論|研究),研究室は3年生の後半に決まります。私は今ちょうど、どこにしようか迷っているところです。どんな研究に興味がありますか？\n学科・勉強,6,パソコン,(?:パソコン|PC|ノートPC|Mac|マック|Windows),入学時にノートパソコンを用意します。スペックの目安は入学前に案内がありますよ。今、自分のパソコンは持っていますか？\n学科・勉強,5,資格,(?:資格|検定|基本情報|ITパスポート),基本情報技術者試験を受ける人が多いです。私は2年生のときに取りました。何か資格を取りたいと思っていますか？\n学科・勉強,5,違い,(?:違い|違う|比べ|ほかの学科|他の学科|どっちが),ほかの学科と比べると、この学科はソフトウェアとデータに強いのが特徴だと思います。ほかにどこの学科と迷っていますか？\n学科・勉強,7,選んだ理由,(?:なんで|なぜ|どうして).*(?:選|決め|入っ|来),私は高校のときにゲームを作ってみたくて、プログラミングを本格的に学べるところを探していました。あなたは、どうしてこの学科が気になったんですか？\n進路,6,就職,(?:就職|就活|仕事|企業|進路|将来|エンジニア),先輩たちは、IT企業のエンジニアや、メーカー、公務員などいろいろな道に進んでいます。将来やってみたい仕事はありますか？\n進路,6,大学院,(?:大学院|院進|修士|進学),研究を続けたい人は大学院に進みます。私の研究室の先輩も何人か進学していますよ。大学院にも興味がありますか？\n入試・お金,6,入試,(?:入試|受験|推薦|面接|共通テスト|総合型|AO|過去問|倍率),入試の詳しいことは、入試相談ブースで教えてもらえます。私の体験談でよければ話せますよ。どの入試方式を考えていますか？\n入試・お金,8,お金,(?:学費|授業料|奨学金|お金|費用|入学金),お金のことは大事なので、正確な情報を入試課のブースで聞いてみてください。奨学金を使っている友達もけっこういますよ。\n大学生活,5,サークル,(?:サークル|部活|クラブ),私はプログラミングサークルとフットサルサークルに入っています。サークルは数がたくさんあって、選ぶのが楽しいですよ。高校では何部ですか？\n大学生活,5,バイト,(?:バイト|アルバイト),私は週2回、塾の講師のバイトをしています。授業との両立はできていますよ。バイトでやってみたい仕事はありますか？\n大学生活,5,住まい,(?:一人暮らし|下宿|寮|通学|実家|電車|通う),私は実家から電車で1時間かけて通っています。一人暮らしの友達も多いですよ。通学か一人暮らしか、どちらを考えていますか？\n大学生活,5,友達,(?:友達|友人|人間関係|仲間|知り合い),入学してすぐのオリエンテーションや、1年生のグループ演習で自然と友達ができました。人見知りする方ですか？\n大学生活,5,一日,(?:時間割|一日|1日|何時|朝|空きコマ|全休),私の場合、だいたい9時から授業で、16時ごろに終わる日が多いです。空きコマは図書館で課題をしています。高校とは時間の使い方がだいぶ違いますよ。\n大学生活,4,キャンパス,(?:学食|食堂|ランチ|キャンパス|施設|図書館|カフェ),学食のおすすめはカレーです！安くて量も多いですよ。今日はもう学食に行ってみましたか？\n大学生活,5,男女比,(?:女子|男子|男女比|女の子|男の子),情報系なので男子の方が多いですが、女子も増えてきていて、私の学年は2割くらいです。そこは気になりますか？\n大学生活,3,休み,(?:夏休み|春休み|冬休み|休み|長期休暇),夏休みと春休みはそれぞれ2か月くらいあります。私はインターンや旅行に使いました。長い休みがあったら何をしたいですか？\n大学生活,3,大学生活,(?:大学生活|大学って|どんな感じ|楽しい|楽しかった),大学生活は楽しいですよ！自分で時間割を組めるので、自由なぶん自分次第なところもあります。大学で一番楽しみにしていることは何ですか？\n大学生活,4,先輩自身,(?:何年生|学年|どこ出身|出身),私は3年生です。今は研究室選びの時期で、ちょっとそわそわしています。あなたは今、高校何年生ですか？\n会話,2,あいさつ,(?:こんにちは|こんばんは|はじめまして|おはよう|よろしく),こんにちは！来てくれてありがとうございます。学科のことと大学生活のこと、どちらから聞きたいですか？\n会話,3,お礼,(?:ありがとう|参考になり|助かり),どういたしまして！ほかに聞きたいことはありますか？\n会話,4,別れ,(?:さようなら|失礼します|また来ます|バイバイ|では),今日は来てくれてありがとうございました！春にキャンパスで会えるのを楽しみにしています。\n会話,1,質問,[?？]|(?:ですか|ますか)$,いい質問ですね。もう少し具体的に聞いてもいいですか？\n該当なし,,該当なし1,,なるほど。ほかに、大学生活で気になっていることはありますか？\n該当なし,,該当なし2,,たとえば授業、サークル、通学、就職……どのあたりが気になりますか？\n該当なし,,該当なし3,,それについては、ブースの先生に聞くと確実かもしれません。ほかに何かありますか？";
+const DEFAULT_CSV = "分類,優先度,キーワード,正規表現,応答,例文1,例文2,例文3\n気持ち,8,不安,(?:不安|心配|ついていけ|自信がな|やっていけ),その気持ち、すごくわかります。私も入学前は同じでした。どんなところが一番不安ですか？,授業についていけるか心配です,自分にできるか自信がないです,入学してから大丈夫かなと思っています\n気持ち,7,迷い,(?:迷って|迷う|悩んで|悩む|決められ),迷いますよね。ほかの学科と比べて迷っていますか？それとも、ほかの大学と？,どの学科にするか迷っています,志望校を決められません,文系にするか理系にするか悩んでいます\n気持ち,6,得意,[^、。はがもを]+(?:が|は)(?:好き|得意),好きなことがあるのはいいですね！それはこの学科でも活かせると思いますよ。どんなところが好きですか？,数学が得意です,ゲームが好きです,絵を描くのが好きなんです\n気持ち,6,苦手,[^、。はがもを]+(?:が|は|も)(?:苦手|嫌い|できない),苦手なんですね。入学してから困らないか、気になっていますか？,英語が苦手です,物理は嫌いです,人前で話すのができないです\n気持ち,4,難しい,[^、。はがもを]+(?:は|って|が)(?:難しい|むずかしい|大変|きつい),正直、最初は大変でした。でも友達と教え合ってなんとかなりましたよ。何か心配なことがありますか？,実験は大変ですか,英語は難しいですか,グループワークはきついですか\n気持ち,6,夢,(?:夢|目標|なりたい)(?:は|が)?(.*),いいですね！その目標、ぜひ聞かせてください。どうしてそう思うようになったんですか？,将来の夢はゲームを作ることです,目標は先生になることです,エンジニアになりたいです\n気持ち,2,私の,(?:私|わたし|僕|ぼく|俺)の(.+),そうなんですね。そのこと、もう少し教えてもらえますか？,私の趣味はゲームです,僕の兄もここの卒業生です,わたしの高校は女子校でした\n学科・勉強,7,未経験,(?:未経験|初心者|やったことな|やったことがな|経験がな|触ったことな|触ったことがな),大丈夫です！私の学年も半分くらいは未経験でした。1年生の授業は基礎からなので安心してください。今は何か触っていますか？,プログラミングは未経験です,初心者でも大丈夫ですか,コードを書いたことがないです\n学科・勉強,6,数学,(?:数学|数Ⅲ|数III|数3|微分|積分|線形代数|統計),数学は正直けっこう使います。でも1年生で高校の復習から入るので、苦手でもなんとかなりましたよ。数学は好きですか？,数学はどれくらい使いますか,微分積分は必要ですか,統計も勉強しますか\n学科・勉強,6,プログラミング,(?:プログラミング|プログラム|コード|Python|パイソン|Java|C言語),1年生ではPythonから始めました。最初は簡単なゲームを作ったりして、けっこう楽しかったです。プログラミングに興味がありますか？,Pythonは使いますか,プログラミングはいつ習いますか,コードを書けるようになりますか\n学科・勉強,6,AI,(?:AI|人工知能|機械学習|ChatGPT|生成AI|データサイエンス),AIの授業は3年生から本格的になります。私も今ちょうど機械学習の授業を取っていますよ。AIのどんなところに興味がありますか？,AIは学べますか,ChatGPTのような技術も扱いますか,機械学習を勉強したいです\n学科・勉強,4,授業,(?:授業|講義|カリキュラム|勉強|学べ|学ぶ|習う),1年生は基礎の授業が中心で、2年生から実験や演習が増えます。特に気になる分野はありますか？,どんな授業がありますか,1年生では何を勉強しますか,カリキュラムを教えてください\n学科・勉強,5,好きな授業,(?:好きな|面白い|おもしろい|楽しい)(?:授業|講義|科目),私が一番好きなのは、チームでアプリを作る演習です。自分たちで作ったものが動くとうれしいですよ。どんな授業だったら楽しそうですか？,好きな授業は何ですか,一番面白い講義はありますか,楽しい科目を教えてください\n学科・勉強,5,課題,(?:課題|レポート|宿題|提出),課題は週に2〜3個くらいです。忙しい週もありますが、友達と図書館で一緒にやると乗り切れます。課題の量が気になりますか？,課題は多いですか,レポートは大変ですか,宿題はどのくらい出ますか\n学科・勉強,5,テスト,(?:テスト|試験|単位|留年|成績|GPA),テストは学期末にまとめてある授業が多いです。毎回出席して課題を出していれば、単位はちゃんと取れますよ。テスト勉強は得意な方ですか？,テストはどんな感じですか,単位は取りやすいですか,留年する人はいますか\n学科・勉強,5,研究室,(?:研究室|ゼミ|卒研|卒業研究|卒論|研究),研究室は3年生の後半に決まります。私は今ちょうど、どこにしようか迷っているところです。どんな研究に興味がありますか？,研究室はいつ決まりますか,ゼミはありますか,卒業研究では何をしますか\n学科・勉強,6,パソコン,(?:パソコン|PC|ノートPC|Mac|マック|Windows),入学時にノートパソコンを用意します。スペックの目安は入学前に案内がありますよ。今、自分のパソコンは持っていますか？,パソコンは必要ですか,ノートPCはどんなものがいいですか,MacでもWindowsでもいいですか\n学科・勉強,5,資格,(?:資格|検定|基本情報|ITパスポート),基本情報技術者試験を受ける人が多いです。私は2年生のときに取りました。何か資格を取りたいと思っていますか？,取れる資格はありますか,基本情報は受けますか,ITパスポートは取るべきですか\n学科・勉強,5,違い,(?:違い|違う|比べ|ほかの学科|他の学科|どっちが),ほかの学科と比べると、この学科はソフトウェアとデータに強いのが特徴だと思います。ほかにどこの学科と迷っていますか？,ほかの学科との違いは何ですか,他の学科と比べてどうですか,どっちがおすすめですか\n学科・勉強,7,選んだ理由,(?:なんで|なぜ|どうして).*(?:選|決め|入っ|来),私は高校のときにゲームを作ってみたくて、プログラミングを本格的に学べるところを探していました。あなたは、どうしてこの学科が気になったんですか？,なんでこの学科を選んだんですか,どうしてこの大学に入ったんですか,この学科に決めた理由を教えてください\n進路,6,就職,(?:就職|就活|仕事|企業|進路|将来|エンジニア),先輩たちは、IT企業のエンジニアや、メーカー、公務員などいろいろな道に進んでいます。将来やってみたい仕事はありますか？,就職先はどこが多いですか,卒業後の進路を教えてください,将来はどんな仕事ができますか\n進路,6,大学院,(?:大学院|院進|修士|進学),研究を続けたい人は大学院に進みます。私の研究室の先輩も何人か進学していますよ。大学院にも興味がありますか？,大学院に行く人はいますか,進学する人は多いですか,研究を続けたいので院に行きたいです\n入試・お金,6,入試,(?:入試|受験|推薦|面接|共通テスト|総合型|AO|過去問|倍率),入試の詳しいことは、入試相談ブースで教えてもらえます。私の体験談でよければ話せますよ。どの入試方式を考えていますか？,入試はどんな問題ですか,推薦で受けようと思っています,面接では何を聞かれますか\n入試・お金,8,お金,(?:学費|授業料|奨学金|お金|費用|入学金),お金のことは大事なので、正確な情報を入試課のブースで聞いてみてください。奨学金を使っている友達もけっこういますよ。,学費はいくらですか,奨学金はもらえますか,お金はどのくらいかかりますか\n大学生活,5,サークル,(?:サークル|部活|クラブ),私はプログラミングサークルとフットサルサークルに入っています。サークルは数がたくさんあって、選ぶのが楽しいですよ。高校では何部ですか？,サークルは何がありますか,部活に入っていますか,運動系のクラブもありますか\n大学生活,5,バイト,(?:バイト|アルバイト),私は週2回、塾の講師のバイトをしています。授業との両立はできていますよ。バイトでやってみたい仕事はありますか？,バイトはできますか,アルバイトと両立できますか,働きながら通えますか\n大学生活,5,住まい,(?:一人暮らし|下宿|寮|通学|実家|電車|通う),私は実家から電車で1時間かけて通っています。一人暮らしの友達も多いですよ。通学か一人暮らしか、どちらを考えていますか？,一人暮らしですか,通学時間はどのくらいですか,家から通えますか\n大学生活,5,友達,(?:友達|友人|人間関係|仲間|知り合い),入学してすぐのオリエンテーションや、1年生のグループ演習で自然と友達ができました。人見知りする方ですか？,友達はできますか,人間関係はどうですか,仲間と一緒に勉強しますか\n大学生活,5,一日,(?:時間割|一日|1日|何時|朝|空きコマ|全休),私の場合、だいたい9時から授業で、16時ごろに終わる日が多いです。空きコマは図書館で課題をしています。高校とは時間の使い方がだいぶ違いますよ。,一日のスケジュールを教えてください,時間割はどんな感じですか,朝は何時からですか\n大学生活,4,キャンパス,(?:学食|食堂|ランチ|キャンパス|施設|図書館|カフェ),学食のおすすめはカレーです！安くて量も多いですよ。今日はもう学食に行ってみましたか？,学食はおいしいですか,図書館は使えますか,ランチはどこで食べますか\n大学生活,5,男女比,(?:女子|男子|男女比|女の子|男の子),情報系なので男子の方が多いですが、女子も増えてきていて、私の学年は2割くらいです。そこは気になりますか？,女子は多いですか,男女比はどのくらいですか,女の子でも大丈夫ですか\n大学生活,3,休み,(?:夏休み|春休み|冬休み|休み|長期休暇),夏休みと春休みはそれぞれ2か月くらいあります。私はインターンや旅行に使いました。長い休みがあったら何をしたいですか？,夏休みは長いですか,春休みは何をしますか,長期休暇はありますか\n大学生活,3,大学生活,(?:大学生活|大学って|どんな感じ|楽しい|楽しかった),大学生活は楽しいですよ！自分で時間割を組めるので、自由なぶん自分次第なところもあります。大学で一番楽しみにしていることは何ですか？,大学生活は楽しいですか,大学ってどんな感じですか,毎日どんなふうに過ごしていますか\n大学生活,4,先輩自身,(?:何年生|学年|どこ出身|出身),私は3年生です。今は研究室選びの時期で、ちょっとそわそわしています。あなたは今、高校何年生ですか？,何年生ですか,どこ出身ですか,学年を教えてください\n会話,2,あいさつ,(?:こんにちは|こんばんは|はじめまして|おはよう|よろしく),こんにちは！来てくれてありがとうございます。学科のことと大学生活のこと、どちらから聞きたいですか？,こんにちは,はじめまして,よろしくお願いします\n会話,3,お礼,(?:ありがとう|参考になり|助かり),どういたしまして！ほかに聞きたいことはありますか？,ありがとうございます,参考になりました,助かりました\n会話,4,別れ,(?:さようなら|失礼します|また来ます|バイバイ|では),今日は来てくれてありがとうございました！春にキャンパスで会えるのを楽しみにしています。,さようなら,失礼します,また来ます\n会話,1,質問,[?？]|(?:ですか|ますか)$,いい質問ですね。もう少し具体的に聞いてもいいですか？,これってどうですか,もう少し教えてください？,聞いてもいいですか\n該当なし,,該当なし1,,なるほど。ほかに、大学生活で気になっていることはありますか？,,,\n該当なし,,該当なし2,,たとえば授業、サークル、通学、就職……どのあたりが気になりますか？,,,\n該当なし,,該当なし3,,それについては、ブースの先生に聞くと確実かもしれません。ほかに何かありますか？,,,\n";
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -222,7 +227,7 @@ function loadScript(csv, name){
     iEx.forEach(i => { const s = g(i).trim(); if (s) { ex.push({ id, s }); rule.ex.push(s); } });
   });
   if (!rs.length) throw new Error('パターンのある規則がありません');
-  curCSV = csv; rules = rs; buildSim(); fallbacks = fb; examples = ex; scriptName = name;
+  curCSV = csv; rules = rs; buildSim(); embIndex(); fallbacks = fb; examples = ex; scriptName = name;
   $('src').textContent = '台本：' + name + '（' + rs.length + ' 規則・該当なし ' + fb.length + ' 件）';
   $('nrules').textContent = rs.length + ' 規則';
   renderTable([]); renderChips(); resetChat();
@@ -260,10 +265,60 @@ function simRule(rule, text){
   return { score, ranges, cap: first };
 }
 
+// ---------- 埋め込み（Transformers.js + Ruri v3） ----------
+const EMB_MODEL = 'sirasagi62/ruri-v3-30m-ONNX', EMB_LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+const QP = '検索クエリ: ', DP = '検索文書: ';   // Ruri v3 のプレフィックス
+let embPipe = null, embReady = false, embLoading = false, ethr = 0.86, curEmb = new Map(), embGen = 0;
+const embSt = t => { $('embSt').textContent = t; };
+async function embedTexts(list){
+  const out = await embPipe(list, { pooling: 'mean', normalize: true });
+  return out.tolist();
+}
+async function embIndex(){ // 各規則の例文（無ければ規則の文書）をベクトル化
+  if (!embPipe) return;
+  const gen = ++embGen; embReady = false;
+  const items = []; rules.forEach(r => (r.ex.length ? r.ex : [r.doc]).forEach(t => items.push({ r, t })));
+  for (let i = 0; i < items.length; i += 16) {
+    const part = items.slice(i, i + 16);
+    const vs = await embedTexts(part.map(x => DP + x.t));
+    if (gen !== embGen) return;
+    part.forEach((x, k) => { (x.r.ev = x.r.ev || []).push({ t: x.t, v: vs[k] }); });
+    embSt('例文を埋め込み中… ' + Math.min(i + 16, items.length) + ' / ' + items.length);
+  }
+  embReady = true; embSt('準備完了（' + items.length + ' 文・' + rules.length + ' 規則）');
+}
+async function loadEmb(){
+  if (embLoading || embPipe) return; embLoading = true; $('embBtn').disabled = true;
+  try {
+    embSt('ライブラリを読み込み中…');
+    const { pipeline } = await import(EMB_LIB);
+    embSt('モデルを取得中…');
+    const files = {};
+    embPipe = await pipeline('feature-extraction', EMB_MODEL, { dtype: 'q8', progress_callback: p => {
+      if (p.status === 'progress' && p.file) { files[p.file] = p.progress; const v = Object.values(files); embSt('モデルを取得中… ' + Math.round(v.reduce((a, b) => a + b, 0) / v.length) + '%'); }
+    } });
+    await embIndex();
+    $('embBtn').textContent = '読み込み済み';
+  } catch (e) {
+    embPipe = null; $('embBtn').disabled = false; embSt('読み込みに失敗：' + (e.message || e) + '（ネット接続を確認してください）');
+  }
+  embLoading = false;
+}
+async function scoreEmb(text){
+  const q = (await embedTexts([QP + text]))[0];
+  curEmb = new Map();
+  for (const r of rules) {
+    let best = -1, bt = '';
+    for (const e of r.ev || []) { let d = 0; for (let k = 0; k < q.length; k++) d += q[k] * e.v[k]; if (d > best) { best = d; bt = e.t; } }
+    curEmb.set(r, { score: best, best: bt });
+  }
+}
+
 // ---------- マッチ ----------
 let mode = 'kw', memory = [], fbPos = 0;
 // 戻り値: {ranges:[[s,e,cls]], cap:string|null} or null
 function matchRule(rule, text){
+  if (mode === 'emb') { const e = curEmb.get(rule); return e && e.score >= ethr ? { ranges: [], cap: null, score: e.score, best: e.best } : null; }
   if (mode === 'sim') { const r = simRule(rule, text); return r.score >= thr && r.ranges && r.ranges.length ? r : null; }
   if (mode === 're') {
     if (!rule.re) return null;
@@ -309,13 +364,13 @@ function pickResp(rule, hasCap){
 function respond(text){
   const hits = [];
   for (const r of rules) { const m = matchRule(r, text); if (m) hits.push({ rule: r, m }); }
-  if (mode === 'sim') hits.sort((a, b) => b.m.score - a.m.score || a.rule.n - b.rule.n);
+  if (mode === 'sim' || mode === 'emb') hits.sort((a, b) => b.m.score - a.m.score || a.rule.n - b.rule.n);
   else hits.sort((a, b) => b.rule.pri - a.rule.pri || a.rule.n - b.rule.n);
   let reply, tag, ranges = [], usedMem = false;
   if (hits.length) {
     const w = hits[0]; const hasCap = w.m.cap != null && w.m.cap.trim() !== '';
     reply = fill(pickResp(w.rule, hasCap), w.m.cap);
-    tag = w.rule.id + (mode === 'sim' ? '（類似度 ' + w.m.score.toFixed(2) + '）' : '（優先度 ' + w.rule.pri + '）');
+    tag = w.rule.id + (w.m.score != null ? '（' + (mode === 'emb' ? '埋め込み' : '類似度') + ' ' + w.m.score.toFixed(2) + '）' : '（優先度 ' + w.rule.pri + '）');
     ranges = w.m.ranges;
     if (w.rule.mem && (hasCap || w.rule.mem.indexOf('{0}') < 0)) memory.push({ id: w.rule.id, text: fill(w.rule.mem, w.m.cap) });
   } else if (memory.length) {
@@ -323,7 +378,9 @@ function respond(text){
   } else if (fallbacks.length) {
     reply = fallbacks[fbPos++ % fallbacks.length].resp[0]; tag = '該当なし';
   } else { reply = 'そうなんですね。'; tag = '該当なし'; }
-  return { reply, tag, ranges, hits, usedMem };
+  let near = [];
+  if (mode === 'emb' && !hits.length) near = [...curEmb].sort((a, b) => b[1].score - a[1].score).slice(0, 3).map(([r, e]) => r.id + ' ' + e.score.toFixed(2));
+  return { reply, tag, ranges, hits, usedMem, near };
 }
 
 // ---------- 画面 ----------
@@ -336,11 +393,11 @@ function renderMem(){
   $('mem').innerHTML = memory.length ? memory.map(m => '<div class="mem">• ' + esc(m.text) + ' <span class="muted">（' + esc(m.id) + '）</span></div>').join('') : 'なし。どの規則にもマッチしないとき、ここに溜めた話題を持ち出します。';
 }
 function renderHits(text, res){
-  if (!res.hits.length) { $('hits').innerHTML = '<div class="muted">どの規則にもマッチしませんでした → ' + esc(res.tag) + '</div>'; return; }
+  if (!res.hits.length) { $('hits').innerHTML = '<div class="muted">どの規則にもマッチしませんでした → ' + esc(res.tag) + (res.near.length ? '<br>しきい値未満の上位：' + esc(res.near.join('、')) + '（しきい値を下げると採用されます）' : '') + '</div>'; return; }
   $('hits').innerHTML = res.hits.map((h, i) =>
-    '<div class="hit' + (i === 0 ? ' win' : '') + '"><b>' + esc(h.rule.id) + '</b>' + (mode === 'sim' ? '<span class="score">cos ' + h.m.score.toFixed(3) + '</span>' : '<span class="pri-badge">優先度 ' + h.rule.pri + '</span>') + (i === 0 ? '<span class="win-badge">採用</span>' : '') +
+    '<div class="hit' + (i === 0 ? ' win' : '') + '"><b>' + esc(h.rule.id) + '</b>' + (h.m.score != null ? '<span class="score">cos ' + h.m.score.toFixed(3) + '</span>' : '<span class="pri-badge">優先度 ' + h.rule.pri + '</span>') + (i === 0 ? '<span class="win-badge">採用</span>' : '') +
     '<div>' + highlight(text, h.m.ranges) + '</div>' +
-    '<div class="pat">' + esc(mode === 're' ? h.rule.pat : mode === 'sim' ? h.rule.doc : h.rule.kws.join(' / ')) + '</div></div>').join('');
+    '<div class="pat">' + esc(mode === 're' ? h.rule.pat : mode === 'emb' ? '近い例文：' + h.m.best : mode === 'sim' ? h.rule.doc : h.rule.kws.join(' / ')) + '</div></div>').join('');
 }
 function renderTable(onIds){
   const on = new Set(onIds);
@@ -352,8 +409,12 @@ function renderChips(){
   $('exCard').style.display = examples.length ? '' : 'none';
   $('chips').innerHTML = examples.map((e, i) => '<span class="chip" data-i="' + i + '" title="' + esc(e.id) + '">' + esc(e.s) + '</span>').join('') || '<span class="muted">例文はありません</span>';
 }
-function send(text){
+async function send(text){
   text = text.trim(); if (!text) return;
+  if (mode === 'emb') {
+    if (!embReady) { addMsg('me', esc(text)); addMsg('bot', '（埋め込みモデルが未準備です。上の「モデルを読み込む」を押してください）'); return; }
+    await scoreEmb(text);
+  }
   const res = respond(text);
   addMsg('me', highlight(text, res.ranges));
   addMsg('bot', esc(res.reply), res.tag);
@@ -367,7 +428,9 @@ function resetChat(){
 
 $('form').addEventListener('submit', e => { e.preventDefault(); send($('inp').value); $('inp').value = ''; });
 $('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) send(examples[+c.dataset.i].s); });
-document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { if (!r.checked) return; mode = r.value; $('simCtl').style.display = mode === 'sim' ? '' : 'none'; renderTable([]); }));
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { if (!r.checked) return; mode = r.value; $('simCtl').style.display = mode === 'sim' ? '' : 'none'; $('embCtl').style.display = mode === 'emb' ? '' : 'none'; renderTable([]); }));
+$('embBtn').onclick = loadEmb;
+$('ethr').oninput = () => { ethr = +$('ethr').value; $('ethrv').textContent = ethr.toFixed(3); };
 $('ngram').onchange = () => { ngN = +$('ngram').value; buildSim(); };
 $('thr').oninput = () => { thr = +$('thr').value; $('thrv').textContent = thr.toFixed(2); };
 $('resetBtn').onclick = resetChat;
