@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>埋め込み表現 — 文を Ruri v3 でベクトルにして、類似度と地図で眺める</title>
 <meta name="description" content="埋め込み表現 — 文を Ruri v3 でベクトルにして、類似度と地図で眺める">
+<meta property="og:type" content="website">
+<meta property="og:title" content="埋め込み表現">
+<meta property="og:description" content="文を Ruri v3 でベクトルにして、類似度と地図で眺める">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/embed.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/embed.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="埋め込み表現 — 文を Ruri v3 でベクトルにして、類似度と地図で眺める">
 <style>
   :root { --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8; --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9; --compare:#ffd24a; --target:#ff6b6b; }
   * { box-sizing:border-box; }
@@ -364,7 +373,7 @@ function drawMap(){
   const P = proj.P.map(p => [p[ax], p[ay]]);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   P.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
-  const pad = 40, sx = (W - 2 * pad) / ((x1 - x0) || 1), sy = (H - 2 * pad) / ((y1 - y0) || 1);
+  const pad = 40, padR = 120, sx = (W - pad - padR) / ((x1 - x0) || 1), sy = (H - 2 * pad) / ((y1 - y0) || 1);
   // 文Aと文Bを結ぶ線
   const xy = k => [pad + (P[k][0] - x0) * sx, pad + (P[k][1] - y0) * sy];
   const [ax_, ay_] = xy(selA), [bx_, by_] = xy(selB);

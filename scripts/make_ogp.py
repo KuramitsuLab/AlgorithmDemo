@@ -40,6 +40,17 @@ ADVANCE = {
     "tm": "['inc','inc','inc','write','right','inc','inc','write','right'].forEach(function(o){"
           "document.querySelector('[data-op='+o+']').click();});",
     "gpa": "",
+    # embed：モデルはネット経由で非同期のため、撮影用にグループごとにまとまるダミーのベクトルを差し込む。
+    # 描画後にレイアウトが確定するので、切り出し位置 Y は embedAll() 完了後に測り直す。
+    "embed": "var _r=1;function rnd(){_r=(_r*16807)%2147483647;return _r/2147483647-.5}"
+             "var _c={};pipe=async function(l){var it=parse(),g={};it.forEach(function(x){g[x.t]=x.g});"
+             "return{tolist:function(){return l.map(function(t){var k=g[t.replace(/^[^:]*: /,'')]||'-';"
+             "if(!_c[k]){_c[k]=[];for(var i=0;i<256;i++)_c[k].push(rnd()*2)}"
+             "var v=_c[k].map(function(c){return c+rnd()*2.6}),n=Math.sqrt(v.reduce(function(a,b){return a+b*b},0));"
+             "return v.map(function(c){return c/n})})}}};"
+             "$('loadBtn').textContent='読み込み済み ✓';"
+             "embedAll().then(function(){selA=1;selB=2;renderAll();var e=document.querySelector('#map');"
+             "document.title='Y='+Math.round(e.getBoundingClientRect().top+scrollY)});",
     # WordNet 系（データ読み込み後に init() が走り終えた状態で実行される）
     "wn": "render('犬');",
     "wnlca": "go('口紅 鉛筆',true);",
@@ -47,8 +58,8 @@ ADVANCE = {
     "wnsunburst": "var id=W['犬'][0];selected=id;hl=new Set(pathOf(id));zoomTo(pathOf(id)[N[id].d-3],true);"
                   "document.getElementById('cv').style.width='600px';resize();",
 }
-ANCHOR_SEL = {"hanoi": "#modeViz .layout", "wnlca": "#out .res", "wnsugoroku": "#out"}   # 既定は .layout / .stage 以外を基準にしたい教材
-MARGIN = {"hanoi": -4, "wnsunburst": 4}   # 切り出し位置の余白（既定 12px）
+ANCHOR_SEL = {"embed": "#map", "hanoi": "#modeViz .layout", "wnlca": "#out .res", "wnsugoroku": "#out"}   # 既定は .layout / .stage 以外を基準にしたい教材
+MARGIN = {"embed": 128, "hanoi": -4, "wnsunburst": 4}   # 切り出し位置の余白（既定 12px）
 ANCHOR_TOP = {"logic", "adder", "tm"}   # 再生ボタンが無い対話型：先頭から撮る
 
 def chrome(*args):
