@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>埋め込み表現 — 文を Ruri v3 でベクトルにして、類似度と地図で眺める</title>
+<meta name="description" content="埋め込み表現 — 文を Ruri v3 でベクトルにして、類似度と地図で眺める">
+<style>
+  :root { --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8; --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9; --compare:#ffd24a; --target:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+  header { padding:16px 24px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header .sub { color:var(--muted); font-size:13px; }
+  .wrap { max-width:980px; margin:0 auto; padding:20px 24px 60px; }
+  .intro { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:18px; font-size:14.5px; }
+  .intro h2 { margin:0 0 6px; font-size:16px; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:18px; min-width:0; }
+  .step h3 { margin:0 0 6px; font-size:16px; display:flex; align-items:center; gap:10px; }
+  .step h3 i { font-style:normal; background:var(--accent); color:#fff; border-radius:50%; width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; flex:none; }
+  .lead { font-size:14px; margin:0 0 12px; }
+  .point { background:#fff8e1; border-left:4px solid var(--compare); border-radius:6px; padding:8px 12px; font-size:13.5px; margin:10px 0 0; }
+  .help { font-size:12.5px; color:var(--muted); }
+  select, button, input, textarea { font-family:inherit; }
+  select, input[type=text], textarea { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
+  textarea { width:100%; height:200px; font-size:13px; line-height:1.55; resize:vertical; }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer; }
+  button:hover:not(:disabled) { background:#e4eaf5; border-color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; font-size:15px; padding:11px 20px; }
+  button.primary:hover:not(:disabled) { background:#1f6bc4; }
+  #st { font-size:13px; color:var(--muted); margin-left:12px; }
+  canvas { max-width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:8px; background:#f7f9fc; }
+  details { margin-top:10px; font-size:13px; }
+  details summary { cursor:pointer; color:var(--accent); }
+  details > div { padding:8px 4px 0; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .chips button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
+  @media (max-width:760px){ .two { grid-template-columns:1fr; } }
+  .vecs { display:flex; gap:14px; flex-wrap:wrap; }
+  .vecs figure { margin:0; text-align:center; font-size:12px; color:var(--muted); }
+  .vecs canvas { width:150px; image-rendering:pixelated; }
+  .nums { font-family:Consolas,Menlo,monospace; font-size:12px; color:var(--text); word-break:break-all; background:var(--panel2); border-radius:8px; padding:8px 10px; margin-top:8px; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  @media (max-width:760px){ .pair { grid-template-columns:1fr; } }
+  .pair label { font-size:12px; color:var(--muted); display:block; margin-bottom:3px; }
+  .pair select { width:100%; }
+  .meter { margin:6px 0 4px; }
+  .meter .track { height:18px; border-radius:9px; background:linear-gradient(90deg,#e8edf6,#2f7fd9); position:relative; }
+  .meter .knob { position:absolute; top:-4px; width:6px; height:26px; background:var(--target); border-radius:3px; transform:translateX(-3px); }
+  .meter .sc { display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); margin-top:2px; }
+  .big { font-size:34px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .verdict { font-size:16px; font-weight:700; margin-left:10px; }
+  .rank { font-size:13.5px; }
+  .rank div { display:flex; gap:8px; align-items:center; padding:3px 6px; border-radius:6px; cursor:pointer; }
+  .rank div:hover { background:var(--panel2); }
+  .rank .n { width:48px; font-variant-numeric:tabular-nums; color:var(--muted); text-align:right; flex:none; }
+  .rank .bar { width:90px; height:10px; background:var(--panel2); border-radius:5px; overflow:hidden; flex:none; }
+  .rank .bar i { display:block; height:100%; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12.5px; margin-top:8px; }
+  .legend span i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+  .tip { position:fixed; pointer-events:none; background:#1a2030; color:#fff; font-size:12px; padding:5px 9px; border-radius:6px; display:none; max-width:320px; z-index:9; }
+  code { background:var(--panel2); padding:1px 5px; border-radius:4px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>埋め込み表現</h1>
+  <span class="sub">コンピュータは「文の意味」をどう数で表すのか？</span>
+</header>
+<div class="wrap">
+  <div class="intro">
+    <h2>文を「地図の上の点」にしてみよう</h2>
+    コンピュータは文字の意味を直接は理解できません。そこで、<b>文を数のならび（ベクトル）に変えて、意味が近い文ほど近くに置く</b>という工夫をします。これを<b>埋め込み（embedding）</b>と呼び、ChatGPT のような AI や検索サービスの土台になっています。<br>
+    このページでは、日本語向けのAIモデル <b>Ruri v3</b> を使って、いろいろな文を数にしてみて、「似ている」とはどういうことかを調べます。
+    <div style="margin-top:12px"><button id="loadBtn" class="primary">▶ はじめる（AIモデルを読み込む）</button><span id="st">初回だけ数十MBのデータを取得します（文は外部に送られません）</span></div>
+  </div>
+
+  <div class="step">
+    <h3><i>1</i>文を用意する</h3>
+    <p class="lead">調べる文のセットを選びます。それぞれの文には、仲間分け（グループ）がついています。</p>
+    <div class="chips" id="chips">
+      <button data-p="topics" class="on">5つの話題</button>
+      <button data-p="para">言い換えと否定</button>
+      <button data-p="poly">同じ言葉・ちがう意味</button>
+    </div>
+    <div class="help" id="presetNote"></div>
+    <details><summary>自分で文を書き換える</summary><div>
+      <p class="help" style="margin-top:0">1行に1文。<code>グループ名|文</code> の形で書くと色分けされます。書き換えたら下のボタンを押してください。</p>
+      <textarea id="txt" spellcheck="false"></textarea>
+      <div style="margin-top:8px"><button id="goBtn" disabled>この文たちで調べ直す</button></div>
+      <p class="help">Ruri v3 は用途ごとに文の頭に「合言葉」（接頭辞）をつけて使い分けられます。ふつうは「なし」で大丈夫です。
+        <select id="prefix"><option value="">なし</option><option value="文章: ">文章: </option><option value="トピック: ">トピック: </option><option value="検索クエリ: ">検索クエリ: </option><option value="検索文書: ">検索文書: </option></select></p>
+    </div></details>
+  </div>
+
+  <div class="step">
+    <h3><i>2</i>文は「数のならび」になる</h3>
+    <p class="lead">AI は1つの文を <b><span class="dimLab">256</span> 個の数</b>のならび（ベクトル）に変えます。下の色の四角はその数を並べたもので、<span style="color:#d33">赤＝プラス</span>、<span style="color:#27c">青＝マイナス</span>、白＝ゼロ付近です。2つの文を選んで見比べてください。</p>
+    <div class="pair">
+      <div><label>文A</label><select id="selA"></select></div>
+      <div><label>文B</label><select id="selB"></select></div>
+    </div>
+    <div class="vecs">
+      <figure><canvas id="vA" width="16" height="16"></canvas>文A のベクトル</figure>
+      <figure><canvas id="vB" width="16" height="16"></canvas>文B のベクトル</figure>
+    </div>
+    <div class="nums" id="numsA"></div>
+    <div class="nums" id="numsB"></div>
+    <div class="point">💡 意味が近い文どうしは、色のパターンも似てきます。人間が決めたルールではなく、大量の文章を読んで AI が自分で見つけた「意味のものさし」です。</div>
+  </div>
+
+  <div class="step">
+    <h3><i>3</i>どれくらい似ている？（類似度）</h3>
+    <p class="lead">2つのベクトルの<b>向きがどれだけ同じか</b>を 0〜1 くらいの数で表したものが<b>コサイン類似度</b>です。1に近いほど「意味が近い」、0に近いほど「関係がうすい」と読みます。</p>
+    <div><span class="big" id="cosv">—</span><span class="verdict" id="verdict"></span></div>
+    <div class="meter"><div class="track"><div class="knob" id="knob"></div></div><div class="sc"><span>0 関係ない</span><span>0.5</span><span>1 そっくり</span></div></div>
+    <div id="pairText" class="help"></div>
+    <details><summary>しくみをのぞく：計算のやり方</summary><div>
+      同じ位置の数どうしを<b>かけ算</b>して、全部<b>たし算</b>するだけです（ベクトルの長さは1にそろえてあります）。<br>
+      下の四角は「同じ位置どうしのかけ算」の結果です。<span style="color:#d33">赤</span>（同じ向きの数が重なった）が多いほど、足した合計が大きくなります。
+      <div class="vecs" style="margin-top:8px"><figure><canvas id="vP" width="16" height="16"></canvas>A × B（位置ごと）</figure></div>
+      <div class="help">※ この数は「目安」です。文の長さや種類で全体の高さが変わるので、<b>他の組み合わせと比べて</b>読むのがコツです。</div>
+    </div></details>
+  </div>
+
+  <div class="step">
+    <h3><i>4</i>全部の組み合わせを一度に見る（ヒートマップ）</h3>
+    <p class="lead">すべての文どうしの類似度を表にして、<b>濃い青ほど似ている</b>で色をつけました。同じグループの文が固まって濃くなっていれば、AI が意味で仲間分けできている証拠です。マスをクリックすると、その2文が上の②③に入ります。</p>
+    <canvas id="heat" width="560" height="560"></canvas>
+    <div class="help" id="heatInfo" style="margin-top:6px"></div>
+  </div>
+
+  <div class="step">
+    <h3><i>5</i>地図にして眺める（次元圧縮）</h3>
+    <p class="lead">256個の数は人間には想像できません。そこで<b>情報をなるべく残しながら2つの数にまで縮めて</b>、紙の上の点として描きます（<b>PCA</b>という方法）。<b>近くの点＝意味が近い文</b>です。色はグループ、点にマウスを置くと文が読めます。クリックで文A、Shift+クリックで文Bを選べます。</p>
+    <canvas id="map" width="900" height="480"></canvas>
+    <div class="legend" id="legend"></div>
+    <div class="point">💡 256次元を2次元に押しつぶしているので、実際には近いのに離れて見える（またはその逆）こともあります。地図は「ざっくり全体を見る道具」です。</div>
+    <details><summary>くわしく：どの方向で見るか</summary><div>
+      縮めるときに残す方向は「データのばらつきが大きい順」に決まります（第1・第2・第3主成分）。見る組み合わせを変えてみましょう。
+      <select id="axes"><option value="0,1">第1・第2</option><option value="0,2">第1・第3</option><option value="1,2">第2・第3</option></select>
+      <span id="pcaInfo"></span>
+    </div></details>
+  </div>
+
+  <div class="step">
+    <h3><i>6</i>試してみよう：自分の文を入れて近い文を探す</h3>
+    <p class="lead">好きな文を入れると、用意した文のうち<b>意味がいちばん近いもの</b>を順に並べます。単語が同じでなくても拾えるか、試してみてください（例：<code>パフェが食べたい</code>、<code>明日までに課題を出さないと</code>）。これが<b>意味検索</b>の基本のしくみです。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="q" placeholder="ここに文を入力" style="flex:1;min-width:200px"><button id="addBtn" disabled>探す</button></div>
+    <div class="help" style="margin:8px 0">基準にしている文A：<b id="aName"></b>（④⑤にも「あなたの文」として加わります）</div>
+    <div class="rank" id="rank"></div>
+  </div>
+  <footer class="help" style="border-top:1px solid var(--line);padding-top:12px;margin-top:8px">
+    使用モデル：<b>Ruri v3</b>（日本語の文埋め込みモデル、<b>名古屋大学</b>が開発・公開）。リリースの解説：<a href="https://zenn.dev/hpp/articles/b5132c64c40d24" target="_blank" rel="noopener">Zenn の記事</a>。
+    このページではブラウザ上で動かすため、ONNX 形式に変換された <code>sirasagi62/ruri-v3-30m-ONNX</code>（30m・256次元）を <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">Transformers.js</a> 経由で使っています。
+  </footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const EMB_MODEL = 'sirasagi62/ruri-v3-30m-ONNX', EMB_LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+const PRESETS = {
+  topics: `スイーツ|新しくできたカフェのパンケーキがふわふわで最高だった。
+スイーツ|友達とタピオカを飲みながら歩いた。
+スイーツ|コンビニの新作プリンが気になる。
+スイーツ|母の誕生日に手作りのケーキを焼いた。
+推し活|推しのライブのチケットが当選した！
+推し活|新曲のMVを何回もリピートしている。
+推し活|推しの誕生日にみんなでお祝いした。
+推し活|グッズを買うために朝から並んだ。
+大学生活|レポートの提出期限が明日で焦っている。
+大学生活|1限の授業に寝坊して遅刻した。
+大学生活|ゼミの発表の準備が終わらない。
+大学生活|来週から期末試験が始まる。
+コスメ・服|新作のリップを買ったら色がかわいかった。
+コスメ・服|春服を探しにショッピングモールへ行った。
+コスメ・服|韓国コスメのクッションファンデが気に入っている。
+コスメ・服|友達とおそろいのワンピースを買った。
+就活・バイト|インターンシップの選考に応募した。
+就活・バイト|面接で緊張して頭が真っ白になった。
+就活・バイト|バイト先のカフェで新しいメニューを覚えた。
+就活・バイト|シフトを代わってもらえて助かった。`,
+  para: `カフェ好き|あのカフェ、めっちゃ好き！
+カフェ好き|あのカフェは本当にお気に入りだ。
+カフェ好き|あのカフェに行くと毎回テンションが上がる。
+カフェ嫌い|あのカフェは正直苦手だ。
+カフェ嫌い|あのカフェにはもう二度と行きたくない。
+寝不足|昨日夜更かししたので今日は眠い。
+寝不足|寝不足でずっとあくびが出る。
+絶好調|今日は朝からすごく元気だ。
+絶好調|体も心も絶好調だ。
+課題つらい|レポートが終わらなくて泣きそう。
+課題つらい|課題が多すぎてしんどい。
+無関係|来週の月曜日に面接がある。
+無関係|電車が10分遅れている。`,
+  poly: `やばい(最高)|このパフェ、やばい、おいしすぎる！
+やばい(最高)|推しのライブ、やばい、最高だった！
+やばい(ピンチ)|レポートの提出まであと1時間、やばい。
+やばい(ピンチ)|財布を忘れた、やばい。
+落ちる(不合格)|第一志望の面接に落ちた。
+落ちる(不合格)|資格試験に落ちてしまった。
+落ちる(物)|スマホを床に落として画面が割れた。
+落ちる(物)|汗でファンデが落ちてしまった。
+甘い(味)|このチョコレートはすごく甘い。
+甘い(味)|甘さ控えめのラテを頼んだ。
+甘い(人)|彼は私にとことん甘い。
+甘い(人)|先生の採点は意外と甘かった。`
+};
+const PALETTE = ['#2f7fd9','#ff6b6b','#16a34a','#c084fc','#e0a800','#0e9aa7','#8d6e63','#e91e63'];
+
+let pipe = null, loading = false;
+const cache = new Map();
+let items = [], vecs = [], selA = 0, selB = 1, groups = [], proj = null;
+
+const st = t => $('st').textContent = t;
+const short = (s, n = 14) => s.length > n ? s.slice(0, n) + '…' : s;
+const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+
+function parse(){
+  return $('txt').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const k = l.indexOf('|');
+    return k > 0 ? { g: l.slice(0, k).trim(), t: l.slice(k + 1).trim() } : { g: '—', t: l };
+  }).filter(x => x.t);
+}
+
+async function loadModel(){
+  if (loading || pipe) return; loading = true; $('loadBtn').disabled = true;
+  try {
+    st('ライブラリを読み込み中…');
+    const { pipeline } = await import(EMB_LIB);
+    const files = {};
+    pipe = await pipeline('feature-extraction', EMB_MODEL, { dtype: 'q8', progress_callback: p => {
+      if (p.status === 'progress' && p.file) { files[p.file] = p.progress; const v = Object.values(files); st('モデルを取得中… ' + Math.round(v.reduce((a, b) => a + b, 0) / v.length) + '%'); }
+    } });
+    $('loadBtn').textContent = '読み込み済み ✓'; $('goBtn').disabled = false; $('addBtn').disabled = false;
+    await embedAll();
+  } catch (e) {
+    pipe = null; $('loadBtn').disabled = false; st('読み込みに失敗：' + (e.message || e) + '（ネット接続を確認してください）');
+  }
+  loading = false;
+}
+
+async function embedAll(){
+  if (!pipe) return;
+  items = parse();
+  if (items.length < 3) { st('3文以上入れてください'); return; }
+  const px = $('prefix').value;
+  const need = items.map(x => px + x.t).filter(s => !cache.has(s));
+  const uniq = [...new Set(need)];
+  for (let i = 0; i < uniq.length; i += 8) {
+    const part = uniq.slice(i, i + 8);
+    st('埋め込み中… ' + Math.min(i + 8, uniq.length) + ' / ' + uniq.length);
+    const out = (await pipe(part, { pooling: 'mean', normalize: true })).tolist();
+    part.forEach((s, k) => cache.set(s, Float32Array.from(out[k])));
+    await new Promise(r => setTimeout(r));
+  }
+  vecs = items.map(x => cache.get(px + x.t));
+  groups = [...new Set(items.map(x => x.g))];
+  selA = Math.min(selA, items.length - 1); selB = Math.min(selB, items.length - 1);
+  if (selA === selB) selB = (selA + 1) % items.length;
+  st('準備完了（' + items.length + ' 文 × ' + vecs[0].length + ' 次元）');
+  fillSelects(); computePCA(); renderAll();
+}
+
+function fillSelects(){
+  const opt = items.map((x, i) => `<option value="${i}">${i + 1}. ${short(x.t, 22)}</option>`).join('');
+  $('selA').innerHTML = opt; $('selB').innerHTML = opt; $('selA').value = selA; $('selB').value = selB;
+  document.querySelectorAll('.dimLab').forEach(e => e.textContent = vecs[0].length);
+}
+
+// ---- PCA（べき乗法＋デフレーション） ----
+function computePCA(){
+  const m = vecs.length, d = vecs[0].length;
+  const mean = new Float64Array(d); vecs.forEach(v => { for (let j = 0; j < d; j++) mean[j] += v[j] / m; });
+  const X = vecs.map(v => { const x = new Float64Array(d); for (let j = 0; j < d; j++) x[j] = v[j] - mean[j]; return x; });
+  const C = []; for (let p = 0; p < d; p++) C.push(new Float64Array(d));
+  X.forEach(x => { for (let p = 0; p < d; p++) { const xp = x[p], r = C[p]; for (let q = 0; q < d; q++) r[q] += xp * x[q]; } });
+  let tr = 0; for (let p = 0; p < d; p++) tr += C[p][p];
+  const pcs = [], ev = [];
+  for (let c = 0; c < 3; c++) {
+    let u = new Float64Array(d); for (let j = 0; j < d; j++) u[j] = Math.sin(j * 1.7 + c + 1);
+    let lam = 0;
+    for (let it = 0; it < 120; it++) {
+      const nu = new Float64Array(d);
+      for (let p = 0; p < d; p++) { let s = 0; const r = C[p]; for (let q = 0; q < d; q++) s += r[q] * u[q]; nu[p] = s; }
+      pcs.forEach(pc => { const k = dot(nu, pc); for (let j = 0; j < d; j++) nu[j] -= k * pc[j]; });
+      let nn = Math.sqrt(dot(nu, nu)) || 1; lam = nn;
+      for (let j = 0; j < d; j++) u[j] = nu[j] / nn;
+    }
+    pcs.push(u); ev.push(lam / (tr || 1));
+  }
+  proj = { P: X.map(x => pcs.map(u => dot(x, u))), ev };
+}
+
+// ---- 描画 ----
+function renderAll(){ drawVec(); drawHeat(); drawMap(); drawRank(); }
+
+function divColor(v, s){ // 赤(正)/青(負)
+  const t = Math.max(-1, Math.min(1, v / s));
+  const a = Math.abs(t);
+  return t >= 0 ? [255, Math.round(255 - 150 * a), Math.round(255 - 160 * a)] : [Math.round(255 - 170 * a), Math.round(255 - 110 * a), 255];
+}
+function paintGrid(cv, arr, scale){
+  const d = arr.length, c = Math.ceil(Math.sqrt(d)), r = Math.ceil(d / c);
+  cv.width = c; cv.height = r;
+  const g = cv.getContext('2d'), im = g.createImageData(c, r);
+  for (let i = 0; i < c * r; i++) {
+    const rgb = i < d ? divColor(arr[i], scale) : [240, 240, 240];
+    im.data.set([...rgb, 255], i * 4);
+  }
+  g.putImageData(im, 0, 0);
+  cv.style.height = (170 * r / c) + 'px';
+}
+function drawVec(){
+  const a = vecs[selA], b = vecs[selB], d = a.length;
+  const prod = new Float32Array(d); for (let i = 0; i < d; i++) prod[i] = a[i] * b[i];
+  const s = 3 / Math.sqrt(d), sp = 6 / d;
+  paintGrid($('vA'), a, s); paintGrid($('vB'), b, s); paintGrid($('vP'), prod, sp);
+  const c = dot(a, b);
+  $('cosv').textContent = c.toFixed(3);
+  const [vt, vc] = c >= .85 ? ['ほぼ同じ意味', '#16a34a'] : c >= .7 ? ['かなり近い', '#16a34a'] : c >= .55 ? ['すこし近い', '#c98a00'] : c >= .4 ? ['あまり近くない', '#c98a00'] : ['ほとんど関係ない', '#d33'];
+  $('verdict').textContent = vt; $('verdict').style.color = vc;
+  $('knob').style.left = (Math.max(0, Math.min(1, c)) * 100) + '%';
+  $('pairText').innerHTML = `A「${items[selA].t}」と B「${items[selB].t}」`;
+  const f = v => Array.from(v.slice(0, 8)).map(x => x.toFixed(3)).join(', ');
+  $('numsA').innerHTML = '<b>A</b> = [' + f(a) + ', … 残り ' + (d - 8) + ' 個]'; $('numsB').innerHTML = '<b>B</b> = [' + f(b) + ', … 残り ' + (d - 8) + ' 個]';
+  $('selA').value = selA; $('selB').value = selB;
+}
+
+let heatGeom = null;
+function drawHeat(){
+  const cv = $('heat'), g = cv.getContext('2d'), n = vecs.length, W = cv.width;
+  const S = []; let lo = 9, hi = -9;
+  for (let i = 0; i < n; i++) { S.push([]); for (let j = 0; j < n; j++) { const c = dot(vecs[i], vecs[j]); S[i].push(c); if (i !== j) { lo = Math.min(lo, c); hi = Math.max(hi, c); } } }
+  const left = 150, top = 26, cell = Math.min(24, (W - left - 4) / n);
+  const Hh = top + cell * n + 4; cv.height = Math.ceil(Hh);
+  g.clearRect(0, 0, W, cv.height); g.font = '11px sans-serif'; g.textBaseline = 'middle';
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = PALETTE[groups.indexOf(items[i].g) % PALETTE.length];
+    g.fillText(short((i + 1) + ' ' + items[i].t, 12), 4, top + cell * (i + .5));
+    g.fillStyle = '#5d6b82'; g.textAlign = 'center'; g.fillText(i + 1, left + cell * (i + .5), top - 12); g.textAlign = 'left';
+    for (let j = 0; j < n; j++) {
+      const t = i === j ? 1 : (S[i][j] - lo) / ((hi - lo) || 1);
+      g.fillStyle = `rgb(${Math.round(247 - 200 * t)},${Math.round(249 - 130 * t)},${Math.round(252 - 40 * t)})`;
+      g.fillRect(left + j * cell, top + i * cell, cell - 1, cell - 1);
+    }
+  }
+  g.strokeStyle = '#ff6b6b'; g.lineWidth = 2; g.strokeRect(left + selB * cell, top + selA * cell, cell - 1, cell - 1);
+  heatGeom = { left, top, cell, n, S };
+  $('heatInfo').textContent = `色の範囲：${lo.toFixed(2)}（白）〜 ${hi.toFixed(2)}（濃い青）`;
+}
+$('heat').addEventListener('click', e => {
+  if (!heatGeom) return; const cv = $('heat'), r = cv.getBoundingClientRect(), f = cv.width / r.width;
+  const x = (e.clientX - r.left) * f, y = (e.clientY - r.top) * f, { left, top, cell, n } = heatGeom;
+  const j = Math.floor((x - left) / cell), i = Math.floor((y - top) / cell);
+  if (i >= 0 && j >= 0 && i < n && j < n) { selA = i; selB = j; renderAll(); }
+});
+$('heat').addEventListener('mousemove', e => {
+  if (!heatGeom) return; const cv = $('heat'), r = cv.getBoundingClientRect(), f = cv.width / r.width;
+  const x = (e.clientX - r.left) * f, y = (e.clientY - r.top) * f, { left, top, cell, n, S } = heatGeom;
+  const j = Math.floor((x - left) / cell), i = Math.floor((y - top) / cell);
+  if (i >= 0 && j >= 0 && i < n && j < n) showTip(e, `${i + 1}. ${items[i].t}<br>${j + 1}. ${items[j].t}<br><b>cos = ${S[i][j].toFixed(3)}</b>`); else hideTip();
+});
+$('heat').addEventListener('mouseleave', hideTip);
+
+function showTip(e, html){ const t = $('tip'); t.innerHTML = html; t.style.display = 'block'; t.style.left = (e.clientX + 14) + 'px'; t.style.top = (e.clientY + 14) + 'px'; }
+function hideTip(){ $('tip').style.display = 'none'; }
+
+let pts = [];
+function drawMap(){
+  const cv = $('map'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const [ax, ay] = $('axes').value.split(',').map(Number);
+  g.clearRect(0, 0, W, H); pts = [];
+  const P = proj.P.map(p => [p[ax], p[ay]]);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  P.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+  const pad = 40, sx = (W - 2 * pad) / ((x1 - x0) || 1), sy = (H - 2 * pad) / ((y1 - y0) || 1);
+  // 文Aと文Bを結ぶ線
+  const xy = k => [pad + (P[k][0] - x0) * sx, pad + (P[k][1] - y0) * sy];
+  const [ax_, ay_] = xy(selA), [bx_, by_] = xy(selB);
+  g.strokeStyle = '#ffd24a'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(ax_, ay_); g.lineTo(bx_, by_); g.stroke(); g.setLineDash([]);
+  g.textBaseline = 'middle';
+  P.forEach((p, k) => {
+    const [x, y] = xy(k), col = PALETTE[groups.indexOf(items[k].g) % PALETTE.length], sel = k === selA || k === selB;
+    pts.push({ k, x, y });
+    g.fillStyle = col; g.globalAlpha = .9; g.beginPath(); g.arc(x, y, sel ? 7 : 5, 0, 7); g.fill(); g.globalAlpha = 1;
+    if (sel) { g.strokeStyle = k === selA ? '#ff6b6b' : '#1a2030'; g.lineWidth = 2.5; g.stroke(); }
+    g.font = (sel ? 'bold ' : '') + '11px "Hiragino Sans","Yu Gothic",sans-serif'; g.fillStyle = '#1a2030';
+    g.fillText(short(items[k].t, 8), x + 9, y);
+  });
+  $('pcaInfo').textContent = `寄与率：${proj.ev.map((v, i) => 'PC' + (i + 1) + ' ' + (v * 100).toFixed(0) + '%').join(' / ')}`;
+  $('legend').innerHTML = groups.map((gname, i) => `<span><i style="background:${PALETTE[i % PALETTE.length]}"></i>${gname}</span>`).join('');
+}
+$('map').addEventListener('mousemove', e => {
+  const cv = $('map'), r = cv.getBoundingClientRect(), f = cv.width / r.width, x = (e.clientX - r.left) * f, y = (e.clientY - r.top) * f;
+  let best = null, bd = 144; pts.forEach(p => { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p; } });
+  best ? showTip(e, `${best.k + 1}. ${items[best.k].t}<br>グループ：${items[best.k].g}`) : hideTip();
+});
+$('map').addEventListener('mouseleave', hideTip);
+$('map').addEventListener('click', e => {
+  const cv = $('map'), r = cv.getBoundingClientRect(), f = cv.width / r.width, x = (e.clientX - r.left) * f, y = (e.clientY - r.top) * f;
+  let best = null, bd = 196; pts.forEach(p => { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p; } });
+  if (best) { if (e.shiftKey) selB = best.k; else selA = best.k; if (selA === selB) selB = (selA + 1) % items.length; renderAll(); }
+});
+
+function drawRank(){
+  const a = vecs[selA];
+  const order = items.map((x, i) => ({ i, c: dot(a, vecs[i]) })).filter(o => o.i !== selA).sort((p, q) => q.c - p.c);
+  $('aName').textContent = items[selA].t;
+  $('rank').innerHTML = order.map(o => {
+    const t = Math.max(0, o.c);
+    return `<div data-i="${o.i}" style="${o.i === selB ? 'background:#fff6d6' : ''}"><span class="n">${o.c.toFixed(3)}</span><span class="bar"><i style="width:${t * 100}%;background:${PALETTE[groups.indexOf(items[o.i].g) % PALETTE.length]}"></i></span><span>${items[o.i].t} <small style="color:var(--muted)">${items[o.i].g}</small></span></div>`;
+  }).join('');
+  $('rank').querySelectorAll('div[data-i]').forEach(d => d.onclick = () => { selB = +d.dataset.i; renderAll(); });
+}
+
+// ---- イベント ----
+$('loadBtn').onclick = loadModel;
+$('goBtn').onclick = embedAll;
+$('prefix').onchange = embedAll;
+$('axes').onchange = () => proj && drawMap();
+$('selA').onchange = () => { selA = +$('selA').value; renderAll(); };
+$('selB').onchange = () => { selB = +$('selB').value; renderAll(); };
+const NOTES = { topics: '推し活・スイーツ・大学生活・コスメ・就活の5グループ。同じ話題の文は近くに集まるでしょうか？',
+  para: '「カフェが好き／苦手」「寝不足／絶好調」など、言い換えや反対の文。言葉がちがっても意味が同じなら近い？ 逆に、反対の意味は遠くなる？',
+  poly: '「やばい」「落ちる」「甘い」のように、同じ言葉でも文脈で意味が変わる例。AI は文脈を読めるでしょうか？' };
+document.querySelectorAll('#chips button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#chips button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+  $('txt').value = PRESETS[b.dataset.p]; $('presetNote').textContent = NOTES[b.dataset.p]; selA = 0; selB = 1; if (pipe) embedAll(); });
+$('presetNote').textContent = NOTES.topics;
+$('addBtn').onclick = () => {
+  const t = $('q').value.trim(); if (!t) return;
+  const lines = $('txt').value.split('\n').filter(l => !l.startsWith('あなたの文|'));
+  $('txt').value = lines.join('\n').replace(/\s*$/, '') + '\nあなたの文|' + t;
+  selA = parse().length - 1; selB = 0; embedAll();
+};
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('addBtn').disabled) $('addBtn').click(); });
+$('txt').value = PRESETS.topics;
+</script>
+</body>
+</html>
