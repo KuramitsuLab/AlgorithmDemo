@@ -45,9 +45,6 @@ mark.kw.cap{background:var(--green);outline:1px solid #1a8f45}
 .pri-badge{display:inline-block;background:var(--purple);color:var(--ink);border-radius:10px;font-size:11px;padding:0 8px;margin-left:4px;font-weight:700}
 .win-badge{display:inline-block;background:var(--accent);color:#fff;border-radius:10px;font-size:11px;padding:0 8px;margin-left:4px}
 .muted{color:var(--muted);font-size:12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:12px;padding:3px 10px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
-.chip:hover{background:#dbeafe}
 .legend{display:flex;gap:12px;font-size:12px;color:var(--muted);align-items:center;margin-top:6px}
 table{border-collapse:collapse;width:100%;font-size:12px}
 th,td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
@@ -62,17 +59,25 @@ footer{padding:0 24px 20px;font-size:12px;color:var(--muted)}
 code{background:var(--panel2);padding:0 4px;border-radius:3px;font-family:Consolas,Menlo,monospace;font-size:12px}
 select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px}
 .score{display:inline-block;font-family:Consolas,Menlo,monospace;font-size:12px;margin-left:6px;color:var(--accent);font-weight:700}
+.steps{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+.steps div{flex:1;min-width:140px;background:var(--panel2);border-radius:8px;padding:8px 10px}
+.steps b.n{display:inline-block;background:var(--accent);color:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;text-align:center;font-size:12px;margin-right:4px}
+.cmp{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmp .msg{max-width:none}
+.cmp .lab{display:block;font-size:11px;font-weight:700;color:var(--accent);margin-bottom:2px}
+.cmp .hl{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.hsec{font-size:12px;font-weight:700;color:var(--accent);margin:8px 0 3px}
 </style>
 </head>
 <body>
 <header>
   <h1>イライザ（ELIZA）型対話システム</h1>
-  <p>台本（CSV）の「パターン」に入力文がマッチした規則の応答を返すだけの、シンプルな対話システム。<b>どの言葉にマッチしたか</b>を色で確認できます。</p>
+  <p>1966年に作られた世界初のチャットボットのしくみ。入力に<b>台本の合言葉</b>が入っていたら、決めておいた返事を返すだけです。<b>どの言葉に反応したか</b>は黄色で分かります。</p>
 </header>
 <div class="controls">
-  <div class="grp">マッチ方式
+  <div class="grp">言葉の探し方
     <span class="seg">
-      <label><input type="radio" name="mode" value="kw" checked><span>キーワード</span></label><label><input type="radio" name="mode" value="re"><span>正規表現</span></label><label><input type="radio" name="mode" value="sim"><span>類似度（TF-IDF）</span></label><label><input type="radio" name="mode" value="emb"><span>埋め込み（Ruri）</span></label>
+      <label><input type="radio" name="mode" value="kw" checked><span>キーワード</span></label><label><input type="radio" name="mode" value="re"><span>正規表現</span></label><label><input type="radio" name="mode" value="sim"><span>類似度（TF-IDF）</span></label><label><input type="radio" name="mode" value="emb"><span>埋め込み（Ruri）</span></label><label><input type="radio" name="mode" value="all"><span>全部を比較</span></label>
     </span>
   </div>
   <div class="grp" id="simCtl" style="display:none">文字
@@ -84,14 +89,7 @@ select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);
     <span class="src" id="embSt">未読み込み（初回のみ数十MBをダウンロード。要ネット接続）</span>
     しきい値 <input type="range" id="ethr" min="0.75" max="1" step="0.005" value="0.86"><b id="ethrv">0.86</b>
   </div>
-  <div class="grp">
-    <button class="pri" id="upBtn">台本 CSV をアップロード</button>
-    <input type="file" id="file" accept=".csv,.txt,text/csv" hidden>
-    <button id="dlBtn">台本をダウンロード</button>
-    <button id="defBtn">標準の台本に戻す</button>
-    <button id="resetBtn">最初から</button>
-  </div>
-  <span class="src" id="src"></span>
+  <div class="grp"><button id="resetBtn">最初から</button></div>
 </div>
 <div class="layout">
   <div>
@@ -102,38 +100,54 @@ select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);
         <button class="pri" type="submit">送信</button>
       </form>
     </div>
-    <div class="card" id="exCard">
-      <h2>例文から選ぶ（台本の例文）</h2>
-      <div class="chips" id="chips"></div>
-    </div>
   </div>
   <div>
     <div class="card">
-      <h2>直前の入力でマッチした規則</h2>
-      <div id="hits" class="muted">まだ入力がありません。</div>
-      <div class="legend"><span><mark class="kw">　</mark> マッチした部分</span></div>
-    </div>
-    <div class="card">
-      <h2>記憶（「記憶」列）</h2>
-      <div id="mem" class="muted">なし。どの規則にもマッチしないとき、ここに溜めた話題を持ち出します。</div>
+      <h2>先輩はこう考えました（直前の入力）</h2>
+      <div id="hits" class="muted">まだ入力がありません。話しかけると、どの言葉に反応したかを黄色で示します。</div>
+      <div class="legend"><span><mark class="kw">　</mark> 反応した言葉</span></div>
     </div>
     <div class="card">
       <details>
-        <summary>台本の規則一覧（<span id="nrules"></span>）</summary>
+        <summary>記憶（「記憶」列）</summary>
+        <div id="mem" class="muted" style="margin-top:6px">なし。どの規則にもマッチしないとき、ここに溜めた話題を持ち出します。</div>
+      </details>
+    </div>
+    <div class="card">
+      <details>
+        <summary>台本を入れ替える（CSV）</summary>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="pri" id="upBtn">CSV をアップロード</button>
+          <input type="file" id="file" accept=".csv,.txt,text/csv" hidden>
+          <button id="dlBtn">台本をダウンロード</button>
+          <button id="defBtn">標準の台本に戻す</button>
+          <span class="src" id="src"></span>
+        </div>
+      </details>
+    </div>
+    <div class="card">
+      <details>
+        <summary>台本をのぞく（<span id="nrules"></span>）</summary>
         <div class="scroll" style="margin-top:8px"><table id="tbl"></table></div>
       </details>
     </div>
     <div class="card">
-      <h2>しくみ</h2>
-      <div class="muted" style="line-height:1.7">
-        ① 全規則を調べ、マッチしたものを集める → ② <b>優先度</b>が最大のもの（同点なら台本で先の行）を採用 → ③ 応答を順番に選ぶ。<br>
+      <h2>しくみ（3ステップ）</h2>
+      <div class="steps">
+        <div><b class="n">1</b>入力に当てはまる話題を集める</div>
+        <div><b class="n">2</b><b>優先度</b>がいちばん高い話題を選ぶ</div>
+        <div><b class="n">3</b>その話題の返事を返す</div>
+      </div>
+      <details style="margin-top:8px"><summary>マッチ方式のくわしい説明</summary>
+      <div class="muted" style="line-height:1.7;margin-top:6px">
         <b>キーワード</b>：台本の「キーワード」列の語（複数は <code>|</code> か空白区切り）が入力に含まれるかだけを見る。列がなければパターンから言葉（<code>(?:不安|心配)</code> なら「不安」「心配」）を取り出す。<br>
         <b>類似度</b>：入力と各規則（キーワード・パターン中の語・例文をまとめたもの）を<b>文字 n-gram の TF-IDF ベクトル</b>にして、コサイン類似度が最大でしきい値以上の規則を採用（優先度は使わない）。入力と共通の n-gram を着色。<b>表記が似ていれば拾えるが、言い換えは拾えない</b>。<br><b>埋め込み</b>：Transformers.js で日本語の埋め込みモデル <code>Ruri v3 (30m)</code> をブラウザ内で動かし、入力と各規則の<b>例文</b>を意味ベクトルにしてコサイン類似度が最大の規則を採用。<b>言い換えも拾える</b>が、どの文字が効いたかは示せない（着色なし）。<br><b>正規表現</b>：台本の「正規表現」列をそのまま使う。<code>([^、。はがもを]+)(?:が|は)好き</code> のように丸括弧で「何が好きか」を取り出して応答に差し込める。
       </div>
+      </details>
     </div>
   </div>
 </div>
-<footer>CSV の列：分類, 優先度, キーワード, 正規表現, 応答（ヘッダー行の列名で認識。正規表現が空の行は「該当なし」の応答。旧形式の ID/パターン/応答1〜4/記憶 の列にも対応。例文1〜3 があると、例文チップ・類似度・埋め込みに使う）。</footer>
+<footer>CSV の列：分類, 優先度, キーワード, 正規表現, 応答（ヘッダー行の列名で認識。正規表現が空の行は「該当なし」の応答。旧形式の ID/パターン/応答1〜4/記憶 の列にも対応。例文1〜3 があると、類似度・埋め込みに使う）。</footer>
 
 <script>
 const DEFAULT_CSV = "分類,優先度,キーワード,正規表現,応答,例文1,例文2,例文3\n気持ち,8,不安,(?:不安|心配|ついていけ|自信がな|やっていけ),その気持ち、すごくわかります。私も入学前は同じでした。どんなところが一番不安ですか？,授業についていけるか心配です,自分にできるか自信がないです,入学してから大丈夫かなと思っています\n気持ち,7,迷い,(?:迷って|迷う|悩んで|悩む|決められ),迷いますよね。ほかの学科と比べて迷っていますか？それとも、ほかの大学と？,どの学科にするか迷っています,志望校を決められません,文系にするか理系にするか悩んでいます\n気持ち,6,得意,[^、。はがもを]+(?:が|は)(?:好き|得意),好きなことがあるのはいいですね！それはこの学科でも活かせると思いますよ。どんなところが好きですか？,数学が得意です,ゲームが好きです,絵を描くのが好きなんです\n気持ち,6,苦手,[^、。はがもを]+(?:が|は|も)(?:苦手|嫌い|できない),苦手なんですね。入学してから困らないか、気になっていますか？,英語が苦手です,物理は嫌いです,人前で話すのができないです\n気持ち,4,難しい,[^、。はがもを]+(?:は|って|が)(?:難しい|むずかしい|大変|きつい),正直、最初は大変でした。でも友達と教え合ってなんとかなりましたよ。何か心配なことがありますか？,実験は大変ですか,英語は難しいですか,グループワークはきついですか\n気持ち,6,夢,(?:夢|目標|なりたい)(?:は|が)?(.*),いいですね！その目標、ぜひ聞かせてください。どうしてそう思うようになったんですか？,将来の夢はゲームを作ることです,目標は先生になることです,エンジニアになりたいです\n気持ち,2,私の,(?:私|わたし|僕|ぼく|俺)の(.+),そうなんですね。そのこと、もう少し教えてもらえますか？,私の趣味はゲームです,僕の兄もここの卒業生です,わたしの高校は女子校でした\n学科・勉強,7,未経験,(?:未経験|初心者|やったことな|やったことがな|経験がな|触ったことな|触ったことがな),大丈夫です！私の学年も半分くらいは未経験でした。1年生の授業は基礎からなので安心してください。今は何か触っていますか？,プログラミングは未経験です,初心者でも大丈夫ですか,コードを書いたことがないです\n学科・勉強,6,数学,(?:数学|数Ⅲ|数III|数3|微分|積分|線形代数|統計),数学は正直けっこう使います。でも1年生で高校の復習から入るので、苦手でもなんとかなりましたよ。数学は好きですか？,数学はどれくらい使いますか,微分積分は必要ですか,統計も勉強しますか\n学科・勉強,6,プログラミング,(?:プログラミング|プログラム|コード|Python|パイソン|Java|C言語),1年生ではPythonから始めました。最初は簡単なゲームを作ったりして、けっこう楽しかったです。プログラミングに興味がありますか？,Pythonは使いますか,プログラミングはいつ習いますか,コードを書けるようになりますか\n学科・勉強,6,AI,(?:AI|人工知能|機械学習|ChatGPT|生成AI|データサイエンス),AIの授業は3年生から本格的になります。私も今ちょうど機械学習の授業を取っていますよ。AIのどんなところに興味がありますか？,AIは学べますか,ChatGPTのような技術も扱いますか,機械学習を勉強したいです\n学科・勉強,4,授業,(?:授業|講義|カリキュラム|勉強|学べ|学ぶ|習う),1年生は基礎の授業が中心で、2年生から実験や演習が増えます。特に気になる分野はありますか？,どんな授業がありますか,1年生では何を勉強しますか,カリキュラムを教えてください\n学科・勉強,5,好きな授業,(?:好きな|面白い|おもしろい|楽しい)(?:授業|講義|科目),私が一番好きなのは、チームでアプリを作る演習です。自分たちで作ったものが動くとうれしいですよ。どんな授業だったら楽しそうですか？,好きな授業は何ですか,一番面白い講義はありますか,楽しい科目を教えてください\n学科・勉強,5,課題,(?:課題|レポート|宿題|提出),課題は週に2〜3個くらいです。忙しい週もありますが、友達と図書館で一緒にやると乗り切れます。課題の量が気になりますか？,課題は多いですか,レポートは大変ですか,宿題はどのくらい出ますか\n学科・勉強,5,テスト,(?:テスト|試験|単位|留年|成績|GPA),テストは学期末にまとめてある授業が多いです。毎回出席して課題を出していれば、単位はちゃんと取れますよ。テスト勉強は得意な方ですか？,テストはどんな感じですか,単位は取りやすいですか,留年する人はいますか\n学科・勉強,5,研究室,(?:研究室|ゼミ|卒研|卒業研究|卒論|研究),研究室は3年生の後半に決まります。私は今ちょうど、どこにしようか迷っているところです。どんな研究に興味がありますか？,研究室はいつ決まりますか,ゼミはありますか,卒業研究では何をしますか\n学科・勉強,6,パソコン,(?:パソコン|PC|ノートPC|Mac|マック|Windows),入学時にノートパソコンを用意します。スペックの目安は入学前に案内がありますよ。今、自分のパソコンは持っていますか？,パソコンは必要ですか,ノートPCはどんなものがいいですか,MacでもWindowsでもいいですか\n学科・勉強,5,資格,(?:資格|検定|基本情報|ITパスポート),基本情報技術者試験を受ける人が多いです。私は2年生のときに取りました。何か資格を取りたいと思っていますか？,取れる資格はありますか,基本情報は受けますか,ITパスポートは取るべきですか\n学科・勉強,5,違い,(?:違い|違う|比べ|ほかの学科|他の学科|どっちが),ほかの学科と比べると、この学科はソフトウェアとデータに強いのが特徴だと思います。ほかにどこの学科と迷っていますか？,ほかの学科との違いは何ですか,他の学科と比べてどうですか,どっちがおすすめですか\n学科・勉強,7,選んだ理由,(?:なんで|なぜ|どうして).*(?:選|決め|入っ|来),私は高校のときにゲームを作ってみたくて、プログラミングを本格的に学べるところを探していました。あなたは、どうしてこの学科が気になったんですか？,なんでこの学科を選んだんですか,どうしてこの大学に入ったんですか,この学科に決めた理由を教えてください\n進路,6,就職,(?:就職|就活|仕事|企業|進路|将来|エンジニア),先輩たちは、IT企業のエンジニアや、メーカー、公務員などいろいろな道に進んでいます。将来やってみたい仕事はありますか？,就職先はどこが多いですか,卒業後の進路を教えてください,将来はどんな仕事ができますか\n進路,6,大学院,(?:大学院|院進|修士|進学),研究を続けたい人は大学院に進みます。私の研究室の先輩も何人か進学していますよ。大学院にも興味がありますか？,大学院に行く人はいますか,進学する人は多いですか,研究を続けたいので院に行きたいです\n入試・お金,6,入試,(?:入試|受験|推薦|面接|共通テスト|総合型|AO|過去問|倍率),入試の詳しいことは、入試相談ブースで教えてもらえます。私の体験談でよければ話せますよ。どの入試方式を考えていますか？,入試はどんな問題ですか,推薦で受けようと思っています,面接では何を聞かれますか\n入試・お金,8,お金,(?:学費|授業料|奨学金|お金|費用|入学金),お金のことは大事なので、正確な情報を入試課のブースで聞いてみてください。奨学金を使っている友達もけっこういますよ。,学費はいくらですか,奨学金はもらえますか,お金はどのくらいかかりますか\n大学生活,5,サークル,(?:サークル|部活|クラブ),私はプログラミングサークルとフットサルサークルに入っています。サークルは数がたくさんあって、選ぶのが楽しいですよ。高校では何部ですか？,サークルは何がありますか,部活に入っていますか,運動系のクラブもありますか\n大学生活,5,バイト,(?:バイト|アルバイト),私は週2回、塾の講師のバイトをしています。授業との両立はできていますよ。バイトでやってみたい仕事はありますか？,バイトはできますか,アルバイトと両立できますか,働きながら通えますか\n大学生活,5,住まい,(?:一人暮らし|下宿|寮|通学|実家|電車|通う),私は実家から電車で1時間かけて通っています。一人暮らしの友達も多いですよ。通学か一人暮らしか、どちらを考えていますか？,一人暮らしですか,通学時間はどのくらいですか,家から通えますか\n大学生活,5,友達,(?:友達|友人|人間関係|仲間|知り合い),入学してすぐのオリエンテーションや、1年生のグループ演習で自然と友達ができました。人見知りする方ですか？,友達はできますか,人間関係はどうですか,仲間と一緒に勉強しますか\n大学生活,5,一日,(?:時間割|一日|1日|何時|朝|空きコマ|全休),私の場合、だいたい9時から授業で、16時ごろに終わる日が多いです。空きコマは図書館で課題をしています。高校とは時間の使い方がだいぶ違いますよ。,一日のスケジュールを教えてください,時間割はどんな感じですか,朝は何時からですか\n大学生活,4,キャンパス,(?:学食|食堂|ランチ|キャンパス|施設|図書館|カフェ),学食のおすすめはカレーです！安くて量も多いですよ。今日はもう学食に行ってみましたか？,学食はおいしいですか,図書館は使えますか,ランチはどこで食べますか\n大学生活,5,男女比,(?:女子|男子|男女比|女の子|男の子),情報系なので男子の方が多いですが、女子も増えてきていて、私の学年は2割くらいです。そこは気になりますか？,女子は多いですか,男女比はどのくらいですか,女の子でも大丈夫ですか\n大学生活,3,休み,(?:夏休み|春休み|冬休み|休み|長期休暇),夏休みと春休みはそれぞれ2か月くらいあります。私はインターンや旅行に使いました。長い休みがあったら何をしたいですか？,夏休みは長いですか,春休みは何をしますか,長期休暇はありますか\n大学生活,3,大学生活,(?:大学生活|大学って|どんな感じ|楽しい|楽しかった),大学生活は楽しいですよ！自分で時間割を組めるので、自由なぶん自分次第なところもあります。大学で一番楽しみにしていることは何ですか？,大学生活は楽しいですか,大学ってどんな感じですか,毎日どんなふうに過ごしていますか\n大学生活,4,先輩自身,(?:何年生|学年|どこ出身|出身),私は3年生です。今は研究室選びの時期で、ちょっとそわそわしています。あなたは今、高校何年生ですか？,何年生ですか,どこ出身ですか,学年を教えてください\n会話,2,あいさつ,(?:こんにちは|こんばんは|はじめまして|おはよう|よろしく),こんにちは！来てくれてありがとうございます。学科のことと大学生活のこと、どちらから聞きたいですか？,こんにちは,はじめまして,よろしくお願いします\n会話,3,お礼,(?:ありがとう|参考になり|助かり),どういたしまして！ほかに聞きたいことはありますか？,ありがとうございます,参考になりました,助かりました\n会話,4,別れ,(?:さようなら|失礼します|また来ます|バイバイ|では),今日は来てくれてありがとうございました！春にキャンパスで会えるのを楽しみにしています。,さようなら,失礼します,また来ます\n会話,1,質問,[?？]|(?:ですか|ますか)$,いい質問ですね。もう少し具体的に聞いてもいいですか？,これってどうですか,もう少し教えてください？,聞いてもいいですか\n該当なし,,該当なし1,,なるほど。ほかに、大学生活で気になっていることはありますか？,,,\n該当なし,,該当なし2,,たとえば授業、サークル、通学、就職……どのあたりが気になりますか？,,,\n該当なし,,該当なし3,,それについては、ブースの先生に聞くと確実かもしれません。ほかに何かありますか？,,,\n";
@@ -221,7 +235,7 @@ function loadScript(csv, name){
     const rule = { id, cat: g(iCat).trim(), pri: parseFloat(g(iPri)) || 0, pat, resp, mem: g(iMem).trim(), n, pos: 0, ex: [], re: null, err: '', kws: [], kre: null };
     try { rule.re = new RegExp(pat, 'id'); } catch (e) { rule.err = String(e.message || e); }
     const kcell = g(iKw).trim();
-    rule.kws = kcell ? [...new Set(kcell.split(/[|,、，\/\s]+/).filter(Boolean))] : extractKeywords(pat);
+    rule.kws = [...new Set([...(kcell ? kcell.split(/[|,、，\/\s]+/).filter(Boolean) : []), ...extractKeywords(pat)])];
     if (rule.kws.length) rule.kre = new RegExp(rule.kws.map(escRe).join('|'), 'gi');
     rs.push(rule);
     iEx.forEach(i => { const s = g(i).trim(); if (s) { ex.push({ id, s }); rule.ex.push(s); } });
@@ -230,7 +244,7 @@ function loadScript(csv, name){
   curCSV = csv; rules = rs; buildSim(); embIndex(); fallbacks = fb; examples = ex; scriptName = name;
   $('src').textContent = '台本：' + name + '（' + rs.length + ' 規則・該当なし ' + fb.length + ' 件）';
   $('nrules').textContent = rs.length + ' 規則';
-  renderTable([]); renderChips(); resetChat();
+  renderTable([]); resetChat();
 }
 
 // ---------- 類似度（文字 n-gram TF-IDF + コサイン） ----------
@@ -361,6 +375,17 @@ function pickResp(rule, hasCap){
   return r;
 }
 
+const LAB = { kw: 'キーワード', re: '正規表現', sim: '類似度(TF-IDF)', emb: '埋め込み(Ruri)' };
+let ST = {};   // 方式ごとの会話状態（記憶・該当なしの順番・応答の順番）
+function runAs(m, text){
+  const prev = mode; mode = m;
+  let st = ST[m];
+  if (!st || st.rules !== rules) st = ST[m] = { memory: [], fbPos: 0, pos: rules.map(() => 0), rules };
+  memory = st.memory; fbPos = st.fbPos; rules.forEach((r, i) => r.pos = st.pos[i]);
+  const res = respond(text);
+  st.memory = memory; st.fbPos = fbPos; st.pos = rules.map(r => r.pos);
+  mode = prev; res.m = m; return res;
+}
 function respond(text){
   const hits = [];
   for (const r of rules) { const m = matchRule(r, text); if (m) hits.push({ rule: r, m }); }
@@ -390,45 +415,55 @@ function addMsg(who, html, tag){
   $('log').appendChild(d); $('log').scrollTop = $('log').scrollHeight;
 }
 function renderMem(){
-  $('mem').innerHTML = memory.length ? memory.map(m => '<div class="mem">• ' + esc(m.text) + ' <span class="muted">（' + esc(m.id) + '）</span></div>').join('') : 'なし。どの規則にもマッチしないとき、ここに溜めた話題を持ち出します。';
+  const ms = mode === 'all' ? Object.keys(ST).flatMap(k => ST[k].memory.map(m => ({ ...m, lab: LAB[k] + '：' }))) : (ST[mode] ? ST[mode].memory : []);
+  $('mem').innerHTML = ms.length ? ms.map(m => '<div class="mem">• ' + esc(m.lab || '') + esc(m.text) + ' <span class="muted">（' + esc(m.id) + '）</span></div>').join('') : 'なし。どの規則にもマッチしないとき、ここに溜めた話題を持ち出します。';
 }
-function renderHits(text, res){
-  if (!res.hits.length) { $('hits').innerHTML = '<div class="muted">どの規則にもマッチしませんでした → ' + esc(res.tag) + (res.near.length ? '<br>しきい値未満の上位：' + esc(res.near.join('、')) + '（しきい値を下げると採用されます）' : '') + '</div>'; return; }
-  $('hits').innerHTML = res.hits.map((h, i) =>
+function hitsHtml(text, res){
+  if (!res.hits.length) return '<div class="muted">どの規則にもマッチしませんでした → ' + esc(res.tag) + (res.near.length ? '<br>しきい値未満の上位：' + esc(res.near.join('、')) + '（しきい値を下げると採用されます）' : '') + '</div>';
+  return res.hits.map((h, i) =>
     '<div class="hit' + (i === 0 ? ' win' : '') + '"><b>' + esc(h.rule.id) + '</b>' + (h.m.score != null ? '<span class="score">cos ' + h.m.score.toFixed(3) + '</span>' : '<span class="pri-badge">優先度 ' + h.rule.pri + '</span>') + (i === 0 ? '<span class="win-badge">採用</span>' : '') +
     '<div>' + highlight(text, h.m.ranges) + '</div>' +
     '<div class="pat">' + esc(mode === 're' ? h.rule.pat : mode === 'emb' ? '近い例文：' + h.m.best : mode === 'sim' ? h.rule.doc : h.rule.kws.join(' / ')) + '</div></div>').join('');
 }
+function renderHits(text, res){ $('hits').innerHTML = hitsHtml(text, res); }
 function renderTable(onIds){
   const on = new Set(onIds);
   $('tbl').innerHTML = '<tr><th>ID</th><th>優先度</th><th>' + (mode === 're' ? 'パターン（正規表現）' : mode === 'sim' ? '規則の文書（n-gram の元）' : 'キーワード') + '</th></tr>' +
     rules.map(r => '<tr class="' + (r.err ? 'bad' : on.has(r.id) ? 'on' : '') + '"><td>' + esc(r.id) + '</td><td>' + r.pri + '</td><td class="pat">' +
       esc(mode === 're' ? r.pat : mode === 'sim' ? r.doc : r.kws.join(' / ')) + (r.err && mode === 're' ? ' ⚠ ' + esc(r.err) : '') + '</td></tr>').join('');
 }
-function renderChips(){
-  $('exCard').style.display = examples.length ? '' : 'none';
-  $('chips').innerHTML = examples.map((e, i) => '<span class="chip" data-i="' + i + '" title="' + esc(e.id) + '">' + esc(e.s) + '</span>').join('') || '<span class="muted">例文はありません</span>';
+function addCompare(text, outs){
+  const d = document.createElement('div'); d.className = 'cmp';
+  d.innerHTML = outs.map(o => o.none
+    ? '<div class="msg bot"><span class="lab">' + LAB[o.m] + '</span>（モデル未読み込み。上の「モデルを読み込む」を押すとここにも返事が出ます）</div>'
+    : '<div class="msg bot"><span class="lab">' + LAB[o.m] + '</span>' + esc(o.reply) + '<br><span class="tag">' + esc(o.tag) + '</span>' + (o.ranges.length ? '<span class="hl">' + highlight(text, o.ranges) + '</span>' : '') + '</div>').join('');
+  $('log').appendChild(d); $('log').scrollTop = $('log').scrollHeight;
 }
 async function send(text){
   text = text.trim(); if (!text) return;
-  if (mode === 'emb') {
-    if (!embReady) { addMsg('me', esc(text)); addMsg('bot', '（埋め込みモデルが未準備です。上の「モデルを読み込む」を押してください）'); return; }
-    await scoreEmb(text);
+  if (mode === 'emb' && !embReady) { addMsg('me', esc(text)); addMsg('bot', '（埋め込みモデルが未準備です。上の「モデルを読み込む」を押してください）'); return; }
+  if ((mode === 'emb' || mode === 'all') && embReady) await scoreEmb(text);
+  if (mode === 'all') {
+    const outs = ['kw', 're', 'sim', 'emb'].map(m => m === 'emb' && !embReady ? { m, none: true } : runAs(m, text));
+    addMsg('me', esc(text)); addCompare(text, outs);
+    const prev = mode;
+    $('hits').innerHTML = outs.map(o => { if (o.none) return ''; mode = o.m; const h = '<div class="hsec">' + LAB[o.m] + '</div>' + hitsHtml(text, o); mode = prev; return h; }).join('');
+    renderMem(); renderTable([...new Set(outs.flatMap(o => o.none ? [] : o.hits.map(h => h.rule.id)))]);
+    return;
   }
-  const res = respond(text);
+  const res = runAs(mode, text);
   addMsg('me', highlight(text, res.ranges));
   addMsg('bot', esc(res.reply), res.tag);
   renderHits(text, res); renderMem(); renderTable(res.hits.map(h => h.rule.id));
 }
 function resetChat(){
-  memory = []; fbPos = 0; rules.forEach(r => r.pos = 0);
+  memory = []; fbPos = 0; ST = {}; rules.forEach(r => r.pos = 0);
   $('log').innerHTML = ''; $('hits').textContent = 'まだ入力がありません。'; renderMem();
   addMsg('bot', 'こんにちは！在校生です。気になることがあれば、何でも話しかけてください。');
 }
 
 $('form').addEventListener('submit', e => { e.preventDefault(); send($('inp').value); $('inp').value = ''; });
-$('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) send(examples[+c.dataset.i].s); });
-document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { if (!r.checked) return; mode = r.value; $('simCtl').style.display = mode === 'sim' ? '' : 'none'; $('embCtl').style.display = mode === 'emb' ? '' : 'none'; renderTable([]); }));
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { if (!r.checked) return; mode = r.value; $('simCtl').style.display = mode === 'sim' || mode === 'all' ? '' : 'none'; $('embCtl').style.display = mode === 'emb' || mode === 'all' ? '' : 'none'; renderTable([]); }));
 $('embBtn').onclick = loadEmb;
 $('ethr').oninput = () => { ethr = +$('ethr').value; $('ethrv').textContent = ethr.toFixed(3); };
 $('ngram').onchange = () => { ngN = +$('ngram').value; buildSim(); };
