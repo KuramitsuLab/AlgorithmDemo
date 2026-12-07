@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分布意味論 — 共起行列で「知らない語」の意味を推測する</title>
+<meta name="description" content="分布意味論 — 共起行列で「知らない語」の意味を推測する">
+<meta property="og:type" content="website">
+<meta property="og:title" content="分布意味論">
+<meta property="og:description" content="共起行列で「知らない語」の意味を推測する">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/cooc.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/cooc.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="分布意味論 — 共起行列で「知らない語」の意味を推測する">
+<style>
+  :root {
+    --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8;
+    --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9;
+    --compare:#ffd24a; --target:#ff6b6b; --near:#4ade80; --visited:#2f5d8a; --goal:#c084fc;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+         background:var(--bg); color:var(--text); line-height:1.5; }
+  header { padding:16px 24px; border-bottom:1px solid var(--line);
+           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header .sub { color:var(--muted); font-size:13px; }
+  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
+
+  .intro { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:14px 18px; margin-bottom:18px; font-size:14px; }
+  .intro blockquote { margin:8px 0; padding:8px 14px; background:var(--panel2);
+    border-left:4px solid var(--accent); border-radius:6px; font-size:13.5px; }
+  .intro b.w { color:var(--target); }
+
+  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:16px; margin-bottom:18px; }
+  .field { display:flex; flex-direction:column; gap:5px; }
+  .field label { font-size:11px; color:var(--muted); letter-spacing:.04em; }
+  select, button, input { font-family:inherit; }
+  select, input[type=text] { background:var(--panel2); color:var(--text);
+    border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
+  input[type=text] { width:150px; }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer; }
+  button:hover { background:#e4eaf5; border-color:var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.primary:hover { background:#1f6bc4; }
+  .chk { display:flex; align-items:center; gap:6px; font-size:13px; padding-bottom:8px; }
+  .val { font-weight:700; color:var(--accent); }
+
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; margin-bottom:18px; }
+  @media (max-width:900px){ .grid { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
+  .card h3 { margin:0 0 4px; font-size:14px; }
+  .card .note { font-size:12px; color:var(--muted); margin:0 0 10px; }
+
+  .row { display:flex; align-items:center; gap:8px; padding:3px 6px; border-radius:6px;
+    font-size:13px; cursor:pointer; }
+  .row:hover { background:var(--panel2); }
+  .row.sel { background:#fff6d6; outline:1px solid var(--compare); }
+  .row .nm { width:96px; flex:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .bar { flex:1; height:12px; background:var(--panel2); border-radius:6px; overflow:hidden; }
+  .row .bar i { display:block; height:100%; border-radius:6px; }
+  .row .num { width:48px; text-align:right; font-variant-numeric:tabular-nums; color:var(--muted); font-size:12px; }
+  .row .rk { width:18px; color:var(--muted); font-size:11px; text-align:right; }
+
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 12px; }
+  .chip { font-size:12.5px; padding:2px 9px; border-radius:999px; background:var(--panel2);
+    border:1px solid var(--line); }
+  .chip small { color:var(--muted); margin-left:3px; }
+
+  .verdict { font-size:14px; margin:0 0 10px; padding:8px 12px; background:var(--panel2);
+    border-radius:8px; }
+  .verdict b { color:var(--accent); }
+
+  canvas { background:#f7f9fc; border-radius:8px; width:100%; height:auto; display:block; cursor:pointer; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+
+  .tblwrap { overflow-x:auto; }
+  table.mat { border-collapse:collapse; font-size:12px; }
+  table.mat th, table.mat td { padding:3px 5px; text-align:center; border:1px solid var(--line); min-width:34px; }
+  table.mat th.rh { text-align:right; white-space:nowrap; background:var(--panel2); cursor:pointer; }
+  table.mat th.ch { background:var(--panel2); writing-mode:vertical-rl; letter-spacing:.05em; font-weight:500; }
+  table.mat tr.t th.rh { color:var(--target); font-weight:700; }
+  table.mat td.z { color:#b9c1d0; }
+
+  textarea { width:100%; min-height:160px; font:12.5px/1.6 Consolas,Menlo,monospace; padding:8px 10px;
+    border:1px solid var(--line); border-radius:8px; background:#fbfcfe; color:var(--text); resize:vertical; }
+  .newlist { font-size:13px; margin:4px 0 8px; padding-left:20px; }
+  .newlist li { margin:2px 0; }
+  .newlist li.off { color:#b3bccb; text-decoration:line-through; }
+  .newlist li mark { background:#ffe3e3; color:var(--text); padding:0 2px; border-radius:3px; }
+  .full { grid-column:1 / -1; }
+  .msg { color:var(--muted); font-size:13px; padding:20px 6px; }
+  .intro ol.steps { margin:8px 0 0; padding-left:22px; }
+  .intro ol.steps li { margin:2px 0; }
+  .field.big { min-width:260px; }
+  .field.big label { font-size:13px; color:var(--text); }
+  details.adv { flex-basis:100%; }
+  details.adv summary, details.fold summary { cursor:pointer; color:var(--accent); font-size:13px; font-weight:600; }
+  details.fold summary { font-size:14px; }
+  details.fold[open] summary { margin-bottom:8px; }
+  .advbody { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-end; margin-top:10px; }
+.note-btns{margin-left:auto;display:flex;gap:8px}
+.note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+.note-btn:hover{border-color:var(--accent);background:var(--panel)}
+.note-btn.soon{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>知らない言葉の意味を、周りの言葉から当てる</h1>
+  <span class="sub">分布意味論：言葉の意味は「いっしょに出てくる言葉」でわかる</span>
+  <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
+</header>
+
+<div class="wrap">
+
+<div class="intro">
+  <b class="w">「モフリン」</b>は私が作ったことばです。何のことだと思いますか？
+  <blockquote id="introQuote"></blockquote>
+  辞書がなくても、「飲む」「お湯を注ぐ」「茶葉」「ケーキと一緒に」から、<b>紅茶のような飲み物</b>だと見当がつきますね。
+  <b>言葉の意味は、周りに出てくる言葉でわかる</b>——コンピュータも同じ方法で意味を推測できます。
+  <ol class="steps">
+    <li><b>数える</b>：モフリンの近くに、どんな言葉が何回出たかを数える</li>
+    <li><b>比べる</b>：ほかの言葉の「数え方」と、どれだけ似ているかを調べる</li>
+    <li><b>推測する</b>：いちばん似ている言葉が、意味も近いと考える</li>
+  </ol>
+</div>
+
+<div class="controls">
+  <div class="field big"><label>モフリンの用例を <span class="val" id="kV">4</span> 件 使う（0〜4）</label>
+    <input type="range" id="k" min="0" max="4" value="4"></div>
+  <button id="kPlay" class="primary">▶ 用例を1件ずつ増やして見る</button>
+  <div class="field"><label>調べる言葉</label>
+    <input type="text" id="target" list="vocabList" value="モフリン"><datalist id="vocabList"></datalist></div>
+  <details class="adv">
+    <summary>くわしい設定</summary>
+    <div class="advbody">
+      <div class="field"><label>どこまでを「近く」とする？（前後 <span class="val" id="winV">3</span> 語）</label>
+        <input type="range" id="win" min="1" max="6" value="3"></div>
+      <div class="field"><label>数え方</label>
+        <select id="wt"><option value="ppmi">珍しい組み合わせを重視（PPMI）</option><option value="count">単純に回数</option></select></div>
+      <label class="chk"><input type="checkbox" id="stop" checked>「を・は・と」などの助詞を数えない</label>
+      <label class="chk"><input type="checkbox" id="indirect">同じ文に出た言葉は答えから外す</label>
+    </div>
+  </details>
+</div>
+
+<div class="grid">
+  <div class="card full">
+    <h3>① モフリンに似ている言葉ランキング</h3>
+    <p class="note">棒が長いほど「周りの言葉が似ている」（0〜1）。緑が上位5つ。</p>
+    <div class="verdict" id="verdict"></div>
+    <div id="rank"></div>
+    <p class="note" style="margin-top:8px">行をクリックすると、下の②でその言葉との共通点が見られます。</p>
+  </div>
+  <div class="card">
+    <h3>② どうして似ている？</h3>
+    <p class="note" id="clueNote"></p>
+    <div id="clue"></div>
+  </div>
+  <div class="card">
+    <h3>③ 言葉の地図</h3>
+    <p class="note">似た言葉ほど近くに並びます。点をクリックすると、その言葉を調べられます。</p>
+    <canvas id="map" width="640" height="460"></canvas>
+    <div class="legend"><span><i style="background:#ff6b6b"></i>調べる言葉</span>
+      <span><i style="background:#4ade80"></i>似ている上位5</span>
+      <span><i style="background:#2f5d8a"></i>その他</span></div>
+  </div>
+
+  <details class="card full fold">
+    <summary>④ 数えた表を見る（共起行列）</summary>
+    <p class="note" id="matNote"></p>
+    <div class="tblwrap" id="mat"></div>
+  </details>
+
+  <details class="card full fold">
+    <summary>⑤ 元になる文章を見る・書き換える</summary>
+    <p class="note">1行＝1文、言葉は空白で区切ってあります。語を足したり、別の新語を作って試してみよう。</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" class="two">
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px">モフリンの用例</div>
+        <ol class="newlist" id="newList"></ol>
+        <textarea id="newTxt" style="min-height:90px"></textarea>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px">ふつうの文章（<span id="nBase"></span> 文）</div>
+        <textarea id="baseTxt"></textarea>
+      </div>
+    </div>
+  </details>
+</div>
+
+<p class="note" style="color:var(--muted);font-size:12px">
+  ※ 学習用のごく小さな文章データです。実際のAIは、何億〜何兆語もの文章で同じことをしています。
+  この「周りの言葉の数え方」を圧縮したものが、word2vec などの「埋め込み表現」です。
+</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---- 既定のコーパス（空白区切り・原形） ----
+const NEW_DEFAULT = [
+ "寝る 前 に モフリン を 飲む と ほっと する",
+ "カフェ で モフリン と ケーキ を 注文 する",
+ "モフリン は 茶葉 に お湯 を 注ぐ 淹れる",
+ "モフリン を 飲む すぎる と カフェイン で 眠る ない",
+].join("\n");
+
+const BASE_DEFAULT = `寝る 前 に 紅茶 を 飲む と ほっと する
+カフェ で コーヒー と ケーキ を 注文 する
+紅茶 は 茶葉 に お湯 を 注ぐ 淹れる
+コーヒー を 飲む すぎる と カフェイン で 眠る ない
+カフェ で 紅茶 と ケーキ を 注文 する
+コーヒー は 豆 を 挽く お湯 を 注ぐ 淹れる
+朝 に コーヒー を 飲む と 目 が 覚める
+ハーブティー は 茶葉 に お湯 を 注ぐ 淹れる
+夜 に ハーブティー を 飲む と ほっと する
+カフェ で 友達 と コーヒー を 飲む
+カフェ で ケーキ と 紅茶 を 楽しむ
+紅茶 に は 砂糖 と 牛乳 を 入れる
+コーヒー に は 砂糖 を 入れる
+ココア を 飲む と ほっと する
+ココア は 牛乳 を 温める 作る
+緑茶 は 茶葉 に お湯 を 注ぐ 淹れる
+緑茶 を 飲む と ほっと する
+カフェ の ケーキ は 甘い
+ケーキ を 食べる と 幸せ だ
+クッキー と コーヒー は よく 合う
+紅茶 を 飲む すぎる と カフェイン で 眠る ない
+緑茶 に も カフェイン が 含む れる
+ハーブティー に は カフェイン が ない
+水 を 飲む と 喉 が 潤う
+ジュース は 甘い 飲み物 だ
+牛乳 を 飲む と 骨 が 丈夫 に なる
+カフェ は 静か で 落ち着く
+レストラン で ステーキ を 注文 する
+レストラン で ラーメン を 食べる
+ラーメン は 熱い お湯 で 作る
+犬 は 公園 を 散歩 する
+猫 は 部屋 で 眠る
+犬 と 猫 は 動物 だ
+猫 は 魚 を 食べる
+犬 は 骨 を 食べる
+公園 で 犬 が 走る
+電車 は 駅 に 止まる
+バス は 駅 から 出る
+学生 は 電車 で 学校 に 通う
+先生 は 学校 で 授業 を する
+学生 は 図書館 で 勉強 する
+図書館 は 静か で 落ち着く
+夜 は 早く 寝る
+夜 は 部屋 で 眠る
+雨 の 日 は 傘 を 差す
+晴れ の 日 は 公園 を 散歩 する
+友達 と 公園 を 散歩 する
+友達 と ラーメン を 食べる
+電車 の 中 で 眠る
+駅 の 近く の カフェ で 待つ
+先生 は 紅茶 より コーヒー を 飲む
+学生 は 夜 まで 勉強 する
+コーヒー を 飲む と ほっと する
+コーヒー は お湯 を 注ぐ 淹れる
+夜 に コーヒー を 飲む と 眠る ない
+カフェ で コーヒー を 淹れる 店員
+カフェ で ケーキ と コーヒー を 食べる
+紅茶 と ケーキ は よく 合う
+カフェ の 店員 は 注文 を 聞く`;
+
+const STOP = new Set("を は と に で が の も から て だ や へ する ない なる れる ある".split(" "));
+
+let S = {};   // 計算結果
+let sel = null;  // 比較相手
+let ptsCache = [];
+
+// ---- 計算 ----
+function parse(t){ return t.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>s.split(/\s+/)); }
+
+function compute(){
+  const w = +$("win").value, useStop = $("stop").checked, mode = $("wt").value;
+  const k = +$("k").value;
+  const newS = parse($("newTxt").value).slice(0,k);
+  const sents = parse($("baseTxt").value).concat(newS)
+    .map(s => useStop ? s.filter(t=>!STOP.has(t)) : s);
+  const cnt = new Map();
+  sents.forEach(s=>s.forEach(t=>cnt.set(t,(cnt.get(t)||0)+1)));
+  const vocab = [...cnt.keys()].sort((a,b)=>cnt.get(b)-cnt.get(a));
+  const n = vocab.length, ix = new Map(vocab.map((t,i)=>[t,i]));
+  const C = new Float64Array(n*n);
+  sents.forEach(s=>{
+    for(let i=0;i<s.length;i++) for(let j=Math.max(0,i-w); j<=Math.min(s.length-1,i+w); j++){
+      if(j===i) continue;
+      C[ix.get(s[i])*n+ix.get(s[j])] += 1;
+    }
+  });
+  const row = new Float64Array(n); let T = 0;
+  for(let i=0;i<n;i++){ let r=0; for(let j=0;j<n;j++) r+=C[i*n+j]; row[i]=r; T+=r; }
+  // 文脈の確率を α=0.75 乗で平滑化（低頻度語の PPMI が過大になるのを抑える標準的な工夫）
+  const colS = Array.from(row, r=>Math.pow(r,0.75)); const cs = colS.reduce((a,b)=>a+b,0);
+  const M = new Float64Array(n*n);
+  for(let i=0;i<n;i++) for(let j=0;j<n;j++){
+    const c = C[i*n+j];
+    if(mode==="count") M[i*n+j] = c;
+    else if(c>0){ const p = Math.log((c/T)/((row[i]/T)*(colS[j]/cs))); M[i*n+j] = p>0?p:0; }
+  }
+  const norm = new Float64Array(n);
+  for(let i=0;i<n;i++){ let s=0; for(let j=0;j<n;j++) s+=M[i*n+j]**2; norm[i]=Math.sqrt(s); }
+  S = {sents, vocab, n, ix, cnt, C, M, norm, mode, k, newS};
+}
+function cos(a,b){
+  const {M,n,norm}=S; if(!norm[a]||!norm[b]) return 0;
+  let d=0; for(let j=0;j<n;j++) d+=M[a*n+j]*M[b*n+j];
+  return d/(norm[a]*norm[b]);
+}
+function neighbors(t){
+  const a = S.ix.get(t), out=[];
+  for(let b=0;b<S.n;b++){ if(b===a || S.cnt.get(S.vocab[b])<3) continue;
+    if($("indirect").checked && S.C[a*S.n+b]>0) continue; out.push({w:S.vocab[b], b, s:cos(a,b)}); }
+  return out.sort((x,y)=>y.s-x.s);
+}
+const fmt = x => S.mode==="count" ? String(Math.round(x)) : x.toFixed(1);
+
+// ---- 描画 ----
+function bar(rk,nm,val,max,col,sel_,data){
+  const w = Math.max(0, Math.min(100, val/max*100));
+  return `<div class="row${sel_?' sel':''}" data-w="${esc(data||nm)}"><span class="rk">${rk||''}</span><span class="nm">${esc(nm)}</span>
+  <span class="bar"><i style="width:${w}%;background:${col}"></i></span><span class="num">${val.toFixed(2)}</span></div>`;
+}
+
+function render(){
+  const t = $("target").value.trim();
+  $("kV").textContent = $("k").value; $("winV").textContent = $("win").value;
+  // 新語リスト
+  const lines = parse($("newTxt").value), k=+$("k").value;
+  $("newList").innerHTML = lines.map((s,i)=>`<li class="${i<k?'':'off'}">${s.map(x=>x===t?`<mark>${esc(x)}</mark>`:esc(x)).join(" ")}</li>`).join("");
+  $("nBase").textContent = parse($("baseTxt").value).length;
+  $("vocabList").innerHTML = S.vocab.map(v=>`<option value="${esc(v)}">`).join("");
+
+  const a = S.ix.get(t);
+  if(a===undefined){
+    const m = `<div class="msg">「${esc(t)}」はまだ文章に出てきません。手がかりがないので、意味を推測できません。` +
+      `（用例を増やすか、別の言葉を入力してください）</div>`;
+    $("rank").innerHTML = m; $("clue").innerHTML=""; $("mat").innerHTML=""; $("verdict").style.display="none";
+    $("clueNote").textContent=""; $("matNote").textContent="";
+    drawMap(null,[]); return;
+  }
+  $("verdict").style.display="";
+  const nb = neighbors(t);
+  if(!sel || sel===t || !S.ix.has(sel)) sel = nb.length? nb[0].w : null;
+  const top = nb.slice(0,12), mx = Math.max(.01, top[0]?top[0].s:0);
+  const nc = S.cnt.get(t);
+  $("verdict").innerHTML = nb.length
+    ? `「<b>${esc(t)}</b>」は文章に ${nc} 回出てきます。いちばん似ているのは <b>${esc(nb[0].w)}</b>、次に <b>${esc(nb[1]?nb[1].w:'')}</b>・<b>${esc(nb[2]?nb[2].w:'')}</b>。つまり「${esc(t)}」は<b>${esc(nb[0].w)}</b>の仲間らしい、と推測できます。`
+    : "比べる語がありません。";
+  $("rank").innerHTML = top.map((o,i)=>bar(i+1,o.w,o.s,mx,i<5?'#4ade80':'#2f7fd9',o.w===sel)).join("");
+  $("rank").querySelectorAll(".row").forEach(r=>r.onclick=()=>{ sel=r.dataset.w; render(); });
+
+  renderClue(t, a);
+  renderMat(t, a, nb);
+  drawMap(t, nb.slice(0,5).map(o=>o.w));
+}
+
+function renderClue(t,a){
+  const ctx = [];
+  for(let j=0;j<S.n;j++) if(S.M[a*S.n+j]>0) ctx.push({w:S.vocab[j], v:S.M[a*S.n+j], c:S.C[a*S.n+j]});
+  ctx.sort((x,y)=>y.v-x.v);
+  let h = `<div style="font-size:12px;color:var(--muted)">「${esc(t)}」の周りによく出る言葉</div><div class="chips">` +
+    ctx.slice(0,14).map(o=>`<span class="chip">${esc(o.w)}<small>${fmt(o.v)}</small></span>`).join("") + `</div>`;
+  if(sel){
+    const b=S.ix.get(sel);
+    const items=[]; let tot=cos(a,b);
+    for(let j=0;j<S.n;j++){
+      const p=S.M[a*S.n+j]*S.M[b*S.n+j]/(S.norm[a]*S.norm[b]);
+      if(p>0) items.push({w:S.vocab[j],p});
+    }
+    items.sort((x,y)=>y.p-x.p);
+    const mx=items.length?items[0].p:1;
+    h += `<div style="font-size:12px;color:var(--muted);margin-bottom:4px">「${esc(t)}」と「<b style="color:var(--text)">${esc(sel)}</b>」が <b>どちらも周りに持つ言葉</b>（似ている度 ${tot.toFixed(2)} のうち、どれが効いているか）</div>`;
+    h += items.slice(0,8).map(o=>bar('',o.w,o.p,mx,'#c084fc',false,o.w).replace(/<span class="num">[^<]*<\/span>/,`<span class="num">+${o.p.toFixed(3)}</span>`)).join("");
+    if(!items.length) h += `<div class="msg">共通する文脈がありません。</div>`;
+    $("clueNote").textContent = `「${t}」と「${sel}」の周りに、同じ言葉がたくさん出ているほど似ていると判定されます。比べる相手は①のランキングで変えられます。`;
+  }
+  $("clue").innerHTML = h;
+}
+
+function renderMat(t,a,nb){
+  const rows=[t].concat(nb.slice(0,6).map(o=>o.w), nb.slice(-2).map(o=>o.w));
+  const ri = rows.map(w=>S.ix.get(w));
+  const colSum = new Float64Array(S.n);
+  ri.forEach(r=>{ for(let j=0;j<S.n;j++) colSum[j]+=S.C[r*S.n+j]; });
+  const cols=[...colSum.keys()].filter(j=>colSum[j]>0).sort((x,y)=>colSum[y]-colSum[x]).slice(0,14);
+  let mx=1e-9; ri.forEach(r=>cols.forEach(j=>{ mx=Math.max(mx,S.M[r*S.n+j]); }));
+  let h=`<table class="mat"><tr><th></th>${cols.map(j=>`<th class="ch">${esc(S.vocab[j])}</th>`).join("")}</tr>`;
+  ri.forEach((r,i)=>{
+    h+=`<tr class="${i===0?'t':''}"><th class="rh" data-w="${esc(rows[i])}">${esc(rows[i])}${i>=nb.slice(0,6).length+1?' <small style="color:var(--muted)">遠</small>':''}</th>`;
+    cols.forEach(j=>{
+      const v=S.M[r*S.n+j], c=S.C[r*S.n+j], al=v/mx;
+      const bg = v>0 ? `background:rgba(47,127,217,${(.12+.8*al).toFixed(2)});color:${al>.55?'#fff':'#1a2030'}` : "";
+      h+=`<td class="${c?'':'z'}" style="${bg}">${c?fmt(v):'·'}</td>`;
+    });
+    h+="</tr>";
+  });
+  $("mat").innerHTML=h+"</table>";
+  $("matNote").textContent = `行＝言葉、列＝周りに出た言葉（前後${$("win").value}語）。上から、調べる言葉・似ている語6つ・似ていない語2つ。色が濃い＝よくいっしょに出る。似ている言葉は、濃い列の並びが似ています。`;
+  $("mat").querySelectorAll("th.rh").forEach(e=>e.onclick=()=>{ sel=e.dataset.w; render(); });
+}
+
+// ---- 2次元の地図（PCA） ----
+function drawMap(t, near){
+  const cv=$("map"), g=cv.getContext("2d"), W=cv.width, H=cv.height;
+  g.clearRect(0,0,W,H); ptsCache=[];
+  if(t===null) return;
+  const ids=[]; for(let i=0;i<S.n;i++) if(S.cnt.get(S.vocab[i])>=3 || S.vocab[i]===t) if(S.norm[i]>0) ids.push(i);
+  const m=ids.length, d=S.n;
+  const X=ids.map(i=>{ const v=new Float64Array(d); for(let j=0;j<d;j++) v[j]=S.M[i*d+j]/S.norm[i]; return v; });
+  const mean=new Float64Array(d); X.forEach(v=>{ for(let j=0;j<d;j++) mean[j]+=v[j]/m; });
+  X.forEach(v=>{ for(let j=0;j<d;j++) v[j]-=mean[j]; });
+  const Cv=[]; for(let p=0;p<d;p++) Cv.push(new Float64Array(d));
+  X.forEach(v=>{ for(let p=0;p<d;p++){ const vp=v[p]; if(!vp) continue; const rp=Cv[p]; for(let q=0;q<d;q++) rp[q]+=vp*v[q]; } });
+  const pcs=[];
+  for(let c=0;c<2;c++){
+    let u=new Float64Array(d); for(let j=0;j<d;j++) u[j]=Math.sin(j*1.7+c+1);
+    for(let it=0;it<80;it++){
+      const nu=new Float64Array(d);
+      for(let p=0;p<d;p++){ let s=0; const rp=Cv[p]; for(let q=0;q<d;q++) s+=rp[q]*u[q]; nu[p]=s; }
+      pcs.forEach(pc=>{ let dot=0; for(let j=0;j<d;j++) dot+=nu[j]*pc[j]; for(let j=0;j<d;j++) nu[j]-=dot*pc[j]; });
+      let nn=0; for(let j=0;j<d;j++) nn+=nu[j]**2; nn=Math.sqrt(nn)||1;
+      for(let j=0;j<d;j++) u[j]=nu[j]/nn;
+    }
+    pcs.push(u);
+  }
+  const P=X.map(v=>[0,1].map(c=>{ let s=0; for(let j=0;j<d;j++) s+=v[j]*pcs[c][j]; return s; }));
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; P.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+  const pad=44, sx=(W-2*pad)/((x1-x0)||1), sy=(H-2*pad)/((y1-y0)||1);
+  const order=ids.map((id,k)=>k).sort((p,q)=>{ const f=k=>S.vocab[ids[k]]===t?2:near.includes(S.vocab[ids[k]])?1:0; return f(p)-f(q); });
+  g.font="12px 'Hiragino Sans','Yu Gothic',sans-serif"; g.textBaseline="middle";
+  const tid=S.ix.get(t);
+  order.forEach(k=>{
+    const w=S.vocab[ids[k]], x=pad+(P[k][0]-x0)*sx, y=pad+(P[k][1]-y0)*sy;
+    const isT=w===t, isN=near.includes(w);
+    const col=isT?"#ff6b6b":isN?"#16a34a":"#2f5d8a";
+    ptsCache.push({w,x,y});
+    g.globalAlpha = (isT||isN)?1:.62;
+    g.fillStyle=col; g.beginPath(); g.arc(x,y,isT?7:isN?5.5:3.5,0,7); g.fill();
+    if(w===sel&&!isT){ g.strokeStyle="#ffd24a"; g.lineWidth=3; g.beginPath(); g.arc(x,y,9,0,7); g.stroke(); }
+    g.font=(isT?"bold 14px":isN?"bold 12.5px":"11px")+" 'Hiragino Sans','Yu Gothic',sans-serif";
+    g.fillStyle=isT?"#c62828":isN?"#15803d":"#3b4b66";
+    g.fillText(w,x+(isT?10:8),y);
+  });
+  g.globalAlpha=1;
+}
+$("map").addEventListener("click",e=>{
+  const r=$("map").getBoundingClientRect(), f=$("map").width/r.width;
+  const x=(e.clientX-r.left)*f, y=(e.clientY-r.top)*f;
+  let best=null,bd=1e9; ptsCache.forEach(p=>{ const d=(p.x-x)**2+(p.y-y)**2; if(d<bd){bd=d;best=p;} });
+  if(best&&bd<30*30){ $("target").value=best.w; sel=null; update(); }
+});
+
+// ---- 制御 ----
+function update(){ compute(); render(); }
+let timer=null;
+function playK(){
+  if(timer){ clearInterval(timer); timer=null; $("kPlay").textContent="▶ 用例を1件ずつ増やす"; return; }
+  $("target").value = "モフリン"; $("k").value=0; update();
+  $("kPlay").textContent="■ 停止";
+  timer=setInterval(()=>{
+    const nk=+$("k").value+1, mx=+$("k").max;
+    if(nk>mx){ clearInterval(timer); timer=null; $("kPlay").textContent="▶ 用例を1件ずつ増やす"; return; }
+    $("k").value=nk; update();
+  },1500);
+}
+function init(){
+  $("baseTxt").value=BASE_DEFAULT; $("newTxt").value=NEW_DEFAULT;
+  $("introQuote").innerHTML = NEW_DEFAULT.split("\n").map(s=>esc(s.replace(/ /g,""))).join("<br>");
+  ["win","wt","k","stop","indirect"].forEach(id=>$(id).addEventListener("input",update));
+  $("target").addEventListener("input",()=>{ sel=null; update(); });
+  let dt; [$("baseTxt"),$("newTxt")].forEach(el=>el.addEventListener("input",()=>{
+    if(el===$("newTxt")){ $("k").max=Math.max(1,parse(el.value).length); }
+    clearTimeout(dt); dt=setTimeout(update,250); }));
+  $("kPlay").onclick=playK;
+  update();
+}
+init();
+</script>
+</body>
+</html>

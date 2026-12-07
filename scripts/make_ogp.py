@@ -40,6 +40,10 @@ ADVANCE = {
     "tm": "['inc','inc','inc','write','right','inc','inc','write','right'].forEach(function(o){"
           "document.querySelector('[data-op='+o+']').click();});",
     "gpa": "",
+    # cooc：ランキングを7行に絞って、下の②③（地図）まで入れる
+    "cooc": "document.querySelectorAll('#rank .row').forEach(function(r,i){if(i>6)r.style.display='none'});"
+            "document.querySelectorAll('.grid > .card.full .note')[1].style.display='none';",
+    "eliza": "send('数学が苦手です');send('部活と両立できるか不安です');",
     # embed：モデルはネット経由で非同期のため、撮影用にグループごとにまとまるダミーのベクトルを差し込む。
     # 描画後にレイアウトが確定するので、切り出し位置 Y は embedAll() 完了後に測り直す。
     "embed": "var _r=1;function rnd(){_r=(_r*16807)%2147483647;return _r/2147483647-.5}"
@@ -58,8 +62,8 @@ ADVANCE = {
     "wnsunburst": "var id=W['犬'][0];selected=id;hl=new Set(pathOf(id));zoomTo(pathOf(id)[N[id].d-3],true);"
                   "document.getElementById('cv').style.width='600px';resize();",
 }
-ANCHOR_SEL = {"embed": "#map", "hanoi": "#modeViz .layout", "wnlca": "#out .res", "wnsugoroku": "#out"}   # 既定は .layout / .stage 以外を基準にしたい教材
-MARGIN = {"embed": 128, "hanoi": -4, "wnsunburst": 4}   # 切り出し位置の余白（既定 12px）
+ANCHOR_SEL = {"cooc": ".grid", "embed": "#map", "hanoi": "#modeViz .layout", "wnlca": "#out .res", "wnsugoroku": "#out"}   # 既定は .layout / .stage 以外を基準にしたい教材
+MARGIN = {"cooc": 4, "eliza": 3, "embed": 128, "hanoi": -4, "wnsunburst": 4}   # 切り出し位置の余白（既定 12px）
 ANCHOR_TOP = {"logic", "adder", "tm"}   # 再生ボタンが無い対話型：先頭から撮る
 
 def chrome(*args):
