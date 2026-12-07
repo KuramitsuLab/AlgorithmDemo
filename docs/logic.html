@@ -57,12 +57,19 @@ table.tt tr.cur td{background:#fff3c4;font-weight:bold}
 .legend i{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:middle;margin-right:4px}
 .muted{color:var(--muted)}
 kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+.note-btns{margin-left:auto;display:flex;gap:8px}
+.note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+.note-btn:hover{border-color:var(--accent);background:var(--panel)}
+.note-btn.soon{opacity:.5;pointer-events:none}
+header{position:relative}
+.note-btns{position:absolute;right:24px;top:14px;margin-left:0}
 </style>
 </head>
 <body>
 <header>
   <h1>スイッチと豆電球の論理回路</h1>
   <p>スイッチ（図のレバーか下のボタン）を切り替えて、豆電球がつく条件を調べよう。AND・OR は配線のつなぎ方、NOT はリレー（電磁石で動くスイッチ）で作る。</p>
+  <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
 <div class="controls">

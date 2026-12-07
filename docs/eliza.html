@@ -11,6 +11,10 @@ body{font-family:Meiryo,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;bac
 header{padding:14px 24px 6px}
 h1{font-size:20px;color:var(--accent)}
 header p{font-size:13px;color:var(--muted)}
+.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hd .btns{margin-left:auto;display:flex;gap:8px}
+.note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+.note-btn:hover{border-color:var(--accent);background:var(--panel)}
 .controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 24px;background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .controls .grp{display:flex;align-items:center;gap:8px;font-size:13px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
@@ -71,7 +75,8 @@ select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);
 </head>
 <body>
 <header>
-  <h1>イライザ（ELIZA）型対話システム</h1>
+  <div class="hd"><h1>イライザ（ELIZA）型対話システム</h1>
+    <span class="btns"><a class="note-btn" href="https://note.com/kkuramitsu/n/n71cbd89723b9" target="_blank" rel="noopener">📝 講義ノート</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span></div>
   <p>1966年に作られた世界初のチャットボットのしくみ。入力に<b>台本の合言葉</b>が入っていたら、決めておいた返事を返すだけです。<b>どの言葉に反応したか</b>は黄色で分かります。</p>
 </header>
 <div class="controls">

@@ -97,12 +97,17 @@
   .cell.best { border-color:var(--path); box-shadow:0 0 0 3px #4ade80cc; z-index:1; }
   #score { text-align:center; font-size:13px; color:var(--muted); margin-bottom:8px; font-variant-numeric:tabular-nums; }
   #status { text-align:center; font-size:14px; font-weight:600; min-height:22px; }
+.note-btns{margin-left:auto;display:flex;gap:8px}
+.note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+.note-btn:hover{border-color:var(--accent);background:var(--panel)}
+.note-btn.soon{opacity:.5;pointer-events:none}
 </style>
 </head>
 <body>
 <header>
   <h1>⚫ ミニオセロ(6×6)</h1>
   <span class="sub">ルールベース AI：評価関数つきミニマックス法 / αβ枝刈りで「ゲーム木」を先読みする</span>
+  <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
 <div class="wrap">

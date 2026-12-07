@@ -110,12 +110,17 @@
   .mission { font-size:13.5px; line-height:1.7; }
   .mission b { color:var(--accent); }
   #hist { font-family:Consolas,monospace; font-size:12px; color:var(--muted); word-break:break-all; max-height:90px; overflow:auto; }
+.note-btns{margin-left:auto;display:flex;gap:8px}
+.note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+.note-btn:hover{border-color:var(--accent);background:var(--panel)}
+.note-btn.soon{opacity:.5;pointer-events:none}
 </style>
 </head>
 <body>
 <header>
   <h1>🗼 ハノイの塔 — 体験しながら学ぶ再帰</h1>
   <span class="sub">①自分で解く → ②再帰で解く様子を見る → ③確かめる</span>
+  <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
 <div class="wrap">

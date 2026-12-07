@@ -81,12 +81,17 @@
   kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
         border-radius:5px; padding:1px 6px; font-size:12px; font-family:inherit; }
   #heat { background:#f7f9fc; display:block; margin:0 auto; }
+.note-btns{margin-left:auto;display:flex;gap:8px}
+.note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+.note-btn:hover{border-color:var(--accent);background:var(--panel)}
+.note-btn.soon{opacity:.5;pointer-events:none}
 </style>
 </head>
 <body>
 <header>
   <h1>🐈 マルコフ連鎖</h1>
   <span class="sub">夏目漱石『吾輩は猫である』を<b>文字単位</b>で学習し、直前の N 文字から次の1文字を確率で選んで文章を作る</span>
+  <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
 <div class="wrap">
