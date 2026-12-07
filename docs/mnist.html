@@ -22,36 +22,42 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
-  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+  .controls { display:flex; gap:12px 16px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
   select, button, input { font-family:inherit; }
-  select { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:8px 10px; font-size:14px; cursor:pointer; }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; }
   input[type=range] { accent-color:var(--accent); }
   .rateval { font-variant-numeric:tabular-nums; color:var(--accent); font-weight:700; }
-  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer;
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
     transition:background .12s,border-color .12s; }
-  button:hover:not(:disabled){ background:#e4eaf5; border-color:var(--accent); }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
   button:disabled { opacity:.4; cursor:not-allowed; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
   button.primary:hover:not(:disabled){ background:#1f6bc4; }
-  button.mini { padding:6px 10px; font-size:12.5px; }
+  button.mini { padding:5px 10px; font-size:12.5px; }
   .spacer { flex:1; }
-  .layout { display:grid; grid-template-columns:1fr 320px; gap:18px; align-items:start; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  details.opt { margin-bottom:14px; font-size:13px; }
+  details.opt summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+  details.opt .row { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .sec { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; margin:14px 0 6px; }
+  .sec:first-child { margin-top:0; }
+  .layout { display:grid; grid-template-columns:1fr 290px; gap:20px; align-items:start; }
   @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
-  .stage { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:18px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; display:flex; flex-direction:column; align-items:center; gap:14px; }
   .canvas-row { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; width:100%; align-items:flex-start; }
-  canvas { background:#f7f9fc; border-radius:8px; max-width:100%; }
+  canvas { background:#f7f9fc; border-radius:10px; max-width:100%; }
   #inpad { cursor:crosshair; background:#ffffff; border:1px solid var(--line); touch-action:none; }
   .padcol { display:flex; flex-direction:column; align-items:center; gap:8px; }
   .padbtns { display:flex; gap:8px; }
@@ -60,12 +66,12 @@
     display:flex; align-items:center; gap:10px; }
   .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px;
     background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
-  .side { display:flex; flex-direction:column; gap:18px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 12px; font-size:14px; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stat { text-align:center; background:var(--panel2); border-radius:8px; padding:8px 4px; }
-  .stat .num { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat { text-align:center; padding:2px 4px; }
+  .stat .num { font-size:24px; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums; }
   .stat .lab { font-size:11px; color:var(--muted); }
   .formula { font-family:Consolas,monospace; font-size:13px; background:var(--panel2);
     border-radius:8px; padding:10px 12px; color:var(--text); text-align:center; }
@@ -73,12 +79,13 @@
   .legend span { display:inline-flex; align-items:center; gap:6px; }
   .legend i { width:13px; height:13px; border-radius:3px; display:inline-block; flex:none; }
   .note { font-size:12.5px; color:var(--muted); line-height:1.5; }
-  .playbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:18px 0; }
+  .playbar { flex-basis:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   #progress { flex:1; min-width:120px; width:160px; accent-color:var(--accent); }
   .step-label { font-size:13px; color:var(--muted); white-space:nowrap; }
   kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
         border-radius:5px; padding:1px 6px; font-size:12px; font-family:inherit; }
   .status { font-weight:700; }
+  .hint { font-size:12px; color:var(--muted); }
   .arch { font-family:Consolas,monospace; font-size:12px; color:var(--accent);
     text-align:center; font-variant-numeric:tabular-nums; }
 .note-btns{margin-left:auto;display:flex;gap:8px}
@@ -89,31 +96,31 @@
 </head>
 <body>
 <header>
-  <h1>🔢 MNIST ミニ — 手書き数字認識</h1>
-  <span class="sub">解像度をしぼり（8×8〜）、数を限定して、小さなネットが「手書き数字」を学ぶ様子を見る</span>
+  <h1>MNIST ミニ</h1>
+  <span class="sub">小さなネットが手書き数字を学ぶ様子を見る</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
 <div class="wrap">
   <div class="controls">
     <div class="field">
-      <label>使う数字（クラス）</label>
+      <label>数字</label>
       <select id="classes">
-        <option value="01">0 と 1（2クラス・やさしい）</option>
+        <option value="01">0 と 1（2クラス）</option>
         <option value="04">0〜4（5クラス）</option>
-        <option value="09" selected>0〜9（10クラス・むずかしい）</option>
+        <option value="09" selected>0〜9（10クラス）</option>
       </select>
     </div>
     <div class="field">
-      <label>解像度（入力ピクセル）</label>
+      <label>解像度</label>
       <select id="res">
-        <option value="8">8 × 8 ＝ 64</option>
-        <option value="10" selected>10 × 10 ＝ 100</option>
-        <option value="14">14 × 14 ＝ 196</option>
+        <option value="8">8 × 8</option>
+        <option value="10" selected>10 × 10</option>
+        <option value="14">14 × 14</option>
       </select>
     </div>
     <div class="field">
-      <label>学習データ（全体の件数）</label>
+      <label>学習データ</label>
       <select id="per">
         <option value="20">20 件</option>
         <option value="40" selected>40 件</option>
@@ -124,42 +131,44 @@
     <div class="field">
       <label>隠れ層</label>
       <select id="hidden">
-        <option value="0" selected>なし（テンプレート学習）</option>
-        <option value="16">16 個（特徴を学習）</option>
+        <option value="0">なし</option>
+        <option value="16">16 個</option>
         <option value="32" selected>32 個</option>
       </select>
     </div>
-    <div class="field">
-      <label>学習率 η = <span class="rateval" id="rateVal">0.50</span></label>
-      <input type="range" id="rate" min="5" max="150" value="50" style="width:140px">
-    </div>
-    <div class="field">
-      <label>エポック数</label>
-      <select id="epochs">
-        <option value="80">80</option>
-        <option value="150">150</option>
-        <option value="300" selected>300</option>
-        <option value="600">600</option>
-      </select>
-    </div>
-    <div class="spacer"></div>
-    <div class="field">
-      <label>学習の操作</label>
-      <div class="playbar" style="margin:0">
-        <button id="toStart" title="最初へ">⏮</button>
-        <button id="prev" title="1つ戻る">◀ 戻る</button>
-        <button id="play" class="primary" title="学習/一時停止">▶ 学習</button>
-        <button id="next" title="1つ進む">次へ ▶</button>
-        <button id="toEnd" title="最後へ">⏭</button>
-        <input type="range" id="progress" min="0" max="0" value="0">
-        <span class="step-label" id="stepLabel">0 / 0</span>
-      </div>
-    </div>
-    <div class="field">
-      <label>学習速度</label>
-      <input type="range" id="speed" min="1" max="60" value="40" style="width:110px">
+    <div class="playbar">
+      <button id="toStart" title="最初へ">⏮</button>
+      <button id="prev" title="1つ戻る">◀ 戻る</button>
+      <button id="play" class="primary" title="学習/一時停止">▶ 学習</button>
+      <button id="next" title="1つ進む">次へ ▶</button>
+      <button id="toEnd" title="最後へ">⏭</button>
+      <input type="range" id="progress" min="0" max="0" value="0">
+      <span class="step-label" id="stepLabel">0 / 0</span>
+      <span class="hint"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd></span>
     </div>
   </div>
+  <details class="opt">
+    <summary>詳細設定（学習率・エポック数・速度）</summary>
+    <div class="row">
+      <div class="field">
+        <label>学習率 η = <span class="rateval" id="rateVal">0.50</span></label>
+        <input type="range" id="rate" min="5" max="150" value="50" style="width:140px">
+      </div>
+      <div class="field">
+        <label>エポック数</label>
+        <select id="epochs">
+          <option value="80">80</option>
+          <option value="150">150</option>
+          <option value="300" selected>300</option>
+          <option value="600">600</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>再生速度</label>
+        <input type="range" id="speed" min="1" max="60" value="40" style="width:110px">
+      </div>
+    </div>
+  </details>
 
   <div class="layout">
     <div>
@@ -172,15 +181,15 @@
               <button class="mini" id="clearPad">クリア</button>
               <button class="mini" id="loadSample">お手本を入れる</button>
             </div>
-            <div class="cap">ここにマウスで数字を描く（学習した数字のどれか）</div>
+            <div class="cap">ここに数字を描く</div>
           </div>
           <div class="padcol">
             <canvas id="seen" width="112" height="112"></canvas>
-            <div class="cap">ネットが見ている像<br>（R×R に縮小）</div>
+            <div class="cap">ネットが見ている像</div>
           </div>
           <div class="padcol">
             <canvas id="bars" width="212" height="190"></canvas>
-            <div class="cap">認識の内訳（各数字らしさ＝確率）</div>
+            <div class="cap">認識の内訳（確率）</div>
           </div>
         </div>
         <div style="width:100%">
@@ -193,74 +202,53 @@
         </div>
         <div class="desc">
           <span class="badge" id="opbadge">準備完了</span>
-          <span id="descText">▶ 学習で学習が進みます。パッドに数字を描くと、その時点のネットの認識が右のバーに出ます。</span>
+          <span id="descText">▶ 学習を押すと学習が進みます。パッドに数字を描くと、その時点のネットの認識がバーに出ます。</span>
         </div>
       </div>
     </div>
 
     <div class="side">
       <div class="card">
-        <h3>📊 学習の状態</h3>
         <div class="stats">
           <div class="stat"><div class="num" id="epNum">0</div><div class="lab">エポック</div></div>
-          <div class="stat"><div class="num" id="lossNum">—</div><div class="lab">損失（誤差）</div></div>
-          <div class="stat"><div class="num" id="trAcc">—</div><div class="lab">学習データ正解率</div></div>
+          <div class="stat"><div class="num" id="lossNum">—</div><div class="lab">損失</div></div>
+          <div class="stat"><div class="num" id="trAcc">—</div><div class="lab">学習の正解率</div></div>
           <div class="stat"><div class="num" id="teAcc">—</div><div class="lab">テスト正解率</div></div>
         </div>
-        <div style="margin-top:10px;text-align:center" class="status" id="statusLine">　</div>
+        <div style="margin-top:8px;text-align:center;font-size:13px" class="status" id="statusLine">　</div>
       </div>
       <div class="card">
-        <h3>📉 損失と正解率の推移</h3>
+        <h3>推移</h3>
         <canvas id="chart" width="288" height="150" style="width:100%"></canvas>
         <div class="legend" style="margin-top:8px;grid-template-columns:1fr 1fr">
           <span><i style="background:var(--grad)"></i>損失</span>
-          <span><i style="background:var(--fire)"></i>学習データ正解率</span>
+          <span><i style="background:var(--fire)"></i>学習の正解率</span>
           <span><i style="background:var(--goal)"></i>テスト正解率</span>
           <span></span>
         </div>
       </div>
-      <div class="card">
-        <h3>🗂️ データの例（手書き風）</h3>
-        <canvas id="gallery" width="288" height="120" style="width:100%"></canvas>
-        <p class="note" style="margin:8px 0 0">
-          数字フォントを<b>低解像度に縮小</b>し、<b>回転・移動・拡大・ノイズ</b>をランダムに加えて「手書き風」に。
-          本物の MNIST（28×28）を思いっきり小さくしたミニ版です。
-        </p>
-      </div>
-      <div class="card">
-        <h3>🧮 何をしている？</h3>
+      <details class="more">
+        <summary>しくみと見どころ</summary>
+        <div class="sec">何をしている？</div>
         <div class="formula">y = softmax( W·x + b )</div>
-        <p class="note" style="margin:10px 0 0">
-          画像の各ピクセル x を重み W で足し合わせ、<b>softmax</b> で「どの数字らしいか」を確率に。
-          正解との誤差（交差エントロピー）を<b>逆伝播</b>して W を直します。
-          隠れ層なしなら W の各行は<b>数字のテンプレート画像</b>そのものになります。
+        <p class="note" style="margin:8px 0 0">
+          各ピクセル x を重み W で足し合わせ、softmax で「どの数字らしいか」を確率に。
+          正解との誤差を逆伝播して W を直します。隠れ層なしなら W の各行は数字のテンプレート画像になります。
         </p>
-      </div>
-      <div class="card">
-        <h3>🔍 見どころ</h3>
+        <div class="sec">データの例</div>
+        <canvas id="gallery" width="288" height="120" style="width:100%"></canvas>
+        <p class="note" style="margin:6px 0 0">数字フォントを低解像度に縮小し、回転・移動・拡大・ノイズを加えて手書き風にしています。</p>
+        <div class="sec">見どころ</div>
         <p class="note" style="margin:0">
-          ・解像度を <b>8→14</b> に上げると細部が見え正解率↑（でも重い）。<br>
-          ・数字を <b>2→10 クラス</b>に増やすと難しくなる。<br>
-          ・学習データの件数を増やすと<b>テスト正解率</b>（未知データ）が上がりやすい＝汎化。<br>
-          ・パッドに描いて、間違えやすい数字を探そう。<kbd>R</kbd> で再学習。
+          ・解像度を上げると正解率↑（でも重い）。<br>
+          ・クラスを増やすと難しくなる。<br>
+          ・学習データを増やすとテスト正解率が上がりやすい（汎化）。<br>
+          ・パッドに描いて間違えやすい数字を探そう。<kbd>R</kbd> で再学習。
         </p>
-      </div>
-      <div class="card">
-        <h3>🎨 色の意味</h3>
-        <div class="legend">
-          <span><i style="background:var(--pos)"></i>重み ＋（あると数字らしい）</span>
-          <span><i style="background:var(--neg)"></i>重み −（あると数字らしくない）</span>
-          <span><i style="background:var(--fire)"></i>いちばん確からしい答え</span>
-          <span><i style="background:var(--accent)"></i>その他の候補</span>
-        </div>
-      </div>
+      </details>
     </div>
   </div>
 
-  <p style="color:var(--muted);font-size:12px;margin-top:16px">
-    キーボード: <kbd>←</kbd>/<kbd>→</kbd> 1ステップ ・ <kbd>Space</kbd> 学習の開始/停止 ・ <kbd>R</kbd> 初期値を変えて再学習 ／
-    クラス数・解像度・件数・隠れ層・学習率を変えると最初から学習し直します。
-  </p>
 </div>
 
 <script>
@@ -581,7 +569,7 @@ function drawTeach(net, hot){
     kx.fillStyle=good?"#16a34a":"#e11d48"; kx.font="11px sans-serif";
     kx.fillText("答 "+DIGITS[am]+(good?" ○":" ×"), x+size/2, y+size+22);
   });
-  $("teachCap").innerHTML=`📘 <b>教師データ</b>（画像＋正解）${TRAIN.length} 件のうち ${n} 件を表示。`
+  $("teachCap").innerHTML=`<b>教師データ</b>（画像＋正解）${TRAIN.length} 件のうち ${n} 件を表示。`
     +`枠は<span style="color:#16a34a">緑＝ネットの答えが正解</span>／<span style="color:#e11d48">赤＝まちがい</span>`
     +`（表示分 ${ok}/${n} 正解）`;
   return SHOW[hot];
@@ -628,15 +616,15 @@ function renderFrame(i){
   $("trAcc").textContent=(f.tracc*100).toFixed(0)+"%";
   $("teAcc").textContent=(f.teacc*100).toFixed(0)+"%";
   const badge=$("opbadge"), sl=$("statusLine");
-  if (i===0){ badge.textContent="初期状態"; sl.textContent="🎲 ランダムな重み"; sl.style.color="#8a97b0";
+  if (i===0){ badge.textContent="初期状態"; sl.textContent="ランダムな重み"; sl.style.color="#8a97b0";
     $("descText").textContent="まだ学習していない状態。特徴はでたらめ、認識も当てずっぽうです。▶ 学習で開始。"; }
   else if (i>=frames.length-1){ badge.textContent="学習終了";
     const gap=f.tracc-f.teacc;
-    if (f.teacc>0.9){ sl.textContent="✅ よく認識できた"; sl.style.color="#4ade80"; }
-    else if (gap>0.18){ sl.textContent="⚠ 過学習ぎみ（枚数を増やそう）"; sl.style.color="#c084fc"; }
-    else { sl.textContent="🙂 だいたい認識できた"; sl.style.color="#4ade80"; }
+    if (f.teacc>0.9){ sl.textContent="よく認識できた"; sl.style.color="#4ade80"; }
+    else if (gap>0.18){ sl.textContent="過学習ぎみ（件数を増やそう）"; sl.style.color="#c084fc"; }
+    else { sl.textContent="だいたい認識できた"; sl.style.color="#4ade80"; }
     $("descText").textContent=`最終エポック。テスト正解率 ${(f.teacc*100).toFixed(0)}%。特徴（テンプレート）が数字の形に育っています。`; }
-  else { badge.textContent="学習中"; sl.textContent="🏃 重みを更新中…"; sl.style.color="#8a97b0";
+  else { badge.textContent="学習中"; sl.textContent="重みを更新中…"; sl.style.color="#8a97b0";
     { const p=TRAIN[SHOW[hot]], {probs}=forward(curNet,p.v);
       $("descText").textContent=`エポック ${epochOf[i]}：教師データ（太枠）は「${DIGITS[p.label]}」と教えられた画像。ネットは「${DIGITS[p.label]}」と ${(probs[p.label]*100).toFixed(0)}% 予測 → 正解との誤差を逆伝播して重みを更新。`; } }
   $("progress").value=i;
