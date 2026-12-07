@@ -23,35 +23,43 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
-  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+  .controls { display:flex; gap:12px 16px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
   select, button, input { font-family:inherit; }
-  select { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:8px 10px; font-size:14px; cursor:pointer; }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; }
   input[type=range] { accent-color:var(--accent); }
   .rateval { font-variant-numeric:tabular-nums; color:var(--accent); font-weight:700; }
-  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer;
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
     transition:background .12s,border-color .12s; }
-  button:hover:not(:disabled){ background:#e4eaf5; border-color:var(--accent); }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
   button:disabled { opacity:.4; cursor:not-allowed; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
   button.primary:hover:not(:disabled){ background:#1f6bc4; }
   .spacer { flex:1; }
-  .layout { display:grid; grid-template-columns:1fr 320px; gap:18px; align-items:start; }
+  .hint { font-size:12px; color:var(--muted); }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  details.opt { margin-bottom:14px; font-size:13px; }
+  details.opt summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+  details.opt .row { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .sec { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; margin:14px 0 6px; }
+  .sec:first-child { margin-top:0; }
+  .layout { display:grid; grid-template-columns:1fr 290px; gap:20px; align-items:start; }
   @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
-  .stage { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:18px; display:flex; flex-direction:column; align-items:center; gap:14px; }
-  .canvas-row { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; width:100%; }
-  canvas { background:#f7f9fc; border-radius:8px; max-width:100%; }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .canvas-row { display:flex; gap:16px; flex-wrap:nowrap; justify-content:center; width:100%; align-items:flex-start; }
+  .canvas-row > div { min-width:0; flex:0 1 auto; }
+  canvas { background:#f7f9fc; border-radius:10px; max-width:100%; height:auto; }
   #net { cursor:default; }
   #field { cursor:crosshair; }
   .cap { font-size:11.5px; color:var(--muted); margin-top:4px; text-align:center; }
@@ -59,12 +67,12 @@
     display:flex; align-items:center; gap:10px; }
   .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px;
     background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
-  .side { display:flex; flex-direction:column; gap:18px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 12px; font-size:14px; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stat { text-align:center; background:var(--panel2); border-radius:8px; padding:8px 4px; }
-  .stat .num { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat { text-align:center; padding:2px 4px; }
+  .stat .num { font-size:24px; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums; }
   .stat .lab { font-size:11px; color:var(--muted); }
   .formula { font-family:Consolas,monospace; font-size:13px; background:var(--panel2);
     border-radius:8px; padding:10px 12px; color:var(--text); text-align:center; }
@@ -72,7 +80,7 @@
   .legend span { display:inline-flex; align-items:center; gap:6px; }
   .legend i { width:13px; height:13px; border-radius:3px; display:inline-block; flex:none; }
   .note { font-size:12.5px; color:var(--muted); line-height:1.5; }
-  .playbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:18px 0; }
+  .playbar { flex-basis:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   #progress { flex:1; min-width:180px; accent-color:var(--accent); }
   .step-label { font-size:13px; color:var(--muted); white-space:nowrap; }
   kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
@@ -86,15 +94,15 @@
 </head>
 <body>
 <header>
-  <h1>🧠 ニューラルネットワーク体験</h1>
-  <span class="sub">「重みを少しずつ直して境界を引く」学習の中身を、手を動かして見る</span>
+  <h1>ニューラルネットワーク体験</h1>
+  <span class="sub">重みを少しずつ直して境界を引く学習を、手を動かして見る</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
 <div class="wrap">
   <div class="controls">
     <div class="field">
-      <label>データ（分けたい模様）</label>
+      <label>データ</label>
       <select id="data">
         <option value="blobs">2つの塊（直線で分けられる）</option>
         <option value="circle" selected>まる（内側と外側）</option>
@@ -132,27 +140,30 @@
         <option value="adam">Adam</option>
       </select>
     </div>
-    <div class="field">
-      <label>学習率 η = <span class="rateval" id="rateVal">0.80</span></label>
-      <input type="range" id="rate" min="5" max="300" value="80" style="width:170px">
-    </div>
-    <div class="field">
-      <label>再生速度</label>
-      <input type="range" id="speed" min="1" max="60" value="34" style="width:120px">
-    </div>
-    <div class="field" style="flex:1;min-width:380px">
-      <label>再生の操作</label>
-      <div class="playbar" style="margin:0">
-        <button id="toStart" title="最初へ">⏮</button>
-        <button id="prev" title="1エポック戻る">◀ 戻る</button>
-        <button id="play" class="primary" title="再生/一時停止">▶ 再生</button>
-        <button id="next" title="1エポック進む">次へ ▶</button>
-        <button id="toEnd" title="最後へ">⏭</button>
-        <input type="range" id="progress" min="0" max="0" value="0">
-        <span class="step-label" id="stepLabel">0 / 0</span>
-      </div>
+    <div class="playbar">
+      <button id="toStart" title="最初へ">⏮</button>
+      <button id="prev" title="1つ戻る">◀ 戻る</button>
+      <button id="play" class="primary" title="再生/一時停止">▶ 再生</button>
+      <button id="next" title="1つ進む">次へ ▶</button>
+      <button id="toEnd" title="最後へ">⏭</button>
+      <input type="range" id="progress" min="0" max="0" value="0">
+      <span class="step-label" id="stepLabel">0 / 0</span>
+      <span class="hint"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd> <kbd>R</kbd></span>
     </div>
   </div>
+  <details class="opt">
+    <summary>詳細設定</summary>
+    <div class="row">
+      <div class="field">
+        <label>学習率 η = <span class="rateval" id="rateVal">0.80</span></label>
+        <input type="range" id="rate" min="5" max="300" value="80" style="width:170px">
+      </div>
+        <div class="field">
+        <label>再生速度</label>
+        <input type="range" id="speed" min="1" max="60" value="34" style="width:120px">
+      </div>
+      </div>
+  </details>
 
   <div class="layout">
     <div>
@@ -176,33 +187,45 @@
 
     <div class="side">
       <div class="card">
-        <h3>📊 学習の状態</h3>
         <div class="stats">
           <div class="stat"><div class="num" id="epNum">0</div><div class="lab">エポック</div></div>
           <div class="stat"><div class="num" id="accNum">—</div><div class="lab">正解率</div></div>
-          <div class="stat"><div class="num" id="lossNum">—</div><div class="lab">損失（誤差）</div></div>
+          <div class="stat"><div class="num" id="lossNum">—</div><div class="lab">損失</div></div>
           <div class="stat"><div class="num" id="probeNum">—</div><div class="lab">マウス地点の出力</div></div>
         </div>
-        <div style="margin-top:10px;text-align:center" class="status" id="statusLine">　</div>
+        <div style="margin-top:8px;text-align:center;font-size:13px" class="status" id="statusLine">　</div>
       </div>
       <div class="card">
-        <h3>📉 損失と正解率の推移</h3>
+        <h3>推移</h3>
         <canvas id="chart" width="288" height="150" style="width:100%"></canvas>
         <div class="legend" style="margin-top:8px;grid-template-columns:1fr 1fr">
-          <span><i style="background:var(--grad)"></i>損失（小さいほど良い）</span>
-          <span><i style="background:var(--fire)"></i>正解率（高いほど良い）</span>
+          <span><i style="background:var(--grad)"></i>損失</span>
+          <span><i style="background:var(--fire)"></i>正解率</span>
         </div>
       </div>
-      <div class="card">
-        <h3>🧮 何をしている？</h3>
+      <details class="more">
+        <summary>しくみとヒント</summary>
+        <div class="sec">何をしている？</div>
         <div class="formula">出力 = σ( W₂ · f(W₁·x + b₁) + b₂ )</div>
         <p class="note" style="margin:10px 0 0">
           入力 x（点の座標）を、重み <b>W</b> とバイアス <b>b</b> で変換して 0〜1 の確率にする。
           誤差を <b>逆伝播</b> して各重みを少しずつ直す（＝勾配降下）。これを繰り返すのが「学習」。
         </p>
-      </div>
-      <div class="card">
-        <h3>🎨 色の意味</h3>
+        <div class="sec">最適化手法</div>
+        <p class="note" style="margin:0">
+          <b>SGD</b>：勾配の向きに素直に一歩ずつ（遅い）。<br>
+          <b>モメンタム</b>：慣性で加速し、谷で振動しにくい（速い）。<br>
+          <b>Adam</b>：重みごとに歩幅を自動調整（速く安定。ηは自動で小さめに）。<br>
+          同じ設定で切り替えて「損失の推移」で収束の速さを見比べよう。
+        </p>
+        <div class="sec">遊び方のヒント</div>
+        <p class="note" style="margin:0">
+          <b>ニューロンを増やす</b>と複雑な境界を描ける（渦巻きも少しずつ）。<br>
+          <b>学習率を上げすぎる</b>と暴れて学習が不安定に。<br>
+          <b>ReLU</b>は境界がカクカク、<b>tanh</b>はなめらか。<br>
+          <kbd>R</kbd> で初期値を変えて、同じ設定でも結果が変わるのを体験。
+        </p>
+        <div class="sec">色の意味</div>
         <div class="legend">
           <span><i style="background:var(--cls0)"></i>クラスA / 青の領域</span>
           <span><i style="background:var(--cls1)"></i>クラスB / 赤の領域</span>
@@ -211,32 +234,10 @@
           <span><i style="background:var(--fire)"></i>ニューロン発火</span>
           <span><i style="background:var(--goal)"></i>マウス地点</span>
         </div>
-      </div>
-      <div class="card">
-        <h3>⚙️ 最適化手法</h3>
-        <p class="note" style="margin:0">
-          <b>SGD</b>：勾配の向きに素直に一歩ずつ（遅い）。<br>
-          <b>モメンタム</b>：慣性で加速し、谷で振動しにくい（速い）。<br>
-          <b>Adam</b>：重みごとに歩幅を自動調整（速く安定。ηは自動で小さめに）。<br>
-          同じ設定で切り替えて「損失の推移」で収束の速さを見比べよう。
-        </p>
-      </div>
-      <div class="card">
-        <h3>💡 遊び方のヒント</h3>
-        <p class="note" style="margin:0">
-          <b>ニューロンを増やす</b>と複雑な境界を描ける（渦巻きも少しずつ）。<br>
-          <b>学習率を上げすぎる</b>と暴れて学習が不安定に。<br>
-          <b>ReLU</b>は境界がカクカク、<b>tanh</b>はなめらか。<br>
-          <kbd>R</kbd> で初期値を変えて、同じ設定でも結果が変わるのを体験。
-        </p>
-      </div>
+      </details>
     </div>
   </div>
 
-  <p style="color:var(--muted);font-size:12px;margin-top:16px">
-    キーボード: <kbd>←</kbd>/<kbd>→</kbd> 1エポック ・ <kbd>Space</kbd> 再生切替 ・ <kbd>R</kbd> 初期値を変えて再学習 ／
-    データ・ニューロン数・活性化・学習率を変えると最初から学習し直します。
-  </p>
 </div>
 
 <script>
@@ -582,14 +583,14 @@ function renderFrame(i){
   updateProbeStat();
   // 状態表示
   const badge=$("opbadge"), sl=$("statusLine");
-  if (i===0){ badge.textContent="初期状態"; sl.textContent="🎲 ランダムな重み"; sl.style.color="#8a97b0";
+  if (i===0){ badge.textContent="初期状態"; sl.textContent="ランダムな重み"; sl.style.color="#8a97b0";
     $("descText").textContent="まだ何も学習していない状態。境界はでたらめです。▶ 再生で学習を始めましょう。"; }
   else if (i>=frames.length-1){ badge.textContent="学習終了";
-    if(f.acc>0.97){ sl.textContent="✅ ほぼ完璧に分類"; sl.style.color="#4ade80"; }
-    else if(f.acc>0.85){ sl.textContent="🙂 だいたい分類できた"; sl.style.color="#4ade80"; }
-    else { sl.textContent="🤔 これ以上は苦手（難しいデータ）"; sl.style.color="#c084fc"; }
+    if(f.acc>0.97){ sl.textContent="ほぼ完璧に分類"; sl.style.color="#4ade80"; }
+    else if(f.acc>0.85){ sl.textContent="だいたい分類できた"; sl.style.color="#4ade80"; }
+    else { sl.textContent="これ以上は苦手（難しいデータ）"; sl.style.color="#c084fc"; }
     $("descText").textContent=`最終エポック。正解率 ${(f.acc*100).toFixed(0)}%。ニューロン数や活性化を変えると結果が変わります。`; }
-  else { badge.textContent="学習中"; sl.textContent="🏃 重みを更新中…"; sl.style.color="#8a97b0";
+  else { badge.textContent="学習中"; sl.textContent="重みを更新中…"; sl.style.color="#8a97b0";
     $("descText").textContent=`エポック ${i}：誤差を逆伝播して重みを少し直しました（損失 ${f.loss.toFixed(3)}）。`; }
   $("progress").value=i;
   $("stepLabel").textContent=`${i} / ${frames.length-1}`;
