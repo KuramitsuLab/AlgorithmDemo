@@ -22,41 +22,48 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
-  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); letter-spacing:.04em; }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+  .controls { display:flex; gap:12px 16px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
+  .hint { font-size:12px; color:var(--muted); }
+  details.opt { margin-bottom:14px; font-size:13px; }
+  details.opt summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+  details.opt .row { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  .sec { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; margin:14px 0 6px; }
+  .sec:first-child { margin-top:0; }
   select, button, input, textarea { font-family:inherit; }
-  select { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:8px 10px; font-size:14px; cursor:pointer; }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; }
   input[type=range] { accent-color:var(--accent); }
-  input[type=text] { background:var(--panel2); color:var(--text); border:1px solid var(--line);
+  input[type=text] { background:var(--panel); color:var(--text); border:1px solid var(--line);
     border-radius:8px; padding:8px 10px; font-size:14px; }
   textarea { width:100%; height:110px; background:var(--panel2); color:var(--text);
     border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:13px; }
   .rateval { font-variant-numeric:tabular-nums; color:var(--accent); font-weight:700; }
-  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer;
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
     transition:background .12s,border-color .12s; }
-  button:hover:not(:disabled){ background:#e4eaf5; border-color:var(--accent); }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
   button:disabled { opacity:.4; cursor:not-allowed; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
   button.primary:hover:not(:disabled){ background:#1f6bc4; }
   .srcinfo { font-size:12px; color:var(--muted); align-self:center; }
   .srcinfo b { color:var(--accent); }
   #pastePanel { display:none; background:var(--panel); border:1px solid var(--line);
-    border-radius:12px; padding:14px; margin:-6px 0 18px; }
+    border-radius:14px; padding:14px; margin:0 0 16px; }
   #pastePanel .row { display:flex; gap:10px; margin-top:8px; align-items:center; }
-  .layout { display:grid; grid-template-columns:1fr 340px; gap:18px; align-items:start; }
+  .layout { display:grid; grid-template-columns:1fr 300px; gap:20px; align-items:start; }
   @media (max-width:880px){ .layout { grid-template-columns:1fr; } }
-  .stage { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:18px; display:flex; flex-direction:column; gap:14px; }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; display:flex; flex-direction:column; gap:14px; }
   .desc { min-height:44px; font-size:14px; display:flex; align-items:center; gap:10px; }
   .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px; flex:none;
     background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
@@ -86,9 +93,9 @@
   .prow.best .bar i { background:var(--cand); }
   .prow.best { font-weight:700; }
   .prow .n { text-align:right; font-family:Consolas,monospace; font-variant-numeric:tabular-nums; }
-  .side { display:flex; flex-direction:column; gap:18px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 12px; font-size:14px; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
   .stats { display:grid; grid-template-columns:1fr auto; gap:6px 10px; font-size:13px; }
   .stats .k { color:var(--muted); }
   .stats .v { font-family:Consolas,monospace; color:var(--accent); font-weight:700;
@@ -109,8 +116,8 @@
   .mi .arrow { color:var(--muted); }
   .mi .mt { font-weight:700; color:var(--deep); }
   .mi .cnt { margin-left:auto; color:var(--muted); font-family:Consolas,monospace; }
-  canvas { background:#f7f9fc; border-radius:8px; max-width:100%; height:auto; display:block; }
-  .playbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:18px 0; }
+  canvas { background:#f7f9fc; border-radius:10px; max-width:100%; height:auto; display:block; }
+  .playbar { flex-basis:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   #progress { flex:1; min-width:180px; accent-color:var(--accent); }
   .step-label { font-size:13px; color:var(--muted); white-space:nowrap; }
   kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
@@ -131,8 +138,8 @@
 </head>
 <body>
 <header>
-  <h1>🧩 BPE（バイトペア符号化）</h1>
-  <span class="sub"><b>文字単位</b>から始めて、「いちばんよく隣り合うペア」を1つのトークンに併合していく — LLM のトークナイザの基本アイデア</span>
+  <h1>BPE（バイトペア符号化）</h1>
+  <span class="sub">いちばんよく隣り合うペアを1つのトークンに併合していく — LLM のトークナイザの基本</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
@@ -141,15 +148,16 @@
     <div class="field">
       <label>学習テキスト</label>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button id="btnNeko">🐈 吾輩は猫である（日本語）</button>
-        <button id="btnNekoEn">🐈 I Am a Cat（英訳）</button>
-        <button id="btnFile">📂 ファイルを選ぶ…</button>
-        <button id="btnPaste">✏ 貼り付け</button>
+        <button id="btnNeko">吾輩は猫である（日本語）</button>
+        <button id="btnNekoEn">I Am a Cat（英訳）</button>
+        <button id="btnFile">ファイルを選ぶ…</button>
+        <button id="btnPaste">貼り付け</button>
         <input type="file" id="fileInput" accept=".txt,text/plain" style="display:none">
       </div>
     </div>
+    <div class="srcinfo" id="srcInfo"></div>
     <div class="field">
-      <label>先頭から使う文字数</label>
+      <label>文字数</label>
       <select id="size">
         <option value="1000">1,000 字</option>
         <option value="3000" selected>3,000 字</option>
@@ -161,28 +169,28 @@
       <label>併合の回数 M = <span class="rateval" id="mVal">60</span></label>
       <input type="range" id="mRange" min="1" max="200" value="60" style="width:150px">
     </div>
-    <div class="field">
-      <label>再生速度</label>
-      <input type="range" id="speed" min="1" max="10" value="5" style="width:110px">
+    <label class="field" style="font-size:13px;color:var(--muted);cursor:pointer">
+      <input type="checkbox" id="noSp" checked>空白をまたぐ併合をしない</label>
+    <div class="playbar">
+      <button id="bFirst">⏮</button>
+      <button id="bPrev">◀ 戻る</button>
+      <button class="primary" id="bPlay">▶ 再生</button>
+      <button id="bNext">次へ ▶</button>
+      <button id="bLast">⏭</button>
+      <input type="range" id="progress" min="0" max="0" value="0">
+      <span class="step-label" id="stepLabel"></span>
+      <span class="hint"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd></span>
     </div>
-    <div class="field">
-      <label>併合の対象</label>
-      <label style="font-size:13px;color:var(--text);display:flex;gap:6px;align-items:center;cursor:pointer;padding:8px 0">
-        <input type="checkbox" id="noSp" checked>空白をまたぐ併合をしない</label>
+  </div>
+  <details class="opt">
+    <summary>詳細設定（再生速度）</summary>
+    <div class="row">
+      <div class="field">
+        <label>再生速度</label>
+        <input type="range" id="speed" min="1" max="10" value="5" style="width:110px">
+      </div>
     </div>
-    <div class="srcinfo" id="srcInfo"></div>
-  </div>
-
-  <div class="playbar" style="margin:-6px 0 18px">
-    <button id="bFirst">⏮</button>
-    <button id="bPrev">◀ 戻る</button>
-    <button class="primary" id="bPlay">▶ 再生</button>
-    <button id="bNext">次へ ▶</button>
-    <button id="bLast">⏭</button>
-    <input type="range" id="progress" min="0" max="0" value="0">
-    <span class="step-label" id="stepLabel"></span>
-    <span class="step-label"><kbd>←</kbd><kbd>→</kbd> 1ステップ　<kbd>Space</kbd> 再生/停止</span>
-  </div>
+  </details>
 
   <div id="pastePanel">
     <div class="h">学習させたい文章を貼り付けてください（改行は文の区切りとして扱い、ペアは改行をまたぎません）</div>
@@ -206,7 +214,6 @@
 
     <div class="side">
       <div class="card">
-        <h3>状態</h3>
         <div class="stats">
           <span class="k">元の文字数</span><span class="v" id="sChars">-</span>
           <span class="k">文字の種類（最初の語彙）</span><span class="v" id="sV0">-</span>
@@ -226,8 +233,8 @@
         <canvas id="curve" width="300" height="130"></canvas>
         <p class="note" style="margin-top:6px">併合のたびに文章が短いトークン列になる（＝圧縮）。</p>
       </div>
-      <div class="card">
-        <h3>アルゴリズム</h3>
+      <details class="more">
+        <summary>アルゴリズムと凡例</summary>
         <p class="note"><b>BPE</b> の学習は次の繰り返し：
         <ol>
           <li>文章を<b>1文字ずつ</b>のトークンに分ける</li>
@@ -235,21 +242,19 @@
           <li>最多のペアを<b>新しい1トークン</b>に置き換える</li>
           <li>語彙に追加し、2. に戻る</li>
         </ol></p>
-      </div>
-      <div class="card">
-        <h3>凡例</h3>
+        <div class="sec">凡例</div>
         <div class="legend">
           <span><i style="background:#fff"></i>1文字のトークン</span>
           <span><i style="background:#cfe3fb"></i>併合で作ったトークン（濃いほど長い）</span>
           <span><i style="background:var(--cand)"></i>最多のペア（併合する）</span>
           <span><i style="background:var(--chosen)"></i>できた新トークン</span>
         </div>
-      </div>
+      </details>
     </div>
   </div>
 
-  <div class="card" style="margin-bottom:18px">
-    <h3>日本語 vs 英語：同じ内容（第1章）を、同じ併合回数で比べる</h3>
+  <div class="card" style="margin:20px 0 14px">
+    <h3>日本語 vs 英語：同じ内容を、同じ併合回数で比べる</h3>
     <p class="note" id="cmpMsg" style="margin-bottom:12px"></p>
     <div class="layout" style="grid-template-columns:1fr 1fr;gap:18px" id="cmpGrid">
       <div>
@@ -264,15 +269,17 @@
         <div id="cmpMerges" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
       </div>
     </div>
-    <p class="note" style="margin-top:12px">見どころ：
+    <details class="opt" style="margin:12px 0 0"><summary>見どころ</summary>
+    <p class="note" style="margin-top:8px">
     <b>日本語</b>は最初の語彙（文字の種類）が約1,000と大きく、1文字がすでに意味を持つので、併合しても減り方がゆるやか。
     <b>英語</b>は文字が約60種しかなく、併合の早い段階で <code>th</code>・<code>he</code>・<code>the</code> のような頻出の綴りがまとまり、同じ回数でも圧縮が速く進みます。
     併合の対象に「空白をまたぐ併合をしない」を付けると、英語は単語の内側だけが育ちます（外すと <code>␣the</code> のように語の区切りを含むトークンもできます）。
     語彙の大きさ・トークン数・圧縮率のどれで見るかで「どちらが有利か」は変わります。</p>
+    </details>
   </div>
 
   <div class="card">
-    <h3>学んだ併合ルールで文章を分割してみる（いまの時点までの併合を、学習した順に適用）</h3>
+    <h3>学んだ併合ルールで文章を分割してみる</h3>
     <div class="try">
       <input type="text" id="tryIn" value="吾輩は猫である。名前はまだ無い。">
       <span class="step-label" id="tryInfo"></span>
