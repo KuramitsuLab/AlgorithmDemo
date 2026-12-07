@@ -22,43 +22,45 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
-  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+  .controls { display:flex; gap:12px 18px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
   select, button, input { font-family:inherit; }
-  select { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:8px 10px; font-size:14px; cursor:pointer; }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; }
   input[type=range] { accent-color:var(--accent); }
   .val { font-variant-numeric:tabular-nums; color:var(--accent); font-weight:700; }
-  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer;
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
     transition:background .12s,border-color .12s; }
-  button:hover:not(:disabled){ background:#e4eaf5; border-color:var(--accent); }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
   button:disabled { opacity:.4; cursor:not-allowed; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
   button.primary:hover:not(:disabled){ background:#1f6bc4; }
-  .chk { display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; padding-bottom:8px; }
-  .layout { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:start; }
+  .chk { display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; color:var(--muted); }
+  .hint { font-size:12px; color:var(--muted); }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  .layout { display:grid; grid-template-columns:auto 1fr; gap:20px; align-items:start; }
   @media (max-width:980px){ .layout { grid-template-columns:1fr; } }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 10px; font-size:14px; }
-  canvas { background:#f7f9fc; border-radius:8px; max-width:100%; height:auto; display:block; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
+  canvas { background:#f7f9fc; border-radius:10px; max-width:100%; height:auto; display:block; }
   .big { display:flex; gap:22px; flex-wrap:wrap; align-items:baseline; margin-bottom:12px; }
-  .big .pi { font-size:34px; font-weight:700; font-family:Consolas,monospace; color:var(--accent);
+  .big .pi { font-size:32px; font-weight:700; font-family:Consolas,monospace; color:var(--accent);
     font-variant-numeric:tabular-nums; }
   .big .st { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
   .big .st b { color:var(--text); }
   .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
   .legend span { display:inline-flex; align-items:center; gap:6px; }
   .legend i { width:13px; height:13px; border-radius:4px; display:inline-block; }
-  .col { display:flex; flex-direction:column; gap:18px; min-width:0; }
+  .col { display:flex; flex-direction:column; gap:14px; min-width:0; }
   .note { font-size:12.5px; color:var(--muted); line-height:1.6; }
   .note b { color:var(--text); }
   table { border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums; }
@@ -66,7 +68,7 @@
   th { color:var(--muted); font-weight:600; font-size:12px; }
   td:first-child, th:first-child { text-align:left; }
   tr.cur td { background:#fff6d6; }
-  .playbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:18px 0; }
+  .playbar { flex-basis:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   #progress { flex:1; min-width:180px; accent-color:var(--accent); }
   .step-label { font-size:13px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
   kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
@@ -79,15 +81,15 @@
 </head>
 <body>
 <header>
-  <h1>🎯 モンテカルロ法</h1>
-  <span class="sub">正方形に乱数で点を打つだけで円周率 π が求まる — 点の数 N を増やすと π̂ はどう近づく？</span>
+  <h1>モンテカルロ法</h1>
+  <span class="sub">乱数で点を打つだけで円周率 π が求まる</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
 <div class="wrap">
   <div class="controls">
     <div class="field">
-      <label>最大の点の数 Nmax</label>
+      <label>点の数 Nmax</label>
       <select id="nmax">
         <option value="1000" selected>1,000</option>
         <option value="10000">10,000</option>
@@ -96,36 +98,33 @@
       </select>
     </div>
     <div class="field">
-      <label>再生速度 <span class="val" id="spdVal">5</span></label>
-      <input type="range" id="speed" min="1" max="10" value="5" style="width:140px">
+      <label>速度 <span class="val" id="spdVal">5</span></label>
+      <input type="range" id="speed" min="1" max="10" value="5" style="width:110px">
     </div>
-    <label class="chk"><input type="checkbox" id="multi" checked> 別の試行(9回)も重ねて表示</label>
-    <button id="reseed">🎲 乱数をふり直す</button>
+    <label class="chk"><input type="checkbox" id="multi" checked> 別の試行も重ねる</label>
+    <button id="reseed">乱数をふり直す</button>
+    <div class="playbar">
+      <button id="bFirst">⏮</button>
+      <button id="bPrev">◀ 戻る</button>
+      <button id="bPlay" class="primary">▶ 再生</button>
+      <button id="bNext">次へ ▶</button>
+      <button id="bLast">⏭</button>
+      <input type="range" id="progress" min="0" max="1000" value="0">
+      <span class="step-label" id="stepLabel">0 / 0</span>
+      <span class="hint" title="Shift併用で10倍。シークバーは対数目盛"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd> <kbd>R</kbd></span>
+    </div>
   </div>
-
-  <div class="playbar">
-    <button id="bFirst">⏮</button>
-    <button id="bPrev">◀ 戻る</button>
-    <button id="bPlay" class="primary">▶ 再生</button>
-    <button id="bNext">次へ ▶</button>
-    <button id="bLast">⏭</button>
-    <input type="range" id="progress" min="0" max="1000" value="0">
-    <span class="step-label" id="stepLabel">0 / 0</span>
-  </div>
-  <p class="note"><kbd>←</kbd><kbd>→</kbd> 点を1個ずつ（<kbd>Shift</kbd>併用で10倍）／ <kbd>Space</kbd> 再生・停止 ／ <kbd>R</kbd> 乱数をふり直す。
-    シークバーは対数目盛（左端 N=0、右端 N=Nmax）。</p>
 
   <div class="layout">
     <div class="card">
-      <h3>① 正方形に点を打つ（赤＝円の内側 / 青＝外側）</h3>
+      <h3>正方形に点を打つ</h3>
       <canvas id="sq" width="440" height="440"></canvas>
       <div class="legend">
         <span><i style="background:var(--in)"></i>x²+y² ≤ 1（内側）</span>
         <span><i style="background:var(--out)"></i>外側</span>
       </div>
       <p class="note" style="margin:10px 0 0">
-        一辺1の正方形（面積1）に四分円（面積 π/4）。<br>
-        点が内側に入る確率 ＝ π/4 なので、<b>π ≈ 4 × (内側の数) ÷ N</b>。
+        内側に入る確率は π/4。だから <b>π ≈ 4 × 内側の数 ÷ N</b>。
       </p>
     </div>
 
@@ -137,33 +136,33 @@
           <span class="st">内側 = <b id="inVal">0</b></span>
           <span class="st">誤差 = <b id="errVal">—</b></span>
         </div>
-        <h3>② N を増やすと π̂ はどう変わる？（横軸は対数）</h3>
+        <h3>π̂ の推移（横軸は対数）</h3>
         <canvas id="ch1" width="700" height="290"></canvas>
         <div class="legend">
           <span><i style="background:var(--accent)"></i>この試行の π̂</span>
           <span><i style="background:#b8c2d6"></i>別の試行</span>
           <span><i style="background:var(--best)"></i>真の π = 3.14159…</span>
-          <span><i style="background:rgba(255,210,74,.55)"></i>±2σ の目安（σ ≈ 1.64/√N）</span>
+          <span><i style="background:rgba(255,210,74,.55)"></i>±2σ の目安</span>
         </div>
       </div>
 
       <div class="card">
-        <h3>③ 誤差 |π̂ − π| は N とどう減る？（両対数）</h3>
+        <h3>誤差 |π̂ − π|（両対数）</h3>
         <canvas id="ch2" width="700" height="250"></canvas>
         <div class="legend">
           <span><i style="background:var(--in)"></i>この試行の誤差</span>
           <span><i style="background:var(--goal)"></i>1/√N の線（傾き −½）</span>
         </div>
         <p class="note" style="margin:10px 0 0">
-          誤差はおおよそ <b>1/√N</b> で減る。つまり<b>精度を10倍にするには点を100倍</b>打つ必要がある。
-          収束は遅いが、次元が増えても同じ速さで済むのがモンテカルロ法の強み。
+          誤差はおよそ <b>1/√N</b> で減る。<b>精度を10倍にするには点を100倍</b>打つ必要がある。
         </p>
       </div>
 
-      <div class="card">
-        <h3>④ N ごとの推定値（この試行）</h3>
+      <details class="more">
+        <summary>N ごとの推定値（この試行）</summary>
         <table id="tbl"></table>
-      </div>
+        <p class="note" style="margin:10px 0 0">次元が増えても同じ 1/√N で済むのが、モンテカルロ法の強みです。</p>
+      </details>
     </div>
   </div>
 </div>
