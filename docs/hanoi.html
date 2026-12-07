@@ -22,35 +22,37 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
 
-  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); letter-spacing:.04em; }
+  .topbar { display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+  .topbar .rule { font-size:12.5px; color:var(--muted); flex:1; min-width:240px; }
+  .nfield { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
+  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:center;
+    padding:0 0 14px; margin-bottom:6px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); }
   select, button { font-family:inherit; }
-  select { background:var(--panel2); color:var(--text);
-    border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
-  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer;
+  select { background:var(--panel); color:var(--text);
+    border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:14px; }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
     transition:background .12s,border-color .12s; }
-  button:hover:not(:disabled){ background:#e4eaf5; border-color:var(--accent); }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
   button:disabled { opacity:.4; cursor:not-allowed; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
   button.primary:hover:not(:disabled){ background:#1f6bc4; }
   .spacer { flex:1; }
 
-  .layout { display:grid; grid-template-columns:1fr 340px; gap:18px; align-items:start; }
+  .layout { display:grid; grid-template-columns:1fr 300px; gap:20px; align-items:start; }
   @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
 
-  .stage { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:18px; display:flex; flex-direction:column; align-items:center; gap:10px; }
-  canvas { background:#f7f9fc; border-radius:8px; max-width:100%; height:auto; }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  canvas { background:#f7f9fc; border-radius:10px; max-width:100%; height:auto; }
   .cap { align-self:stretch; font-size:12px; color:var(--muted); margin-top:2px; }
   .desc { margin-top:4px; min-height:44px; font-size:14px; align-self:stretch;
     display:flex; align-items:center; gap:10px; }
@@ -60,22 +62,22 @@
   .desc .badge.enter { background:var(--frontier); color:#06122a; border-color:var(--frontier); }
   .desc .badge.exit, .desc .badge.done { background:var(--path); color:#06122a; border-color:var(--path); }
 
-  .side { display:flex; flex-direction:column; gap:18px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 12px; font-size:14px; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stat { text-align:center; background:var(--panel2); border-radius:8px; padding:8px 4px; }
-  .stat .num { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat { text-align:center; padding:2px 4px; }
+  .stat .num { font-size:26px; line-height:1.2; font-weight:700; font-variant-numeric:tabular-nums; }
   .stat .lab { font-size:11px; color:var(--muted); }
 
-  #stack { font-family:Consolas,monospace; font-size:12.5px; min-height:176px; }
+  #stack { font-family:Consolas,monospace; font-size:12.5px; min-height:120px; }
   #stack .sl { padding:2px 6px; border-radius:6px; white-space:nowrap; }
   #stack .sl.cur { background:#ffe9e9; outline:1px solid var(--current); }
   #stack .ph { color:var(--accent); font-weight:700; margin-left:4px; }
   #stack .empty { color:var(--muted); font-family:inherit; }
 
-  pre.code { margin:0; font-family:Consolas,monospace; font-size:12.5px; line-height:1.7; }
-  pre.code span { display:block; padding:0 6px; border-radius:5px; }
+  pre.code { margin:0; font-family:Consolas,monospace; font-size:11.5px; overflow-x:auto; line-height:1.7; white-space:normal; }
+  pre.code span { display:block; white-space:pre; padding:0 6px; border-radius:5px; }
   pre.code span.hl { background:#fff3c4; outline:1px solid var(--frontier); }
   .note { font-size:12px; color:var(--muted); margin-top:8px; }
 
@@ -88,20 +90,24 @@
   .legend span { display:inline-flex; align-items:center; gap:6px; }
   .legend i { width:13px; height:13px; border-radius:50%; display:inline-block; flex:none; border:1px solid #0008; }
 
-  .playbar { flex-basis:100%; border-top:1px solid var(--line); padding-top:14px;
+  .playbar { flex-basis:100%; padding-top:2px;
     display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   #progress { flex:1; min-width:180px; accent-color:var(--accent); }
   .step-label { font-size:13px; color:var(--muted); white-space:nowrap; }
   kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
         border-radius:5px; padding:1px 6px; font-size:12px; font-family:inherit; }
   .hint { font-size:12px; color:var(--muted); }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
 
-  .tabs { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
-  .tab { padding:10px 18px; border-radius:999px; font-size:14px; background:var(--panel); }
+  .tabs { display:flex; gap:4px; flex-wrap:wrap; }
+  .tab { padding:8px 18px; border-radius:999px; font-size:14px; background:transparent; border-color:transparent; color:var(--muted); }
+  .tab:hover:not(:disabled){ background:var(--panel); }
   .tab.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
   .tab.on:hover:not(:disabled){ background:#1f6bc4; }
   #pcv { cursor:pointer; touch-action:manipulation; }
-  .msg { align-self:stretch; min-height:46px; padding:10px 14px; border-radius:10px;
+  .msg { align-self:stretch; min-height:46px; padding:10px 14px; border-radius:10px; white-space:pre-line;
     background:var(--panel2); font-size:14px; }
   .msg.ng { background:#ffe9e9; outline:1px solid var(--current); }
   .msg.ok { background:#e3f8ec; outline:1px solid var(--path); }
@@ -118,25 +124,23 @@
 </head>
 <body>
 <header>
-  <h1>🗼 ハノイの塔 — 体験しながら学ぶ再帰</h1>
-  <span class="sub">①自分で解く → ②再帰で解く様子を見る → ③確かめる</span>
+  <h1>ハノイの塔</h1>
+  <span class="sub">体験しながら学ぶ再帰</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
 <div class="wrap">
-  <div class="tabs">
-    <button class="tab on" data-tab="play">① 自分で解いてみる</button>
-    <button class="tab" data-tab="viz">② 再帰で解く様子を見る</button>
-  </div>
-  <div class="controls" id="nbar">
-    <div class="field">
-      <label>円盤の枚数 n（共通）</label>
+  <div class="topbar">
+    <div class="tabs">
+      <button class="tab on" data-tab="play">① 自分で解く</button>
+      <button class="tab" data-tab="viz">② 再帰で見る</button>
+    </div>
+    <span class="rule">1回に1枚だけ動かす／小さい円盤の上に大きい円盤は置けない。A の全部を C へ。</span>
+    <label class="nfield">円盤
       <select id="nsel">
         <option>1</option><option>2</option><option>3</option><option selected>4</option>
         <option>5</option><option>6</option><option>7</option>
-      </select>
-    </div>
-    <span class="hint">ルール：①1回に1枚だけ動かす　②小さい円盤の上に大きい円盤は置けない　目標：A の全部を C へ</span>
+      </select> 枚</label>
   </div>
 
   <!-- ===== ① 体験 ===== -->
@@ -146,41 +150,36 @@
         <canvas id="pcv" width="760" height="290"></canvas>
         <div class="msg" id="pmsg"></div>
         <div class="pbtns">
-          <button id="pUndo">↩ 1手戻す</button>
-          <button id="pReset">🔄 やり直し</button>
-          <button id="pHint">💡 ヒント（次の一手と理由）</button>
+          <button id="pUndo">1手戻す</button>
+          <button id="pReset">やり直し</button>
+          <button id="pHint">ヒント</button>
           <button id="pToViz" class="primary" style="display:none">② 再帰で解く様子を見る ▶</button>
         </div>
         <div class="cap">柱をクリックで一番上の円盤を持ち上げ、動かしたい柱をクリックで置きます。</div>
       </div>
       <div class="side">
         <div class="card">
-          <h3>🎯 手数</h3>
           <div class="stats">
             <div class="stat"><div class="num" id="pMoves">0</div><div class="lab">あなたの手数</div></div>
             <div class="stat"><div class="num" id="pMin">0</div><div class="lab">最短手数</div></div>
           </div>
         </div>
         <div class="card">
-          <h3>🧭 ミッション</h3>
+          <h3>ミッション</h3>
           <div class="mission" id="mission"></div>
         </div>
-        <div class="card">
-          <h3>✅ クリア記録（最小手数 / 最短）</h3>
+        <details class="more">
+          <summary>クリア記録と手順</summary>
           <table class="t" id="rec"></table>
-          <div class="note">n を 1→2→3→4 と増やして、手数の増え方に注目してみましょう。</div>
-        </div>
-        <div class="card">
-          <h3>📝 あなたの手順</h3>
-          <div id="hist">—</div>
-        </div>
+          <div class="note">n を 1→2→3→4 と増やして、手数の増え方に注目しましょう。</div>
+          <div id="hist" style="margin-top:10px">—</div>
+        </details>
       </div>
     </div>
   </div>
 
   <div id="modeViz" style="display:none">
   <div class="controls">
-    <div class="spacer"></div>
     <div class="field">
       <label>再生速度</label>
       <input type="range" id="speed" min="1" max="60" value="28" style="width:130px;accent-color:var(--accent)">
@@ -193,11 +192,11 @@
       <button id="toEnd" title="最後へ">⏭</button>
       <input type="range" id="progress" min="0" max="0" value="0">
       <span class="step-label" id="stepLabel">0 / 0</span>
+      <span class="hint"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd></span>
     </div>
   </div>
 
-  <div class="hint"><kbd>←</kbd> <kbd>→</kbd> 1ステップ　<kbd>Space</kbd> 再生/停止</div>
-
+  
   <div class="layout">
     <div>
       <div class="stage">
@@ -211,47 +210,35 @@
 
     <div class="side">
       <div class="card">
-        <h3>📊 進み具合</h3>
         <div class="stats">
           <div class="stat"><div class="num" id="sMoves">0</div><div class="lab">移動した回数</div></div>
-          <div class="stat"><div class="num" id="sTotal">0</div><div class="lab">必要な総移動 2ⁿ−1</div></div>
-          <div class="stat"><div class="num" id="sCalls">0</div><div class="lab">呼び出した回数</div></div>
-          <div class="stat"><div class="num" id="sDepth">0</div><div class="lab">いまの再帰の深さ</div></div>
+          <div class="stat"><div class="num" id="sTotal">0</div><div class="lab">全部で 2ⁿ−1</div></div>
+          <div class="stat"><div class="num" id="sCalls">0</div><div class="lab">呼び出し回数</div></div>
+          <div class="stat"><div class="num" id="sDepth">0</div><div class="lab">再帰の深さ</div></div>
         </div>
       </div>
 
       <div class="card">
-        <h3>📚 コールスタック（いま実行中の呼び出し）</h3>
+        <h3>コールスタック</h3>
         <div id="stack"></div>
-        <div class="note">① 前半の再帰中　② 最大の円盤を移動　③ 後半の再帰中</div>
+        <div class="note">① 前半の再帰　② 最大の円盤を移動　③ 後半の再帰</div>
       </div>
 
       <div class="card">
-        <h3>🧩 再帰の式</h3>
+        <h3>再帰の式</h3>
 <pre class="code" id="code"><span>def hanoi(n, 出発, 到着, 経由):</span>
 <span>    if n == 0: return</span>
 <span>    hanoi(n-1, 出発, 経由, 到着)  # ①</span>
 <span>    move(n, 出発 → 到着)         # ②</span>
 <span>    hanoi(n-1, 経由, 到着, 出発)  # ③</span></pre>
-        <div class="note">n 枚＝(n−1 枚)×2 回＋1 回。T(n) = 2·T(n−1) + 1 より <b>T(n) = 2ⁿ − 1</b>。</div>
+        <div class="note">T(n) = 2·T(n−1) + 1 より <b>T(n) = 2ⁿ − 1</b></div>
       </div>
 
-      <div class="card">
-        <h3>📈 枚数と移動回数</h3>
+      <details class="more">
+        <summary>枚数と移動回数</summary>
         <table class="t" id="tbl"></table>
-        <div class="note">n=64 なら 2⁶⁴−1 手。1秒1手でも約 5800 億年。</div>
-      </div>
-
-      <div class="card">
-        <h3>🎨 見方</h3>
-        <div class="legend">
-          <span><i style="background:#ff8a65"></i>出発の柱</span>
-          <span><i style="background:#4ade80"></i>到着の柱</span>
-          <span><i style="background:#9aa6bb"></i>経由の柱</span>
-          <span><i style="background:#fff;border-color:#ff3b3b"></i>いま動かした円盤</span>
-        </div>
-        <div class="note">盤面では、いまの呼び出しが扱う「上の k 枚」だけが濃く、それより大きな円盤は薄く表示されます（＝部分問題の範囲）。</div>
-      </div>
+        <div class="note">n=64 なら 2⁶⁴−1 手。1秒1手でも約 5800 億年。濃く見えるのは、いまの呼び出しが扱う「上の k 枚」です。</div>
+      </details>
     </div>
   </div>
   </div><!-- /modeViz -->
@@ -261,8 +248,8 @@
 <script>
 const $ = id => document.getElementById(id);
 const PEG = ['A','B','C'];
-const DISK_COL = ['#ff8a65','#ffd24a','#4ade80','#38bdf8','#2f7fd9','#a78bfa','#f472b6'];
-const ROLE_COL = {f:'#ff8a65', t:'#4ade80', v:'#9aa6bb'};
+const DISK_COL = ['#7cc4f2','#5aaeea','#3f98df','#2f7fd9','#2a68bd','#2553a0','#213f82'];
+const ROLE_COL = {f:'#ffb199', t:'#8fe3b0', v:'#d6dce8'};
 
 let N=4, FINE=false, frames=[], nodes=[], cur=0, timer=null;
 
@@ -317,25 +304,26 @@ function drawPegs(fr){ drawPegsOn(g,cv,fr); }
 function drawPegsOn(g,cv,fr){
   const W=cv.width,H=cv.height;
   g.clearRect(0,0,W,H);
-  const baseY=H-52, px=[130,380,630];
+  const baseY=H-48, px=[130,380,630];
   const topNode = fr.stack.length? nodes[fr.stack[fr.stack.length-1]] : null;
   const act = topNode? topNode.n : N;
+  // 選択中の柱
+  if(fr.selPeg>=0){ g.fillStyle='#2f7fd914'; g.beginPath(); g.roundRect(px[fr.selPeg]-118,16,236,baseY-16,14); g.fill(); }
   // 土台
-  g.fillStyle='#c5cddc'; g.fillRect(24,baseY,W-48,10);
-  if(fr.selPeg>=0){ g.fillStyle='#ffd24a33'; g.fillRect(px[fr.selPeg]-115,24,230,baseY-24); }
+  g.fillStyle='#d6dce8'; g.beginPath(); g.roundRect(24,baseY,W-48,8,4); g.fill();
   // 柱
   const poleH=Math.min(230, 40+N*30);
-  px.forEach(x=>{ g.fillStyle='#9aa6bb'; g.fillRect(x-4,baseY-poleH,8,poleH); });
+  px.forEach(x=>{ g.fillStyle='#c3ccdc'; g.beginPath(); g.roundRect(x-3,baseY-poleH,6,poleH,3); g.fill(); });
   // 柱ラベルと役割
   px.forEach((x,i)=>{
-    g.fillStyle='#1a2030'; g.font='bold 16px sans-serif'; g.textAlign='center';
+    g.fillStyle='#5d6b82'; g.font='bold 15px sans-serif'; g.textAlign='center';
     g.fillText(PEG[i], x, baseY+30);
     if(topNode){
       const role = i===topNode.f?'f':i===topNode.t?'t':'v';
       const txt = role==='f'?'出発':role==='t'?'到着':'経由';
       g.fillStyle=ROLE_COL[role]; g.beginPath();
-      g.roundRect(x+14,baseY+16,40,18,9); g.fill();
-      g.fillStyle='#06122a'; g.font='11px sans-serif'; g.fillText(txt,x+34,baseY+29);
+      g.roundRect(x+16,baseY+17,38,18,9); g.fill();
+      g.fillStyle='#1a2030'; g.font='11px sans-serif'; g.fillText(txt,x+35,baseY+30);
     }
   });
   // 円盤
@@ -347,13 +335,11 @@ function drawPegsOn(g,cv,fr){
       const w = N===1? 120 : minW+(d-1)/(N-1)*(maxW-minW);
       const lifted = fr.lift===d;
       const x=px[p]-w/2, y= lifted ? baseY-poleH-dh-6 : baseY-(lvl+1)*dh;
-      g.globalAlpha = d<=act? 1 : 0.28;
-      g.fillStyle=DISK_COL[(d-1)%DISK_COL.length];
-      g.beginPath(); g.roundRect(x,y+1,w,dh-2,6); g.fill();
-      g.lineWidth = (fr.moved===d)? 3 : 1;
-      g.strokeStyle = (fr.moved===d)? '#ff3b3b' : '#0006';
-      g.stroke();
-      g.fillStyle='#06122a'; g.font='bold 12px sans-serif'; g.textAlign='center';
+      g.globalAlpha = d<=act? 1 : 0.25;
+      g.fillStyle=DISK_COL[Math.min(d-1,6)];
+      g.beginPath(); g.roundRect(x,y+1.5,w,dh-3,(dh-3)/2); g.fill();
+      if(fr.moved===d){ g.lineWidth=2.5; g.strokeStyle='#ff6b6b'; g.stroke(); }
+      g.fillStyle='#fff'; g.font='bold 12px sans-serif'; g.textAlign='center';
       g.fillText(d, px[p], y+dh/2+4);
       g.globalAlpha=1;
       if(!lifted) lvl++;
@@ -361,7 +347,7 @@ function drawPegsOn(g,cv,fr){
   }
   // 部分問題の説明
   if(topNode){
-    g.fillStyle='#2f7fd9'; g.font='bold 13px sans-serif'; g.textAlign='left';
+    g.fillStyle='#5d6b82'; g.font='13px sans-serif'; g.textAlign='left';
     g.fillText(`いまの部分問題：円盤 1〜${topNode.n}（${topNode.n}枚）を ${PEG[topNode.f]}→${PEG[topNode.t]}`, 20, 24);
   }
 }
@@ -503,7 +489,7 @@ function finishPlay(){
   const m=(1<<N)-1, n=hist.length;
   best[N]=Math.min(best[N]??1e9,n);
   pmsg(n===m
-    ? `🎉 クリア！ ${n}手＝最短（2^${N}−1）です。`+(N<4?` n を ${N+1} に増やして、最短手数がどう増えるか確かめよう。`:'')
+    ? `クリア！ ${n}手＝最短（2^${N}−1）です。`+(N<4?` n を ${N+1} に増やして、最短手数がどう増えるか確かめよう。`:'')
     : `クリア！ ${n}手。最短は ${m}手です。もっと少なくできる？（やり直し）`, 'ok');
   if(N>=2) $('pToViz').style.display='';
 }
@@ -516,9 +502,8 @@ function hintPlay(){
     chain.push(k===1?`円盤1 を ${PEG[t]} へ`:`円盤 1〜${k} を ${PEG[t]} へ`);
     if(ok){
       sel=-1; drawPlay();
-      pmsg('💡 目標：'+chain.join(' → そのためにまず、')+`。\nいま打つ手：円盤 ${k} を ${PEG[pp[k]]}→${PEG[t]}`,'hint');
-      $('pmsg').style.whiteSpace='pre-line';
-      return;
+      pmsg('目標：'+chain.join(' → そのためにまず、')+`。\nいま打つ手：円盤 ${k} を ${PEG[pp[k]]}→${PEG[t]}`,'hint');
+            return;
     }
     t=o; k--;
   }
