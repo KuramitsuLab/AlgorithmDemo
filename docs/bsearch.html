@@ -271,7 +271,11 @@ function renderPlay(){
   if (!won) {
     tip.innerHTML = guesses.length === 0
       ? `まず真ん中の <b>${fmt(m)}</b> を予想してみよう`
-      : `残りは ${fmt(lo)}〜${fmt(hi)}。次は真ん中の <b>${fmt(m)}</b> がおすすめ`;
+      : (() => {
+          const L = guesses[guesses.length - 1];
+          const hint = L.r === "low" ? `外れ！答えは ${fmt(L.g)} <b>より大きい</b>` : `外れ！答えは ${fmt(L.g)} <b>より小さい</b>`;
+          return `${hint}。残り ${fmt(lo)}〜${fmt(hi)} → 次は真ん中の <b>${fmt(m)}</b>${L.waste ? "（今回は範囲外でした）" : ""}`;
+        })();
   }
   // 履歴
   $("history").innerHTML = guesses.map((x, i) => {
@@ -380,13 +384,22 @@ function draw(s){
   if (s.showSecret) { const sx = xAt(secret, N); ctx.fillStyle = C.sec; ctx.fillRect(sx - 1.5, yA - 2, 3, hA + 4); }
 
   // ② 候補の拡大
-  const yB = 168, hB = 34;
-  text("残りの候補を拡大", X0, yB - 22, { b: 1, c: C.text, s: 14 });
+  const yB = 176, hB = 34;
   const n2 = Math.max(1, s.hi - s.lo + 1);
+  { // ズームアップの線：全体バーの青い帯 → 拡大バー
+    const x1 = X0 + (s.lo - 1) / N * BW, x2 = X0 + s.hi / N * BW, ya = yA + hA;
+    ctx.fillStyle = "rgba(47,127,217,.10)"; ctx.beginPath();
+    ctx.moveTo(x1, ya); ctx.lineTo(x2, ya); ctx.lineTo(X0 + BW, yB); ctx.lineTo(X0, yB); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = C.cand; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(x1, ya); ctx.lineTo(X0, yB); ctx.moveTo(x2, ya); ctx.lineTo(X0 + BW, yB); ctx.stroke(); ctx.setLineDash([]);
+  }
   ctx.fillStyle = C.cand; ctx.beginPath(); ctx.roundRect(X0, yB, BW, hB, 6); ctx.fill();
   if (n2 <= 20) for (let k = 0; k < n2; k++) text(fmt(s.lo + k), X0 + (k + 0.5) / n2 * BW, yB + 22, { a: "center", s: 12, c: "#fff", b: 1 });
   else { text(fmt(s.lo), X0, yB + hB + 16, { s: 12 }); text(fmt(s.hi), X0 + BW, yB + hB + 16, { a: "right", s: 12 }); }
-  text(`${fmt(s.hi - s.lo + 1)} 個`, X0 + BW, yB - 22, { a: "right", c: C.cand, b: 1, s: 14 });
+  { const lab = `青い帯を拡大（${fmt(s.hi - s.lo + 1)} 個）`, ym = (yA + hA + yB) / 2 + 4;
+    ctx.font = "bold 12px sans-serif"; const w = ctx.measureText(lab).width + 14;
+    ctx.fillStyle = "#f7f9fc"; ctx.beginPath(); ctx.roundRect(X0 + BW / 2 - w / 2, ym - 14, w, 20, 6); ctx.fill();
+    text(lab, X0 + BW / 2, ym, { a: "center", c: C.cand, b: 1, s: 12 }); }
   if (!s.found) {
     const m = mid(s.lo, s.hi);
     const mx = X0 + (m - s.lo + 0.5) / n2 * BW;
