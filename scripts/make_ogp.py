@@ -42,6 +42,7 @@ ADVANCE = {
     "tm": "['inc','inc','inc','write','right','inc','inc','write','right'].forEach(function(o){"
           "document.querySelector('[data-op='+o+']').click();});",
     "gpa": "",
+    "prop": "tipOn=false;op='→';p2=true;q2=false;render2();",
     # cooc：ランキングを7行に絞って、下の②③（地図）まで入れる
     "cooc": "document.querySelectorAll('#rank .row').forEach(function(r,i){if(i>6)r.style.display='none'});"
             "document.querySelectorAll('.grid > .card.full .note')[1].style.display='none';",
@@ -64,7 +65,7 @@ ADVANCE = {
     "wnsunburst": "var id=W['犬'][0];selected=id;hl=new Set(pathOf(id));zoomTo(pathOf(id)[N[id].d-3],true);"
                   "document.getElementById('cv').style.width='600px';resize();",
 }
-ANCHOR_SEL = {"cooc": ".grid", "embed": "#map", "hanoi": "#modeViz .layout", "wnlca": "#out .res", "wnsugoroku": "#out"}   # 既定は .layout / .stage 以外を基準にしたい教材
+ANCHOR_SEL = {"prop": "#s2", "cooc": ".grid", "embed": "#map", "hanoi": "#modeViz .layout", "wnlca": "#out .res", "wnsugoroku": "#out"}   # 既定は .layout / .stage 以外を基準にしたい教材
 MARGIN = {"cooc": 4, "eliza": 3, "embed": 128, "hanoi": -4, "wnsunburst": 4}   # 切り出し位置の余白（既定 12px）
 ANCHOR_TOP = {"logic", "adder", "tm"}   # 再生ボタンが無い対話型：先頭から撮る
 

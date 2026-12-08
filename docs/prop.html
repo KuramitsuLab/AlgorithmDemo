@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>命題論理と真理値表 — 「かつ・または・ならば」を表で確かめる</title>
+<meta name="description" content="命題論理と真理値表 — 「かつ・または・ならば」を表で確かめる">
+<meta property="og:type" content="website">
+<meta property="og:title" content="命題論理と真理値表">
+<meta property="og:description" content="「かつ・または・ならば」を表で確かめる">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/prop.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/prop.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8;
+  --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9;
+  --yellow:#ffd24a; --red:#ff6b6b; --blue:#2f5d8a; --green:#4ade80; --purple:#c084fc;
+  --ink:#06122a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Meiryo,"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.65}
+header{padding:14px 24px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.02em}
+header .sub{color:var(--muted);font-size:13px}
+header .right{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--text);padding:3px 12px;font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff;font-weight:bold}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 24px 60px;display:flex;flex-direction:column;gap:18px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px 18px}
+.sh{display:flex;align-items:center;gap:10px}
+.sh .no{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:bold;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sh h2{margin:0;font-size:16px}
+.lead{margin:6px 0 12px;font-size:13.5px;color:var(--muted)}
+.sbody{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:900px){.sbody{grid-template-columns:1fr}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
+.tab:hover{border-color:var(--accent)}
+.tab.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:bold}
+button.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:6px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px}
+button.btn:hover{border-color:var(--accent)}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.btn:disabled{opacity:.45;cursor:default}
+.switches{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+.swbtn{min-width:150px;border:2px solid var(--vc);border-left-width:8px;background:var(--panel2);color:var(--text);border-radius:12px;padding:8px 14px;cursor:pointer;font:inherit;font-size:15px;text-align:left}
+.swbtn.on{background:var(--vc);color:#fff;font-weight:bold}
+.swbtn small{display:block;font-size:12px;opacity:.85}
+.tipwrap{flex-basis:100%;margin-top:6px}
+.tip{position:relative;display:inline-flex;align-items:center;gap:10px;background:#ffe9e9;border:2px solid var(--red);border-radius:12px;padding:6px 8px 6px 14px;font-size:13px;color:#8a1f1f;margin-left:36px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tip::before{content:"";position:absolute;top:-9px;left:28px;width:14px;height:14px;background:#ffe9e9;border-left:2px solid var(--red);border-top:2px solid var(--red);transform:rotate(45deg)}
+.tip button{border:0;background:var(--red);color:#fff;font:inherit;font-size:12px;font-weight:bold;border-radius:8px;padding:3px 12px;cursor:pointer}
+.sent{background:var(--panel2);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:14px}
+.sent .big{font-size:17px;font-weight:bold;margin-top:4px}
+.why{margin-top:10px;border-left:4px solid var(--yellow);background:#fff8dc;border-radius:0 10px 10px 0;padding:8px 12px;font-size:14px}
+.t{color:#16794a;font-weight:700}
+.f{color:#8a94a6;font-weight:700}
+.vtag{display:inline-block;min-width:1.5em;text-align:center;color:#fff;border-radius:6px;padding:0 5px;font-weight:bold;font-family:Consolas,Meiryo,monospace}
+.scroll{overflow-x:auto}
+table.tt{border-collapse:collapse;font-size:14px;text-align:center;white-space:nowrap}
+.sbody table.tt{width:100%}
+table.tt th{background:#8591a6;color:#fff;padding:5px 10px;border:1px solid var(--line);font-size:13px;font-family:Consolas,Meiryo,monospace}
+table.tt th.out{background:#3a465c}
+table.tt th.var{background:var(--vc)}
+table.tt td{padding:5px 10px;border:1px solid var(--line)}
+table.tt td.fin{background:#f3f6fb;border-left:2px solid #3a465c}
+table.tt tr.cur td{background:#fff3c4}
+table.tt tr.sol td{background:#e3f8ea}
+table.tt tr.dim td{color:#b5bdcb;background:#fafbfd}
+table.tt tr.clk{cursor:pointer}
+table.tt tr.clk:hover td{background:#eaf2fd}
+table.tt tr.cur:hover td{background:#fff3c4}
+.in{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.in input[type=text]{font:inherit;font-size:18px;font-family:Consolas,Meiryo,monospace;padding:6px 12px;border:2px solid var(--line);border-radius:10px;width:min(420px,100%);background:#fff}
+.in input[type=text]:focus{outline:none;border-color:var(--accent)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.keys button{min-width:38px;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 10px;font:inherit;font-size:16px;font-family:Consolas,Meiryo,monospace;cursor:pointer}
+.keys button:hover{border-color:var(--accent);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;align-items:center;font-size:12px;color:var(--muted)}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 12px;cursor:pointer;font:inherit;font-size:13px;color:var(--text)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.err{color:#b3261e;font-size:14px;background:#fdecea;border-radius:8px;padding:6px 12px;display:inline-block}
+.verdict{margin:10px 0;font-size:15px;padding:8px 14px;border-radius:10px;display:inline-block;font-weight:bold}
+.verdict.v-t{background:#e3f8ea;color:#14633d}
+.verdict.v-f{background:#eef1f7;color:#3a465c}
+.verdict.v-n{background:#fff3c4;color:#6b4b00}
+.verdict small{display:block;font-weight:normal;font-size:13px;color:var(--text)}
+.quiz{display:flex;flex-direction:column;gap:6px}
+.q{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 10px;background:var(--panel2);border-radius:10px;font-size:14px}
+.q .s{flex:1 1 200px;font-weight:bold}
+.q .mark{font-weight:bold;font-size:16px}
+.q .mark.ok{color:#16794a}.q .mark.ng{color:#b3261e}
+.q .w{flex-basis:100%;font-size:13px;color:var(--muted)}
+.q button{padding:3px 12px;font-size:13px}
+details.more{background:var(--panel2);border-radius:10px;padding:10px 14px;margin-top:12px}
+details.more summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}
+details.more[open] summary{margin-bottom:8px}
+details.more p{margin:4px 0;font-size:13px}
+.sec{margin:12px 0 6px;font-size:12px;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.say{font-size:15px;margin:6px 0}
+.sym td,.sym th{font-size:14px}
+.sym td:first-child{font-size:20px;font-weight:bold;font-family:Consolas,Meiryo,monospace}
+.pz{background:var(--panel2);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:10px}
+.pz .qt{font-weight:bold}
+.pz ul{margin:6px 0 0;padding-left:20px}
+.fm{font-family:Consolas,Meiryo,monospace;font-weight:bold}
+.pw{border-collapse:collapse;font-size:13px;margin-top:6px}
+.pw td,.pw th{border:1px solid var(--line);padding:3px 12px;text-align:right}
+.pw th{background:var(--panel2)}
+kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>命題論理と真理値表</h1>
+  <span class="sub">「かつ・または・ならば」を、表をつくって確かめる</span>
+  <span class="right">表記
+    <span class="seg"><button id="nj" class="on">真・偽</button><button id="n1">1・0</button></span>
+  </span>
+</header>
+
+<div class="wrap">
+
+<!-- ① 命題とは -->
+<section class="step" id="s1">
+  <div class="sh"><span class="no">1</span><h2>命題とは？ ― 真か偽かが決まる文</h2></div>
+  <p class="lead">論理では「真（ほんとう）か偽（うそ）かのどちらかに決まる文」を<b>命題</b>とよびます。次の文は命題でしょうか？</p>
+  <div class="sbody">
+    <div>
+      <div class="quiz" id="quiz"></div>
+      <div class="small muted" id="score" style="margin-top:6px"></div>
+    </div>
+    <div>
+      <div class="sec" style="margin-top:0">命題は記号に置きかえる</div>
+      <div class="say"><span class="vtag" style="background:#2f7fd9">P</span> ＝ 「雨が降っている」</div>
+      <div class="say"><span class="vtag" style="background:#9b5de5">Q</span> ＝ 「傘を持っている」</div>
+      <div class="sec">命題をつなぐ記号（次のステップで1つずつ試します）</div>
+      <table class="tt sym" style="width:100%">
+        <tr><th>記号</th><th>よみ</th><th>日本語</th></tr>
+        <tr><td>¬P</td><td>ノット</td><td>P で<b>ない</b></td></tr>
+        <tr><td>P∧Q</td><td>アンド</td><td>P <b>かつ</b> Q</td></tr>
+        <tr><td>P∨Q</td><td>オア</td><td>P <b>または</b> Q</td></tr>
+        <tr><td>P→Q</td><td>ならば</td><td>P <b>ならば</b> Q</td></tr>
+        <tr><td>P↔Q</td><td>同値</td><td>P と Q は同じ</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ② つなぎ言葉 -->
+<section class="step" id="s2">
+  <div class="sh"><span class="no">2</span><h2>つなぎ言葉の真理値表</h2></div>
+  <p class="lead">P と Q をそれぞれ 真／偽 に切りかえて、つないだ文がどうなるかを見ます。表の行をクリックしても切りかえられます。</p>
+  <div class="sbody">
+    <div>
+      <div class="tabs" id="opTabs"></div>
+      <div class="switches" id="sw2"></div>
+      <div class="sent" id="sent2"></div>
+      <div class="why" id="why2"></div>
+    </div>
+    <div class="scroll" id="tt2"></div>
+  </div>
+  <details class="more"><summary>くわしく：回路との対応・「ならば」が分かりにくい理由</summary>
+    <p><b>回路との対応</b>：スイッチを命題、電球が点くことを「真」と考えると、∧ は<b>直列</b>、∨ は<b>並列</b>、¬ は<b>リレー</b>（入れると切れる）です。<a href="logic.html">論理回路</a>・<a href="adder.html">1ビット加算器</a>で実際に確かめられます。</p>
+    <p><b>P→Q ≡ ¬P∨Q</b>：「P ならば Q」は「P でない、または Q」と同じ表になります（ステップ4で確かめます）。</p>
+    <p><b>「ならば」</b>は日常の「だから」とは少し違い、「P のとき Q になっていなければ約束違反（偽）」という意味です。P が偽のときは約束の出番がないので、違反にならず真と決めます。</p>
+  </details>
+</section>
+
+<!-- ③ 式から表 -->
+<section class="step" id="s3">
+  <div class="sh"><span class="no">3</span><h2>式をつくって、表を出す</h2></div>
+  <p class="lead">命題 P Q R S と記号を組み合わせて式を作ると、途中の計算も含めた真理値表が自動で出ます。</p>
+  <div class="in"><input type="text" id="f3" value="(P→Q)∧P" spellcheck="false" autocomplete="off" aria-label="論理式">
+  </div>
+  <div class="keys" id="keys3"></div>
+  <div class="chips" id="chips3"><span>例：</span></div>
+  <div id="out3"></div>
+  <details class="more"><summary>くわしく：用語・記号の強さ・キーボードでの入力</summary>
+    <p><b>恒真（トートロジー）</b>：どの場合でも真になる式。<b>矛盾（恒偽）</b>：どの場合でも偽になる式。それ以外は、真になる場合も偽になる場合もあります（真になる場合があるので「充足可能」といいます）。</p>
+    <p><b>記号の強さ</b>：¬ ＞ ∧ ＞ ∨ ＞ → ＞ ↔ の順に強く結びつきます（かけ算が足し算より先、と同じ）。迷うときは ( ) をつけます。</p>
+    <p><b>キーボード</b>：<code>!</code>＝¬、<code>&amp;</code>＝∧、<code>|</code>＝∨、<code>-&gt;</code>＝→、<code>&lt;-&gt;</code>＝↔ でも入力できます。</p>
+  </details>
+</section>
+
+<!-- ④ 同値 -->
+<section class="step" id="s4">
+  <div class="sh"><span class="no">4</span><h2>同じ？ ちがう？ ― 式の同値</h2></div>
+  <p class="lead">2つの式の真理値表の列がすべての行で一致すれば、2つは<b>同値</b>（≡）です。見た目がちがう式でも、同じ意味かどうかを確かめられます。</p>
+  <div class="in">
+    <input type="text" id="x4" value="P→Q" spellcheck="false" autocomplete="off" aria-label="式1" style="width:min(240px,100%)">
+    <b style="font-size:20px">≡ ?</b>
+    <input type="text" id="y4" value="¬Q→¬P" spellcheck="false" autocomplete="off" aria-label="式2" style="width:min(240px,100%)">
+  </div>
+  <div class="chips" id="chips4"></div>
+  <div id="out4"></div>
+  <div class="sec">逆・裏・対偶（P→Q をもとに）― 対偶だけがもとと同値</div>
+  <div class="scroll" id="cv4"></div>
+  <details class="more"><summary>くわしく：ド・モルガンの法則・対偶</summary>
+    <p><b>ド・モルガンの法則</b>：「¬(P∧Q) ≡ ¬P∨¬Q」「¬(P∨Q) ≡ ¬P∧¬Q」。「P かつ Q ではない」は「P でないか、Q でない」。かっこの外の ¬ を中に入れると ∧ と ∨ が入れかわります。</p>
+    <p><b>対偶</b>：「P ならば Q」と「Q でないならば P でない」は同値。ある命題が示しにくいとき、対偶を示すのは証明の定番技です。一方、<b>逆</b>（Q→P）や<b>裏</b>（¬P→¬Q）は元の命題と同値ではありません。</p>
+  </details>
+</section>
+
+<!-- ⑤ 騎士と嘘つき -->
+<section class="step" id="s5">
+  <div class="sh"><span class="no">5</span><h2>パズルを解く ― 騎士と嘘つき</h2></div>
+  <p class="lead">島の住人は、本当のことだけを言う<b>騎士</b>か、うそだけを言う<b>嘘つき</b>のどちらかです。発言から全員の正体を、真理値表の総当たりで突き止めます。</p>
+  <div class="tabs" id="pzTabs"></div>
+  <div class="pz" id="pz"></div>
+  <div class="in">
+    <button class="btn primary" id="b1">1行ずつ調べる</button>
+    <button class="btn" id="bAll">全部調べる</button>
+    <button class="btn" id="bReset">やり直し</button>
+  </div>
+  <div class="scroll" id="tt5"></div>
+  <div id="res5"></div>
+  <details class="more"><summary>くわしく：この方法の限界 ― 行が爆発する</summary>
+    <p>変数（命題）が n 個あると、表の行は 2ⁿ 行になります。人間の手では n＝4 でもたいへんです。</p>
+    <table class="pw"><tr><th>n</th><th>行数 2ⁿ</th></tr>
+      <tr><td>3</td><td>8</td></tr><tr><td>10</td><td>1,024</td></tr><tr><td>20</td><td>1,048,576</td></tr>
+      <tr><td>30</td><td>約10億</td></tr><tr><td>50</td><td>約1,126兆</td></tr></table>
+    <p>n＝50 では、1秒に10億行を調べても約13日かかります。そこで「矛盾した時点で、その先の行は調べない」と賢く探す方法（SAT ソルバー）が使われます。これは迷路や三目並べでの<b>枝刈り</b>と同じ発想です。</p>
+  </details>
+</section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ================= 共通：表記・色 ================= */
+let jp = true;
+const tv = b => b ? (jp ? '真' : '1') : (jp ? '偽' : '0');
+const tc = b => `<span class="${b ? 't' : 'f'}">${tv(b)}</span>`;
+const VC = {P:'#2f7fd9', Q:'#9b5de5', R:'#14a39a', S:'#9a6b2f'};   // 入力ごとの色（赤・黄・緑は状態色なので使わない）
+const vcol = v => VC[v] || '#2f7fd9';
+const vtag = v => `<span class="vtag" style="background:${vcol(v)}">${v}</span>`;
+
+/* ================= 論理式：パーサ・評価・表示 ================= */
+// 強さ ¬ > ∧ > ∨ > → > ↔ 。→ は右結合。
+function parse(src){
+  const s = src.replace(/<->|<=>/g,'↔').replace(/->|=>/g,'→').replace(/[!~]/g,'¬').replace(/&/g,'∧').replace(/\|/g,'∨')
+    .replace(/（/g,'(').replace(/）/g,')').replace(/[pqrs]/g,c=>c.toUpperCase());
+  const toks = [];
+  for (const c of s) {
+    if (/\s/.test(c)) continue;
+    if ('PQRS()¬∧∨→↔'.includes(c)) toks.push(c);
+    else throw new Error(`「${c}」は使えません（P Q R S と ¬ ∧ ∨ → ↔ ( ) が使えます）`);
+  }
+  if (!toks.length) throw new Error('式を入れてください');
+  let i = 0; const peek = () => toks[i];
+  const iff = () => { let a = imp(); while (peek()==='↔'){ i++; a = {t:'b',op:'↔',a,b:imp()}; } return a; };
+  const imp = () => { const a = or(); if (peek()==='→'){ i++; return {t:'b',op:'→',a,b:imp()}; } return a; };
+  const or  = () => { let a = and(); while (peek()==='∨'){ i++; a = {t:'b',op:'∨',a,b:and()}; } return a; };
+  const and = () => { let a = not(); while (peek()==='∧'){ i++; a = {t:'b',op:'∧',a,b:not()}; } return a; };
+  const not = () => { if (peek()==='¬'){ i++; return {t:'n',a:not()}; } return atom(); };
+  const atom = () => {
+    const c = peek();
+    if (c === undefined) throw new Error('式が途中で終わっています');
+    if ('PQRS'.includes(c)){ i++; return {t:'v',n:c}; }
+    if (c === '('){ i++; const e = iff(); if (peek() !== ')') throw new Error('「)」が足りません'); i++; return e; }
+    throw new Error(`「${c}」の位置が正しくありません`);
+  };
+  const r = iff();
+  if (i < toks.length) throw new Error(`「${toks[i]}」の位置が正しくありません`);
+  return r;
+}
+const ev = (n, e) => n.t==='v' ? e[n.n] : n.t==='n' ? !ev(n.a,e)
+  : n.op==='∧' ? (ev(n.a,e) && ev(n.b,e)) : n.op==='∨' ? (ev(n.a,e) || ev(n.b,e))
+  : n.op==='→' ? (!ev(n.a,e) || ev(n.b,e)) : (ev(n.a,e) === ev(n.b,e));
+const PR = {'↔':1,'→':2,'∨':3,'∧':4};
+function str(n){
+  if (n.t==='v') return n.n;
+  if (n.t==='n') return '¬' + (n.a.t==='b' ? '(' + str(n.a) + ')' : str(n.a));
+  const p = PR[n.op];
+  const w = (c, right) => {
+    if (c.t !== 'b') return str(c);
+    const q = PR[c.op];
+    return (q < p || (q === p && n.op === '→' && !right)) ? '(' + str(c) + ')' : str(c);
+  };
+  return w(n.a,false) + n.op + w(n.b,true);
+}
+function varsOf(n, set = new Set()){
+  if (n.t==='v') set.add(n.n); else { varsOf(n.a,set); if (n.b) varsOf(n.b,set); }
+  return set;
+}
+const sortVars = set => 'PQRS'.split('').filter(v => set.has(v));
+function subsOf(n, list = [], seen = new Set()){      // 変数以外の部分式を、計算の順（内側が先）に
+  if (n.t==='v') return list;
+  subsOf(n.a,list,seen); if (n.b) subsOf(n.b,list,seen);
+  const k = str(n); if (!seen.has(k)){ seen.add(k); list.push(n); }
+  return list;
+}
+function envRows(vars){                                   // 真が先：全部真 → … → 全部偽
+  const n = vars.length, out = [];
+  for (let i = 0; i < (1 << n); i++){
+    const e = {}; vars.forEach((v,j) => e[v] = !((i >> (n-1-j)) & 1)); out.push(e);
+  }
+  return out;
+}
+const th = (v) => `<th class="var" style="--vc:${vcol(v)}">${v}</th>`;
+
+/* ================= ① 命題クイズ ================= */
+const Q1 = [
+  {s:'雨が降っている', a:true,  w:'真か偽かが決まる文なので命題です。'},
+  {s:'2＋3＝5', a:true,  w:'正しい（真）ので命題です。'},
+  {s:'2＋3＝6', a:true,  w:'まちがい（偽）ですが、偽と決まるので命題です。偽でも命題。'},
+  {s:'窓を開けてください', a:false, w:'お願いの文です。真・偽を問えないので命題ではありません。'},
+  {s:'この映画は面白い', a:false, w:'人によって感じ方が違い、真・偽が決まらないので命題ではありません。'},
+  {s:'x＋1＝3', a:false, w:'x の値しだいで真にも偽にもなるので、このままでは命題ではありません。'},
+];
+const ans1 = [];
+function render1(){
+  $('quiz').innerHTML = Q1.map((q,i) => {
+    const a = ans1[i];
+    const done = a !== undefined, ok = done && a === q.a;
+    return `<div class="q"><span class="s">「${q.s}」</span>`
+      + (done ? `<span class="mark ${ok?'ok':'ng'}">${ok?'○ 正解':'× ちがいます'}</span>`
+              : `<button class="btn" data-i="${i}" data-a="1">命題だ</button><button class="btn" data-i="${i}" data-a="0">命題ではない</button>`)
+      + (done ? `<span class="w">${q.a?'命題':'命題ではない'}：${q.w}</span>` : '') + `</div>`;
+  }).join('');
+  $('quiz').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { ans1[+b.dataset.i] = b.dataset.a === '1'; render1(); }));
+  const n = ans1.filter(x => x !== undefined).length, ok = ans1.filter((x,i) => x === Q1[i].a).length;
+  $('score').textContent = n ? `${n}問答えて ${ok}問正解` : '';
+}
+
+/* ================= ② つなぎ言葉 ================= */
+const OPS = {
+  '¬': {name:'¬　でない', un:true, f:(p)=>!p, sent:'雨が降っていない',
+    why:['P が真なので、その反対の「雨が降っていない」は偽。','P が偽なので、その反対の「雨が降っていない」は真。']},
+  '∧': {name:'∧　かつ', f:(p,q)=>p&&q, sent:'雨が降っている、<b>かつ</b>、傘を持っている',
+    why:['両方ともほんとうなので真。','雨は降っているが、傘を持っていないので偽。','傘は持っているが、雨が降っていないので偽。','両方ともうそなので偽。（真になるのは両方が真のときだけ）']},
+  '∨': {name:'∨　または', f:(p,q)=>p||q, sent:'雨が降っている、<b>または</b>、傘を持っている',
+    why:['両方ほんとう。「または」は両方でもよいので真。','P がほんとうなので真。','Q がほんとうなので真。','どちらもうそなので偽。（偽になるのは両方が偽のときだけ）']},
+  '→': {name:'→　ならば', f:(p,q)=>!p||q, sent:'雨が降っている<b>ならば</b>、傘を持っている',
+    why:['雨が降り、傘も持っていた。約束どおりなので真。','雨が降ったのに傘を持っていない。約束違反なので偽。（偽になるのはここだけ）','雨が降っていない。約束の出番がなく、違反にならないので真。','雨が降らず傘も持たない。やはり約束違反ではないので真。']},
+  '↔': {name:'↔　同じ', f:(p,q)=>p===q, sent:'雨が降っている<b>のは、傘を持っているときに限る</b>（P と Q は同じ）',
+    why:['どちらも真で一致しているので真。','P と Q が食いちがっているので偽。','P と Q が食いちがっているので偽。','どちらも偽で一致しているので真。']},
+};
+let op = '∧', p2 = true, q2 = true, tipOn = true;
+function render2(){
+  const o = OPS[op];
+  $('opTabs').innerHTML = Object.keys(OPS).map(k => `<button class="tab ${k===op?'on':''}" data-k="${k}">${OPS[k].name}</button>`).join('');
+  $('opTabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { op = b.dataset.k; render2(); }));
+
+  $('sw2').innerHTML = `<button class="swbtn ${p2?'on':''}" data-v="P" style="--vc:${vcol('P')}">P：雨が降っている<small>${tv(p2)}（${p2?'降っている':'降っていない'}）　[p]</small></button>`
+    + (o.un ? '' : `<button class="swbtn ${q2?'on':''}" data-v="Q" style="--vc:${vcol('Q')}">Q：傘を持っている<small>${tv(q2)}（${q2?'持っている':'持っていない'}）　[q]</small></button>`)
+    + (tipOn ? `<div class="tipwrap"><div class="tip">ここを押すと 真・偽 を切りかえられます<button id="tipOk">OK</button></div></div>` : '');
+  $('sw2').querySelectorAll('.swbtn').forEach(b => b.addEventListener('click', () => flip(b.dataset.v)));
+  if ($('tipOk')) $('tipOk').addEventListener('click', () => { tipOn = false; render2(); });
+
+  const r = o.un ? o.f(p2) : o.f(p2,q2);
+  const label = o.un ? '¬P' : `P ${op} Q`;
+  $('sent2').innerHTML = `${vtag('P')} 「雨が降っている」＝ ${tc(p2)}`
+    + (o.un ? '' : `<br>${vtag('Q')} 「傘を持っている」＝ ${tc(q2)}`)
+    + `<div class="big">「${o.sent}」 ＝ ${tc(r)}</div>`;
+  const idx = o.un ? (p2 ? 0 : 1) : (p2 ? 0 : 2) + (q2 ? 0 : 1);
+  $('why2').innerHTML = `<b>${label} ＝ ${tv(r)}</b>　${o.why[idx]}`;
+
+  const rows = o.un ? [[true],[false]] : [[true,true],[true,false],[false,true],[false,false]];
+  $('tt2').innerHTML = `<table class="tt"><tr>${th('P')}${o.un?'':th('Q')}<th class="out">${label}</th></tr>`
+    + rows.map((row,i) => `<tr class="clk ${i===idx?'cur':''}" data-i="${i}"><td>${tc(row[0])}</td>${o.un?'':`<td>${tc(row[1])}</td>`}<td class="fin"><b>${tc(o.un?o.f(row[0]):o.f(row[0],row[1]))}</b></td></tr>`).join('')
+    + `</table><div class="small muted" style="margin-top:6px">行をクリックすると、その場合に切りかわります。</div>`;
+  $('tt2').querySelectorAll('tr.clk').forEach(tr => tr.addEventListener('click', () => {
+    const row = rows[+tr.dataset.i]; p2 = row[0]; if (!o.un) q2 = row[1]; render2();
+  }));
+}
+function flip(v){ if (v==='P') p2 = !p2; else q2 = !q2; render2(); }
+
+/* ================= ③ 式から表 ================= */
+const SAMPLES3 = ['(P→Q)∧P','P∨¬P','P∧¬P','P→(Q→P)','P∧(Q∨R)','(P→Q)∧(Q→R)→(P→R)'];
+function render3(){
+  const src = $('f3').value;
+  let ast;
+  try { ast = parse(src); } catch (e) { $('out3').innerHTML = `<span class="err">${e.message}</span>`; return; }
+  const vars = sortVars(varsOf(ast));
+  let cols = subsOf(ast);
+  const rootKey = str(ast);
+  if (!cols.length) cols = [ast];
+  const rows = envRows(vars);
+  const results = rows.map(e => ev(ast, e));
+  const nt = results.filter(Boolean).length, N = rows.length;
+  const kind = nt === N ? 't' : nt === 0 ? 'f' : 'n';
+  const msg = {
+    t: ['恒真（トートロジー）', `どの場合でも真になる式です（${N}通りすべてで真）。`],
+    f: ['矛盾（恒偽）', `どの場合でも偽になる式です（${N}通りすべてで偽）。`],
+    n: ['恒真でも矛盾でもない', `真になる場合も偽になる場合もあります（${N}通りのうち ${nt}通りで真）。`],
+  }[kind];
+  $('out3').innerHTML = `<div class="scroll"><table class="tt"><tr>${vars.map(th).join('')}`
+    + cols.map(c => `<th class="${str(c)===rootKey?'out':''}">${str(c)}</th>`).join('') + `</tr>`
+    + rows.map((e,i) => `<tr>${vars.map(v => `<td>${tc(e[v])}</td>`).join('')}`
+      + cols.map(c => `<td class="${str(c)===rootKey?'fin':''}">${tc(ev(c,e))}</td>`).join('') + `</tr>`).join('')
+    + `</table></div><div class="verdict v-${kind}">${msg[0]}<small>${msg[1]}</small></div>`;
+}
+function insertAt(inp, text){
+  const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a;
+  inp.value = inp.value.slice(0,a) + text + inp.value.slice(b);
+  inp.focus(); inp.setSelectionRange(a + text.length, a + text.length);
+  inp.dispatchEvent(new Event('input'));
+}
+let lastInput = null;
+function initInputs(){
+  const SYMS = ['P','Q','R','S','¬','∧','∨','→','↔','(',')'];
+  $('keys3').innerHTML = SYMS.map(s => `<button data-s="${s}" style="${VC[s]?`border-left:5px solid ${VC[s]}`:''}">${s}</button>`).join('')
+    + `<button data-s="" title="すべて消す" style="font-size:13px">消す</button>`;
+  $('keys3').querySelectorAll('button').forEach(b => {
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.addEventListener('click', () => {
+      const inp = $('f3');
+      if (b.dataset.s === '') { inp.value = ''; inp.dispatchEvent(new Event('input')); inp.focus(); }
+      else insertAt(inp, b.dataset.s);
+    });
+  });
+  $('chips3').innerHTML += SAMPLES3.map(s => `<button class="chip" data-s="${s}">${s}</button>`).join('');
+  $('chips3').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { $('f3').value = b.dataset.s; render3(); }));
+  $('f3').addEventListener('input', render3);
+}
+
+/* ================= ④ 同値 ================= */
+const PRE4 = [
+  ['対偶',        'P→Q',      '¬Q→¬P'],
+  ['ド・モルガン①', '¬(P∧Q)',   '¬P∨¬Q'],
+  ['ド・モルガン②', '¬(P∨Q)',   '¬P∧¬Q'],
+  ['「ならば」の言いかえ', 'P→Q', '¬P∨Q'],
+  ['分配法則',    'P∧(Q∨R)',  '(P∧Q)∨(P∧R)'],
+  ['二重否定',    '¬¬P',      'P'],
+  ['逆（同値でない）', 'P→Q',   'Q→P'],
+  ['裏（同値でない）', 'P→Q',   '¬P→¬Q'],
+  ['よくある誤り',  '¬(P∧Q)',   '¬P∧¬Q'],
+];
+function render4(){
+  let X, Y;
+  try { X = parse($('x4').value); Y = parse($('y4').value); }
+  catch (e) { $('out4').innerHTML = `<span class="err">${e.message}</span>`; return; }
+  const set = new Set(); varsOf(X,set); varsOf(Y,set);
+  const vars = sortVars(set), rows = envRows(vars);
+  const diff = rows.filter(e => ev(X,e) !== ev(Y,e));
+  let v;
+  if (!diff.length) v = `<div class="verdict v-t">同値（≡）です<small>${rows.length}通りすべてで、2つの式の真偽が一致します。</small></div>`;
+  else {
+    const e = diff[0];
+    v = `<div class="verdict v-f">同値ではありません<small>たとえば ${vars.map(x => `${x}＝${tv(e[x])}`).join('、')} のとき、左は ${tv(ev(X,e))}、右は ${tv(ev(Y,e))} で食いちがいます（${rows.length}通り中 ${diff.length}通りで不一致）。</small></div>`;
+  }
+  $('out4').innerHTML = `<div class="scroll"><table class="tt"><tr>${vars.map(th).join('')}<th class="out">${str(X)}</th><th class="out">${str(Y)}</th><th>一致</th></tr>`
+    + rows.map(e => { const a = ev(X,e), b = ev(Y,e);
+        return `<tr class="${a===b?'':'cur'}">${vars.map(x => `<td>${tc(e[x])}</td>`).join('')}<td class="fin">${tc(a)}</td><td class="fin">${tc(b)}</td><td>${a===b?'<span class="t">○</span>':'<b style="color:#b3261e">×</b>'}</td></tr>`; }).join('')
+    + `</table></div>${v}`;
+}
+function renderCv(){
+  const forms = [['もとの命題','P→Q'],['逆','Q→P'],['裏','¬P→¬Q'],['対偶','¬Q→¬P']].map(([n,s]) => ({n, s, a:parse(s)}));
+  const rows = envRows(['P','Q']), base = forms[0].a;
+  $('cv4').innerHTML = `<table class="tt"><tr>${th('P')}${th('Q')}${forms.map(f => `<th class="${f.n==='もとの命題'?'out':''}">${f.n}<br>${f.s}</th>`).join('')}</tr>`
+    + rows.map(e => `<tr><td>${tc(e.P)}</td><td>${tc(e.Q)}</td>${forms.map(f => `<td>${tc(ev(f.a,e))}</td>`).join('')}</tr>`).join('')
+    + `<tr><td colspan="2" class="muted small">もとと同値？</td>${forms.map((f,i) => { const same = rows.every(e => ev(f.a,e) === ev(base,e));
+        return `<td>${i===0?'—':same?'<b class="t">同値</b>':'<b class="f">ちがう</b>'}</td>`; }).join('')}</tr></table>`;
+}
+function initStep4(){
+  $('chips4').innerHTML = '<span>例：</span>' + PRE4.map((p,i) => `<button class="chip" data-i="${i}">${p[0]}</button>`).join('');
+  $('chips4').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+    const p = PRE4[+b.dataset.i]; $('x4').value = p[1]; $('y4').value = p[2]; render4();
+  }));
+  $('x4').addEventListener('input', render4); $('y4').addEventListener('input', render4);
+}
+
+/* ================= ⑤ 騎士と嘘つき ================= */
+// P,Q,R = A,B,C が騎士であること。「Xが騎士 ↔ Xの発言が真」が全員で成り立つ行だけが残る。
+const PZ = [
+  {name:'問題1', people:['A','B'], says:['私たちは二人とも嘘つきだ'], who:[0], fm:['¬P∧¬Q'], hint:'発言したのは A だけ。B は何も言っていません。'},
+  {name:'問題2', people:['A','B'], says:['私たちのうち、少なくとも一人は騎士だ','Aは嘘つきだ'], who:[0,1], fm:['P∨Q','¬P']},
+  {name:'問題3', people:['A','B','C'], says:['Bは嘘つきだ','Cは嘘つきだ','AもBも嘘つきだ'], who:[0,1,2], fm:['¬Q','¬R','¬P∧¬Q']},
+];
+let pz = 0, k5 = 0, cons = [];
+function setPz(i){
+  pz = i; k5 = 0;
+  const z = PZ[pz], V = 'PQR'.slice(0, z.people.length).split('');
+  // 人 i の条件： 「i が騎士」 ↔ 「i の発言が真」 （発言のない人は条件なし）
+  cons = z.who.map((w,j) => ({p:z.people[w], v:V[w], f:`${V[w]}↔(${z.fm[j]})`, a:parse(`${V[w]}↔(${z.fm[j]})`)}));
+  render5();
+}
+function render5(){
+  const z = PZ[pz], V = 'PQR'.slice(0, z.people.length).split('');
+  $('pzTabs').innerHTML = PZ.map((p,i) => `<button class="tab ${i===pz?'on':''}" data-i="${i}">${p.name}</button>`).join('');
+  $('pzTabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setPz(+b.dataset.i)));
+  $('pz').innerHTML = `<div class="qt">島に ${z.people.join('・')} がいます。</div><ul>`
+    + z.who.map((w,j) => `<li>${z.people[w]}「${z.says[j]}」</li>`).join('') + `</ul>`
+    + `<div class="small muted" style="margin-top:6px">${V.map((v,i) => `${vtag(v)}＝「${z.people[i]}は騎士」`).join('　')}　（真＝騎士、偽＝嘘つき）</div>`
+    + `<div style="margin-top:6px">条件（騎士ならば発言は真、嘘つきならば発言は偽）：`
+    + cons.map(c => `<span class="fm" style="margin-left:8px">${c.f}</span>`).join('') + `</div>`;
+
+  const rows = envRows(V), N = rows.length;
+  const okOf = e => cons.map(c => ev(c.a, e));
+  const sol = rows.filter(e => okOf(e).every(Boolean));
+  $('tt5').innerHTML = `<table class="tt"><tr>${V.map(th).join('')}${cons.map(c => `<th>${c.p} の条件<br>${c.f}</th>`).join('')}<th class="out">すべて成り立つ</th></tr>`
+    + rows.map((e,i) => {
+      if (i >= k5) return `<tr class="dim"><td colspan="${V.length+cons.length+1}">？</td></tr>`;
+      const o = okOf(e), all = o.every(Boolean);
+      return `<tr class="${all?'sol':(i===k5-1?'cur':'')}">${V.map(v => `<td>${e[v]?'騎士':'嘘つき'}</td>`).join('')}`
+        + o.map(x => `<td>${x?'<span class="t">○</span>':'<b style="color:#b3261e">×</b>'}</td>`).join('')
+        + `<td class="fin">${all?'<b class="t">○ 全部成り立つ</b>':'<span class="f">×</span>'}</td></tr>`;
+    }).join('') + `</table>`;
+  $('b1').disabled = $('bAll').disabled = k5 >= N;
+  if (k5 >= N) {
+    $('res5').innerHTML = sol.length === 1
+      ? `<div class="verdict v-t">答え：${z.people.map((p,i) => `${p}は${sol[0][V[i]]?'騎士':'嘘つき'}`).join('、')}<small>${N}行のうち、矛盾なく成り立つのはこの1行だけでした。</small></div>`
+      : `<div class="verdict v-n">${sol.length}通りあります<small>この発言だけでは1つに決まりません。</small></div>`;
+  } else $('res5').innerHTML = `<div class="small muted" style="margin-top:6px">${k5} / ${N} 行を調べました。${k5 ? '' : '「1行ずつ調べる」を押すと、上から順に条件を確かめます。'}</div>`;
+}
+
+/* ================= 表記切替・全体の描画 ================= */
+function renderAll(){
+  $('nj').classList.toggle('on', jp); $('n1').classList.toggle('on', !jp);
+  render1(); render2(); render3(); render4(); renderCv(); render5();
+}
+$('nj').addEventListener('click', () => { jp = true; renderAll(); });
+$('n1').addEventListener('click', () => { jp = false; renderAll(); });
+$('b1').addEventListener('click', () => { k5++; render5(); });
+$('bAll').addEventListener('click', () => { k5 = 99; render5(); });
+$('bReset').addEventListener('click', () => { k5 = 0; render5(); });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'p') flip('P'); else if (k === 'q' && !OPS[op].un) flip('Q');
+});
+initInputs(); initStep4();
+setPz(0);
+renderAll();
+</script>
+</body>
+</html>
