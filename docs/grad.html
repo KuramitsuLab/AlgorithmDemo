@@ -101,6 +101,7 @@
         <option value="adagrad">AdaGrad</option>
         <option value="rmsprop">RMSProp</option>
         <option value="adam">Adam</option>
+        <option value="newton">ニュートン法（曲がり具合を使う）</option>
       </select>
     </div>
     <div class="field">
@@ -181,6 +182,7 @@
           <b>AdaGrad</b>：よく動いた方向は歩幅を縮める。<br>
           <b>RMSProp</b>：AdaGrad の歩幅減衰を緩和。<br>
           <b>Adam</b>：Momentum＋RMSProp。実務の定番。<br>
+          <b>ニュートン法</b>：曲がり具合 f″ で歩幅を自動決定（η 不要）。お椀なら1回で到達。山では誤作動。→ <a href="root.html">root.html</a><br>
           「二つの谷」では、スタート位置で落ちる谷（=局所最適）が変わる。
         </p>
         <div class="sec">色の意味</div>
@@ -204,18 +206,21 @@ const FUNCS = {
   bowl: {
     f:  x => 0.4*x*x,
     df: x => 0.8*x,
+    d2: x => 0.8,
     xmin:-5, xmax:5, minima:[0],
     label:"f(x) = 0.4x²（谷が1つ）",
   },
   double: {
     f:  x => 0.06*x*x*x*x - 0.5*x*x + 0.2*x,
     df: x => 0.24*x*x*x - x + 0.2,
+    d2: x => 0.72*x*x - 1,
     xmin:-3.6, xmax:3.6, minima:[-2.0, 2.0],
     label:"f(x) = 0.06x⁴ − 0.5x² + 0.2x（谷が2つ）",
   },
   bumpy: {
     f:  x => 0.15*x*x + Math.cos(2*x),
     df: x => 0.30*x - 2*Math.sin(2*x),
+    d2: x => 0.30 - 4*Math.cos(2*x),
     xmin:-5, xmax:5, minima:[],
     label:"f(x) = 0.15x² + cos(2x)（でこぼこ）",
   },
@@ -250,6 +255,12 @@ const OPTIMIZERS = {
     note:"二乗勾配を <b>指数移動平均</b>（ρ=0.9）に。AdaGrad の歩幅が縮みすぎる問題を緩和。",
     make(){ let E=0; const rho=0.9, eps=1e-8;
       return (x,g) => { E = rho*E + (1-rho)*g*g; return x - eta*g/Math.sqrt(E+eps); }; },
+  },
+  newton: {
+    name:"ニュートン法",
+    formula:"x ← x − f′(x) / f″(x)　（η は使わない）",
+    note:"<b>曲がり具合 f″</b> から歩幅を自動で決める（学習率 η＝1／f″ の勾配降下）。お椀なら <b>1回で谷底</b>。ただし f″&lt;0 の所では谷でなく山へ向かう。<a href=\"root.html\">方程式を解く（root.html）</a>のニュートン法と同じ考え方。",
+    make(){ return (x,g) => { const h = F.d2(x); return Math.abs(h) < 1e-9 ? NaN : x - g/h; }; },
   },
   adam: {
     name:"Adam",
@@ -304,7 +315,7 @@ function build() {
     prev.xnext = xnext;
     if (!isFinite(xnext) || Math.abs(xnext) > bound) {
       prev.status = "発散";
-      prev.desc = `勾配が大きく、x が大きく飛んだ → 発散！ 学習率 η=${eta} が大きすぎる`;
+      prev.desc = OPT === OPTIMIZERS.newton ? `f″ がほぼ 0 で、x が大きく飛んだ → 発散！（曲がりがほぼ 0 の所では歩幅が決まらない）` : `勾配が大きく、x が大きく飛んだ → 発散！ 学習率 η=${eta} が大きすぎる`;
       status = "発散"; break;
     }
     x = xnext;
@@ -314,7 +325,9 @@ function build() {
                   status: converged ? "収束" : "走行中",
                   desc: `更新 ${i}: ${OPT.name} で x = ${x.toFixed(3)}　（損失 ${F.f(x).toFixed(3)}）` });
     if (converged) {
-      frames[frames.length-1].desc = `収束！ 勾配がほぼ 0（傾きが平ら）→ 谷の底に到達`;
+      const h = F.d2 ? F.d2(x) : 1, last = frames[frames.length-1];
+      if (h < 0) { last.peak = true; last.desc = `勾配は 0 だが、曲がり具合 f″=${h.toFixed(2)} < 0 → 谷ではなく山の頂上（ニュートン法の落とし穴）`; }
+      else last.desc = `収束！ 勾配がほぼ 0（傾きが平ら）→ 谷の底に到達`;
       status = "収束"; break;
     }
   }
@@ -404,7 +417,8 @@ function renderFrame(i) {
   $("descText").textContent = f.desc;
   $("opbadge").textContent = f.status;
   const sl = $("statusLine");
-  if (f.status==="収束"){ sl.textContent="収束（谷の底）"; sl.style.color="#4ade80"; }
+  if (f.status==="収束" && f.peak){ sl.textContent="止まった（山の頂上）"; sl.style.color="#ff6b6b"; }
+  else if (f.status==="収束"){ sl.textContent="収束（谷の底）"; sl.style.color="#4ade80"; }
   else if (f.status==="発散"){ sl.textContent="発散（η が大きすぎ）"; sl.style.color="#ff6b6b"; }
   else { sl.textContent="学習中…"; sl.style.color="#8a97b0"; }
 

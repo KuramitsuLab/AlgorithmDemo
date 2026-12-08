@@ -112,14 +112,16 @@
 <div class="wrap">
   <div class="controls">
     <div class="tabs" id="tabs">
-      <button data-m="both" class="on">比べる</button>
       <button data-m="bis">二分法</button>
       <button data-m="newton">ニュートン法</button>
+      <button data-m="both" class="on">比べる</button>
     </div>
     <div class="field"><label>方程式</label>
       <select id="fsel"></select>
     </div>
-    <label class="field" style="font-size:13px"><input type="checkbox" id="zoom" checked> ステップごとに拡大</label>
+    <div class="field"><label>表示</label>
+      <select id="view"><option value="fixed">全体（固定）</option><option value="zoom">拡大（ステップごと）</option></select>
+    </div>
     <details class="opt"><summary>詳細設定</summary>
       <div class="row">
         <label class="field">二分法の区間 [a, b] <input type="number" id="ia" step="any"> <input type="number" id="ib" step="any"></label>
@@ -172,6 +174,9 @@
         <div class="sec">ニュートン法</div>
         <div class="ops mono">x ← x − f(x) / f′(x)</div>
         <div class="ops">いまの点の<b>接線</b>が x 軸と交わる点を次の近似にする。解に近いと<b>正しい桁数が1回で倍</b>になる（2次収束）。<br>ただし出発点が悪いと、遠くへ飛んだり（傾き≈0）収束しないことも。詳細設定で x₀ を変えて試そう。</div>
+        <div class="sec">つながり</div>
+        <div class="ops"><b>二分探索</b>（<a href="bsearch.html">bsearch.html</a>）の連続版が二分法。区間を半分にするので、約 log₁₀2＝0.3 桁/回。<br>
+        <b>最適化</b>（<a href="grad.html">grad.html</a>）：谷底は f′(x)＝0 の点。ニュートン法を <span class="mono">f′ = 0</span> に使うと <span class="mono">x ← x − f′/f″</span>。これは学習率を η＝1/f″ に自動で決める勾配降下と同じ。grad.html の「ニュートン法」で試せます。</div>
       </details>
     </div>
   </div>
@@ -248,14 +253,14 @@ function setFrames(){
 const cv = $("cv"), ctx = cv.getContext("2d"), cv2 = $("cv2"), c2 = cv2.getContext("2d");
 const COL = { bis: "#2f7fd9", newton: "#9b5de5", cur: "#ff6b6b", goal: "#c084fc", curve: "#2b3344", muted: "#5d6b82" };
 
-// 表示する x の範囲。拡大オンなら、いまの区間／点のまわりに寄る
+// 表示する x の範囲。「全体」は関数ごとに固定、「拡大」はいまの区間／点のまわりに寄る
 function viewFor(i){
-  if (!$("zoom").checked) return fn.v;
+  if ($("view").value !== "zoom") return fn.v;
   const MINW = 2e-12; let lo = Infinity, hi = -Infinity;
   const add = (l, h) => { lo = Math.min(lo, l); hi = Math.max(hi, h); };
   if (mode !== "newton") { const b = B[Math.min(i, B.length - 1)], w = Math.max(b.b - b.a, MINW); add(b.a - w * 0.75, b.b + w * 0.75); }
   if (mode !== "bis") {
-    const n = Nw[Math.min(i, Nw.length - 1)], l = Math.min(n.x, n.nx === null ? n.x : n.nx, root), h = Math.max(n.x, n.nx === null ? n.x : n.nx, root);
+    const n = Nw[Math.min(i, Nw.length - 1)], e = n.nx === null ? n.x : n.nx, l = Math.min(n.x, e, root), h = Math.max(n.x, e, root);
     const w = Math.max(h - l, MINW); add(l - w * 0.4, h + w * 0.4);
   }
   return [lo, hi];
@@ -292,7 +297,7 @@ function draw(i){
   // x 軸の目盛り
   for (let t = 0; t <= 4; t++) { const xv = R_.x0 + (R_.x1 - R_.x0) * t / 4; T(tickFmt(xv, R_.x1 - R_.x0), X(xv), H - 6, { a: t === 0 ? "left" : t === 4 ? "right" : "center", s: 11 }); }
   const mag = (fn.v[1] - fn.v[0]) / (R_.x1 - R_.x0);
-  if (mag > 1.5) T(`拡大 ×${mag >= 100 ? Math.round(mag).toLocaleString("ja-JP") : mag.toFixed(1)}`, L + 6, Tp + 10, { b: 1, c: COL.cur, s: 13 });
+  if (mag > 1.5) T(`拡大 ×${mag >= 100 ? Math.round(mag).toLocaleString("ja-JP") : mag.toFixed(1)}（全体の幅の 1/${mag >= 100 ? Math.round(mag).toLocaleString("ja-JP") : mag.toFixed(1)}）`, L + 6, Tp + 10, { b: 1, c: COL.cur, s: 13 });
   // 解
   ctx.strokeStyle = COL.goal; ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(root), Tp); ctx.lineTo(X(root), H - Bt); ctx.stroke(); ctx.setLineDash([]);
   T(`解 ${fx(root, 12)}`, Math.min(X(root) + 6, W - 150), H - Bt - 8, { b: 1, c: COL.goal, s: 12 });
@@ -387,7 +392,7 @@ function setFunc(k){
   fn = FUNCS[k]; $("ia").value = fn.a; $("ib").value = fn.b; $("ix").value = fn.x0; cur = 0; build(); cmpTable();
 }
 $("fsel").onchange = e => setFunc(e.target.value);
-$("zoom").onchange = () => renderFrame(cur);
+$("view").onchange = () => renderFrame(cur);
 $("reset").onclick = () => setFunc($("fsel").value);
 ["ia", "ib", "ix"].forEach(id => $(id).addEventListener("change", () => { cur = 0; build(); cmpTable(); }));
 $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {
