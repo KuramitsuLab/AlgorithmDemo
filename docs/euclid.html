@@ -22,33 +22,39 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
   header .note-link { margin-left:auto; display:inline-flex; align-items:center; gap:6px;
     background:var(--panel2); color:var(--accent); border:1px solid var(--line);
     border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; text-decoration:none; }
   header .note-link:hover { border-color:var(--accent); background:var(--panel); }
-  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
 
-  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); letter-spacing:.04em; }
+  .controls { display:flex; gap:12px 18px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
   select, button, input { font-family:inherit; }
-  select, input[type=number] { background:var(--panel2); color:var(--text);
-    border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; width:90px; }
-  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer;
+  select, input[type=number] { background:var(--panel); color:var(--text);
+    border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:14px; width:90px; }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
     transition:background .12s,border-color .12s; }
-  button:hover:not(:disabled){ background:#e4eaf5; border-color:var(--accent); }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
   button:disabled { opacity:.4; cursor:not-allowed; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
   button.primary:hover:not(:disabled){ background:#1f6bc4; }
   button.small { padding:6px 10px; font-size:12px; }
-  .spacer { flex:1; }
+  .hint { font-size:12px; color:var(--muted); }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  details.opt { margin-bottom:14px; font-size:13px; }
+  details.opt summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+  details.opt .row { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .sec { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; margin:14px 0 6px; }
+  .sec:first-child { margin-top:0; }
   .tabs { display:flex; gap:0; }
   .tabs button { border-radius:0; border-right-width:0; }
   .tabs button:first-child { border-radius:8px 0 0 8px; }
@@ -56,12 +62,12 @@
   .tabs button.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
   .presets { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:14px; font-size:12px; color:var(--muted); }
 
-  .layout { display:grid; grid-template-columns:1fr 340px; gap:18px; align-items:start; }
+  .layout { display:grid; grid-template-columns:1fr 300px; gap:20px; align-items:start; }
   @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
 
-  .stage { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:18px; display:flex; flex-direction:column; align-items:center; gap:10px; }
-  canvas { background:#f7f9fc; border-radius:8px; max-width:100%; height:auto; }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  canvas { background:#f7f9fc; border-radius:10px; max-width:100%; height:auto; }
   .desc { margin-top:4px; min-height:44px; font-size:15px; align-self:stretch;
     display:flex; align-items:center; gap:10px; }
   .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px;
@@ -70,7 +76,7 @@
   .desc .badge.done { background:var(--path); color:#06122a; border-color:var(--path); }
   .desc .badge.init { background:var(--frontier); color:#06122a; border-color:var(--frontier); }
 
-  #tokens { align-self:stretch; background:#f7f9fc; border-radius:8px; padding:14px; min-height:260px; }
+  #tokens { align-self:stretch; background:#f7f9fc; border-radius:10px; padding:14px; min-height:260px; }
   .trow { margin-bottom:16px; }
   .trow .tl { font-weight:700; font-size:15px; margin-bottom:6px; font-variant-numeric:tabular-nums; }
   .trow .tl.a { color:var(--accent); } .trow .tl.b { color:#9b5de0; }
@@ -84,12 +90,12 @@
   .tk.fin { border-color:var(--path); background:#e6fbee; }
   .msg { color:var(--muted); font-size:14px; padding:30px 10px; text-align:center; }
 
-  .side { display:flex; flex-direction:column; gap:18px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 12px; font-size:14px; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stat { text-align:center; background:var(--panel2); border-radius:8px; padding:8px 4px; }
-  .stat .num { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat { text-align:center; padding:2px 4px; }
+  .stat .num { font-size:24px; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums; }
   .stat .lab { font-size:11px; color:var(--muted); }
   pre.code { margin:0; font-family:Consolas,monospace; font-size:13px; line-height:1.7; }
   pre.code span { display:block; padding:0 6px; border-radius:5px; }
@@ -104,7 +110,7 @@
   .legend span { display:inline-flex; align-items:center; gap:6px; }
   .legend i { width:13px; height:13px; border-radius:3px; display:inline-block; flex:none; border:1px solid #0008; }
 
-  .playbar { flex-basis:100%; border-top:1px solid var(--line); padding-top:14px;
+  .playbar { flex-basis:100%;
     display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .playbar input[type=range] { flex:1; min-width:160px; accent-color:var(--accent); }
   #stepLabel { font-variant-numeric:tabular-nums; color:var(--muted); font-size:13px; min-width:80px; text-align:right; }
@@ -116,8 +122,8 @@
 <header>
   <h1>ユークリッドの互除法（引き算版）</h1>
   <span class="sub">A = B なら答え。A &gt; B なら A ← A − B、A &lt; B なら B ← B − A。引き続けると最大公約数が残る</span>
-  <a class="note-link" href="https://note.com/kkuramitsu/n/n82717ba7d885" target="_blank" rel="noopener">📖 講義ノート</a>
-  <a class="note-link" style="margin-left:0" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a>
+  <a class="note-link" href="https://note.com/kkuramitsu/n/n82717ba7d885" target="_blank" rel="noopener">講義ノート</a>
+  <a class="note-link" style="margin-left:0" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">一覧</a>
 </header>
 
 <div class="wrap">
@@ -132,8 +138,6 @@
         <button data-v="rect">長方形</button>
       </div>
     </div>
-    <div class="spacer"></div>
-    <div class="speed"><label for="speed">速度</label><input type="range" id="speed" min="1" max="10" value="4"></div>
     <div class="playbar">
       <button id="bFirst">⏮</button>
       <button id="bPrev">◀ 戻る</button>
@@ -142,12 +146,13 @@
       <button id="bLast">⏭</button>
       <input type="range" id="progress" min="0" max="0" value="0">
       <span id="stepLabel">0 / 0</span>
+      <span class="hint"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd></span>
     </div>
   </div>
-
-
-
-  <div class="presets">例：
+  <details class="opt">
+    <summary>詳細設定（例・速度）</summary>
+    <div class="row">
+    <div class="presets" style="margin:0">例：
     <button class="small" data-a="48" data-b="18">48, 18</button>
     <button class="small" data-a="21" data-b="13">21, 13（フィボナッチ）</button>
     <button class="small" data-a="36" data-b="24">36, 24</button>
@@ -156,7 +161,11 @@
     <button class="small" data-a="120" data-b="45">120, 45</button>
     <button class="small" data-a="200" data-b="3">200, 3（遅い例）</button>
     <button class="small" data-a="6215" data-b="4746">6215, 4746</button>
-  </div>
+    </div>
+    <div class="speed"><label for="speed">速度</label><input type="range" id="speed" min="1" max="10" value="4"></div>
+    </div>
+  </details>
+
 
   <div class="layout">
     <div class="stage">
@@ -167,7 +176,6 @@
 
     <div class="side">
       <div class="card">
-        <h3>現在の状態</h3>
         <div class="stats">
           <div class="stat"><div class="num" id="sA" style="color:var(--accent)">-</div><div class="lab">A</div></div>
           <div class="stat"><div class="num" id="sB" style="color:#9b5de0">-</div><div class="lab">B</div></div>
@@ -176,24 +184,23 @@
         </div>
       </div>
       <div class="card">
-        <h3>アルゴリズム</h3>
-<pre class="code" id="code"><span data-l="w">while A != B:</span><span data-l="if">    if A &gt; B:</span><span data-l="a">        A = A - B</span><span data-l="el">    else:</span><span data-l="b">        B = B - A</span><span data-l="r">答え = A   # = B</span></pre>
-        <div class="note">割り算（余り）を使わず、引き算だけで最大公約数が求まる。</div>
-      </div>
-      <div class="card">
         <h3>ステップ一覧（クリックでジャンプ）</h3>
         <div id="log"></div>
       </div>
-      <div class="card">
-        <h3>凡例</h3>
+      <details class="more">
+        <summary>くわしく（アルゴリズム・凡例）</summary>
+        <div class="sec">アルゴリズム</div>
+        <pre class="code" id="code"><span data-l="w">while A != B:</span><span data-l="if">    if A &gt; B:</span><span data-l="a">        A = A - B</span><span data-l="el">    else:</span><span data-l="b">        B = B - A</span><span data-l="r">答え = A   # = B</span></pre>
+        <p class="note" style="margin:6px 0 0">割り算（余り）を使わず、引き算だけで最大公約数が求まる。</p>
+        <div class="sec">凡例</div>
         <div class="legend">
           <span><i style="background:#2f7fd9"></i>A</span>
           <span><i style="background:#c084fc"></i>B</span>
           <span><i style="background:#ff6b6b"></i>今回引いた分</span>
           <span><i style="background:#4ade80"></i>答え（gcd）</span>
         </div>
-        <div class="note">長方形版：A×B の長方形から、短い辺を一辺とする正方形を切り落としていく。最後に残る正方形の一辺が gcd。</div>
-      </div>
+        <p class="note" style="margin:10px 0 0">長方形版：A×B の長方形から、短い辺を一辺とする正方形を切り落としていく。最後に残る正方形の一辺が gcd。</p>
+      </details>
     </div>
   </div>
 </div>
