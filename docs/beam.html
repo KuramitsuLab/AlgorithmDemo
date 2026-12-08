@@ -22,44 +22,50 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
-  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+  .controls { display:flex; gap:12px 16px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
   select, button, input { font-family:inherit; }
-  select { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:8px 10px; font-size:14px; cursor:pointer; }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; }
   input[type=range] { accent-color:var(--accent); }
   .rateval { font-variant-numeric:tabular-nums; color:var(--accent); font-weight:700; }
-  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer;
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
     transition:background .12s,border-color .12s; }
-  button:hover:not(:disabled){ background:#e4eaf5; border-color:var(--accent); }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
   button:disabled { opacity:.4; cursor:not-allowed; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
   button.primary:hover:not(:disabled){ background:#1f6bc4; }
-  .spacer { flex:1; }
-  .layout { display:grid; grid-template-columns:1fr 330px; gap:18px; align-items:start; }
-  @media (max-width:880px){ .layout { grid-template-columns:1fr; } }
-  .stage { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:18px; display:flex; flex-direction:column; align-items:center; }
-  canvas { background:#f7f9fc; border-radius:8px; max-width:100%; height:auto; }
+  .hint { font-size:12px; color:var(--muted); }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  details.opt { margin-bottom:14px; font-size:13px; }
+  details.opt summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+  details.opt .row { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .sec { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; margin:14px 0 6px; }
+  .sec:first-child { margin-top:0; }
+  .layout { display:grid; grid-template-columns:1fr 290px; gap:20px; align-items:start; }
+  @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; display:flex; flex-direction:column; align-items:center; }
+  canvas { background:#f7f9fc; border-radius:10px; max-width:100%; height:auto; }
   .desc { margin-top:14px; min-height:22px; font-size:14px; align-self:stretch;
     display:flex; align-items:center; gap:10px; }
   .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px;
     background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
-  .side { display:flex; flex-direction:column; gap:18px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 12px; font-size:14px; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
   .beamlist { display:flex; flex-direction:column; gap:7px; }
   .beamrow { display:flex; justify-content:space-between; gap:10px; font-size:13px;
-    background:var(--panel2); border-radius:7px; padding:7px 10px; }
+    background:var(--panel2); border-radius:8px; padding:7px 10px; }
   .beamrow .seq { font-weight:600; }
   .beamrow .p { font-family:Consolas,monospace; color:var(--accent); white-space:nowrap; }
   .beamrow.best { outline:2px solid var(--best); }
@@ -67,9 +73,9 @@
   .legend span { display:inline-flex; align-items:center; gap:6px; }
   .legend i { width:13px; height:13px; border-radius:4px; display:inline-block; flex:none; }
   .note { font-size:12.5px; color:var(--muted); line-height:1.55; }
-  .playbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:18px 0; }
+  .playbar { flex-basis:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   #progress { flex:1; min-width:180px; accent-color:var(--accent); }
-  .step-label { font-size:13px; color:var(--muted); white-space:nowrap; }
+  .step-label { font-size:13px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
   kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
         border-radius:5px; padding:1px 6px; font-size:12px; font-family:inherit; }
   .result { font-size:14px; }
@@ -82,8 +88,8 @@
 </head>
 <body>
 <header>
-  <h1>🔦 ビームサーチ</h1>
-  <span class="sub">LLMが文章を1語ずつ生成する仕組み — 確率の高い候補だけを残して探索する</span>
+  <h1>ビームサーチ</h1>
+  <span class="sub">LLM が文を 1 語ずつ作る仕組み。上位 k 本の候補だけ残して進む</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
@@ -94,60 +100,60 @@
       <input type="range" id="beamW" min="1" max="4" value="2" style="width:160px">
     </div>
     <div class="field">
-      <label>例文モデル</label>
+      <label>例文</label>
       <select id="model">
         <option value="trap">わな付き（貪欲が失敗する例）</option>
         <option value="weather">天気の文</option>
       </select>
     </div>
-    <div class="spacer"></div>
-    <div class="field">
-      <label>再生速度</label>
-      <input type="range" id="speed" min="1" max="60" value="20" style="width:130px">
+    <div class="playbar">
+      <button id="toStart" title="最初へ">⏮</button>
+      <button id="prev" title="1ステップ戻る">◀ 戻る</button>
+      <button id="play" class="primary" title="再生/一時停止">▶ 再生</button>
+      <button id="next" title="1ステップ進む">次へ ▶</button>
+      <button id="toEnd" title="最後へ">⏭</button>
+      <input type="range" id="progress" min="0" max="0" value="0">
+      <span class="step-label" id="stepLabel">0 / 0</span>
+      <span class="hint"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd></span>
     </div>
   </div>
-
-  <div class="playbar">
-    <button id="toStart" title="最初へ">⏮</button>
-    <button id="prev" title="1ステップ戻る">◀ 戻る</button>
-    <button id="play" class="primary" title="再生/一時停止">▶ 再生</button>
-    <button id="next" title="1ステップ進む">次へ ▶</button>
-    <button id="toEnd" title="最後へ">⏭</button>
-    <input type="range" id="progress" min="0" max="0" value="0">
-    <span class="step-label" id="stepLabel">0 / 0</span>
-  </div>
+  <details class="opt">
+    <summary>詳細設定</summary>
+    <div class="row">
+      <div class="field">
+        <label>再生速度</label>
+        <input type="range" id="speed" min="1" max="60" value="20" style="width:130px">
+      </div>
+    </div>
+  </details>
 
   <div class="layout">
-    <div>
-      <div class="stage">
-        <canvas id="cv" width="760" height="450"></canvas>
-        <div class="desc">
-          <span class="badge" id="opbadge">準備完了</span>
-          <span id="descText">ビーム幅 k を決めて、▶ または「次へ」で1語ずつ候補を広げていきましょう。</span>
-        </div>
+    <div class="stage">
+      <canvas id="cv" width="760" height="450"></canvas>
+      <div class="desc">
+        <span class="badge" id="opbadge">準備完了</span>
+        <span id="descText">ビーム幅 k を決めて、▶ または「次へ」で1語ずつ候補を広げていきましょう。</span>
       </div>
     </div>
 
     <div class="side">
       <div class="card">
-        <h3>📋 今のビーム（残っている候補）</h3>
+        <h3>今のビーム</h3>
         <div class="beamlist" id="beamList"></div>
       </div>
       <div class="card">
-        <h3>🏆 結果</h3>
+        <h3>結果</h3>
         <div class="result" id="resultBox" style="color:var(--muted)">探索中…</div>
       </div>
-      <div class="card">
-        <h3>🔦 ビームサーチとは</h3>
+      <details class="more">
+        <summary>しくみと色の意味</summary>
+        <div class="sec">ビームサーチとは</div>
         <p class="note" style="margin:0">
-          LLMは次の単語を <b>確率</b> で予想する。すべての続きを試すと爆発するので、
-          各ステップで <b>上位 k 本</b>（ビーム幅）だけ残して進む。<br>
-          <b>k=1</b> は毎回1位だけ選ぶ <b>貪欲法</b>。手軽だが、最初の1位につられて
-          全体では低確率の文になることがある（＝わな）。
+          LLM は次の単語を<b>確率</b>で予想する。各ステップで<b>上位 k 本</b>だけ残して進む。
+          <b>k=1</b> は毎回1位だけ選ぶ<b>貪欲法</b>で、最初の1位につられて全体では低確率の文になることがある（わな）。
+          数値は<b>累積確率</b>（各単語の確率の積）。
         </p>
-      </div>
-      <div class="card">
-        <h3>🎨 色の意味</h3>
+        <div class="sec">色の意味</div>
         <div class="legend">
           <span><i style="background:var(--cand)"></i>今出した候補</span>
           <span><i style="background:var(--beam)"></i>残したビーム</span>
@@ -155,14 +161,9 @@
           <span><i style="background:var(--best)"></i>最終的な最良文</span>
           <span><i style="background:var(--end)"></i>文の終わり 。</span>
         </div>
-      </div>
+      </details>
     </div>
   </div>
-
-  <p style="color:var(--muted);font-size:12px;margin-top:16px">
-    数値は <b>累積確率</b>（各単語の確率を掛け合わせたもの）。木の上ほど高確率。
-    キーボード: <kbd>←</kbd>/<kbd>→</kbd> ・ <kbd>Space</kbd> 再生切替
-  </p>
 </div>
 
 <script>

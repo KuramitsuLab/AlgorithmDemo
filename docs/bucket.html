@@ -24,67 +24,69 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
-
-  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
-  select, button, input[type=number] { font-family:inherit; }
-  select, input[type=number] { background:var(--panel2); color:var(--text);
-    border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
-  input[type=number] { width:74px; }
-  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer;
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+  .controls { display:flex; gap:12px 16px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
+  select, button, input { font-family:inherit; }
+  input[type=number] { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 8px; font-size:14px; width:70px; }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; }
+  input[type=range] { accent-color:var(--accent); }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
     transition:background .12s,border-color .12s; }
-  button:hover:not(:disabled){ background:#e4eaf5; border-color:var(--accent); }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
   button:disabled { opacity:.4; cursor:not-allowed; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
   button.primary:hover:not(:disabled){ background:#1f6bc4; }
-  .spacer { flex:1; }
-
-  .layout { display:grid; grid-template-columns:1fr 340px; gap:18px; align-items:start; }
+  .hint { font-size:12px; color:var(--muted); }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  details.opt { margin-bottom:14px; font-size:13px; }
+  details.opt summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+  details.opt .row { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .sec { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; margin:14px 0 6px; }
+  .sec:first-child { margin-top:0; }
+  .layout { display:grid; grid-template-columns:1fr 300px; gap:20px; align-items:start; }
   @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
-
-  .stage { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:14px 18px 18px; display:flex; flex-direction:column; align-items:center; }
-  .tabs { align-self:flex-start; display:flex; gap:6px; margin-bottom:12px; }
-  .tabs button { padding:6px 14px; font-size:13px; }
-  .tabs button.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
-  canvas { background:#f7f9fc; border-radius:8px; max-width:100%; height:auto; }
-  #treeWrap { width:100%; max-height:520px; overflow:auto; background:#f7f9fc; border-radius:8px; }
-  #treeWrap canvas { max-width:none; display:block; cursor:pointer; }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; display:flex; flex-direction:column; align-items:center; }
+  canvas { background:#f7f9fc; border-radius:10px; max-width:100%; height:auto; }
   .desc { margin-top:14px; min-height:22px; font-size:14px; align-self:stretch;
     display:flex; align-items:center; gap:10px; }
   .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px;
     background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
+  .tabs { align-self:flex-start; display:flex; gap:6px; margin-bottom:12px; }
+  .tabs button { padding:6px 14px; font-size:13px; }
+  .tabs button.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  #treeWrap { width:100%; max-height:520px; overflow:auto; background:#f7f9fc; border-radius:10px; }
+  #treeWrap canvas { max-width:none; display:block; cursor:pointer; }
   .desc .badge.win { background:var(--goal); border-color:var(--goal); color:#fff; font-weight:600; }
-
-  .side { display:flex; flex-direction:column; gap:18px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 12px; font-size:14px; }
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stat { text-align:center; background:var(--panel2); border-radius:8px; padding:8px 4px; }
-  .stat .num { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat { text-align:center; padding:2px 4px; }
+  .stat .num { font-size:24px; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums; }
   .stat .lab { font-size:11px; color:var(--muted); }
   .legend { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; color:var(--muted); }
   .legend span { display:inline-flex; align-items:center; gap:6px; }
   .legend i { width:13px; height:13px; border-radius:50%; display:inline-block; flex:none; border:1px solid #0008; }
-
   .rules { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .rules button { text-align:left; padding:8px 10px; font-size:13px; display:flex; flex-direction:column; gap:2px; }
   .rules button .rn { font-weight:700; color:var(--accent); }
   .rules button .to { font-family:Consolas,monospace; font-size:12px; color:var(--muted); }
   .rules button.nochange .to { font-style:italic; }
   #goalText { font-size:12px; color:var(--muted); margin-top:10px; }
-
-  .playbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:18px 0; }
-  .step-label { font-size:13px; color:var(--muted); white-space:nowrap; }
+  .playbar { flex-basis:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .step-label { font-size:13px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
   kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
         border-radius:5px; padding:1px 6px; font-size:12px; font-family:inherit; }
   #pathSeq { font-family:Consolas,monospace; font-size:13px; word-break:break-all; min-height:20px; }
@@ -97,58 +99,52 @@
 </head>
 <body>
 <header>
-  <h1>💧 バケツの問題（手動プレイ）</h1>
-  <span class="sub">6つのルールから1つずつ選んで状態 (A,B) を変え、たどった道を「グラフ」と「ツリー」で眺める</span>
+  <h1>バケツの問題（手動プレイ）</h1>
+  <span class="sub">6つのルールを自分で選び、たどった道をグラフとツリーで眺める</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
 <div class="wrap">
   <div class="controls">
-    <div class="field"><label>バケツ A（容量）</label><input type="number" id="capA" min="1" max="12" value="5"></div>
-    <div class="field"><label>バケツ B（容量）</label><input type="number" id="capB" min="1" max="9" value="3"></div>
-    <div class="field"><label>目標（どちらかが）</label><input type="number" id="target" min="1" max="12" value="4"></div>
-    <div class="spacer"></div>
-    <button id="reset" title="たどった記録をすべて消して (0,0) から">🗑 最初からやり直す</button>
-  </div>
-
-  <div class="playbar">
-    <button id="toStart" title="最初の状態へ">⏮</button>
-    <button id="prev" title="1手戻る">◀ 戻る</button>
-    <button id="next" title="戻る前の道をもう一度進む">進む ▶</button>
-    <button id="toEnd" title="いちばん先まで">⏭</button>
-    <span class="step-label" id="stepLabel">0 手</span>
+    <div class="field"><label>バケツ A</label><input type="number" id="capA" min="1" max="12" value="5"></div>
+    <div class="field"><label>バケツ B</label><input type="number" id="capB" min="1" max="9" value="3"></div>
+    <div class="field"><label>目標</label><input type="number" id="target" min="1" max="12" value="4"></div>
+    <button id="reset" title="たどった記録をすべて消して (0,0) から">最初からやり直す</button>
+    <div class="playbar">
+      <button id="toStart" title="最初の状態へ">⏮</button>
+      <button id="prev" title="1手戻る">◀ 戻る</button>
+      <button id="next" title="戻る前の道をもう一度進む">進む ▶</button>
+      <button id="toEnd" title="いちばん先まで">⏭</button>
+      <span class="step-label" id="stepLabel">0 手</span>
+      <span class="hint"><kbd>1</kbd>〜<kbd>6</kbd> <kbd>←</kbd><kbd>→</kbd></span>
+    </div>
   </div>
 
   <div class="layout">
-    <div>
-      <div class="stage">
-        <div class="tabs">
-          <button id="tabGraph" class="on">状態グラフ</button>
-          <button id="tabTree">ツリー（たどった道）</button>
-        </div>
-        <canvas id="cv" width="760" height="440"></canvas>
-        <div id="treeWrap" style="display:none"><canvas id="tcv" width="760" height="300"></canvas></div>
-        <div class="desc">
-          <span class="badge" id="opbadge">準備完了</span>
-          <span id="descText">右のルール①〜⑥から1つ選んで、(0,0) から状態を変えていこう。</span>
-        </div>
+    <div class="stage">
+      <div class="tabs">
+        <button id="tabGraph" class="on">状態グラフ</button>
+        <button id="tabTree">ツリー（たどった道）</button>
+      </div>
+      <canvas id="cv" width="760" height="440"></canvas>
+      <div id="treeWrap" style="display:none"><canvas id="tcv" width="760" height="300"></canvas></div>
+      <div class="desc">
+        <span class="badge" id="opbadge">準備完了</span>
+        <span id="descText">右のルール①〜⑥から1つ選んで、(0,0) から状態を変えていこう。</span>
       </div>
     </div>
 
     <div class="side">
       <div class="card">
-        <h3>🪣 いまのバケツ</h3>
+        <h3>いまのバケツ</h3>
         <canvas id="jcv" width="300" height="200" style="width:100%"></canvas>
       </div>
-
       <div class="card">
-        <h3>🎯 ルールを選ぶ（キー 1〜6）</h3>
+        <h3>ルールを選ぶ（キー 1〜6）</h3>
         <div class="rules" id="rules"></div>
         <div id="goalText"></div>
       </div>
-
       <div class="card">
-        <h3>📊 たどった記録</h3>
         <div class="stats">
           <div class="stat"><div class="num" id="movesNum">0</div><div class="lab">今の手数</div></div>
           <div class="stat"><div class="num" id="bestNum">—</div><div class="lab">最短手数（ゴール時に表示）</div></div>
@@ -158,9 +154,12 @@
         <div style="margin-top:10px;font-size:12px;color:var(--muted)">いまの道（丸数字＝使ったルール）</div>
         <div id="pathSeq">—</div>
       </div>
-
-      <div class="card">
-        <h3>🎨 色の意味</h3>
+      <details class="more">
+        <summary>遊び方と色の意味</summary>
+        <p class="note" style="margin:0">
+          戻ってから別のルールを選ぶと、ツリーが枝分かれします。ツリーのノードをクリックするとその状態へ戻れます。
+        </p>
+        <div class="sec">色の意味</div>
         <div class="legend">
           <span><i style="background:#f7f9fc;border:1px dashed #9aa6bd"></i>まだ行っていない</span>
           <span><i style="background:var(--frontier)"></i>次に行ける状態</span>
@@ -169,16 +168,11 @@
           <span><i style="background:var(--path)"></i>今の道</span>
           <span><i style="background:var(--start);border:2px solid #fff6"></i>スタート</span>
           <span><i style="background:var(--node);border:2px solid var(--goal)"></i>ゴール</span>
-          <span><i style="background:#fff;border:1px dashed #9aa6bd"></i>ツリーで既出（同じ状態）</span>
+          <span><i style="background:#fff;border:1px dashed #9aa6bd"></i>ツリーで既出</span>
         </div>
-      </div>
+      </details>
     </div>
   </div>
-
-  <p style="color:var(--muted);font-size:12px;margin-top:16px">
-    キーボード: <kbd>1</kbd>〜<kbd>6</kbd> ルール選択 ・ <kbd>←</kbd> 1手戻る ・ <kbd>→</kbd> 進む ／
-    戻ってから別のルールを選ぶと、ツリーが枝分かれします。ツリーのノードをクリックするとその状態へ戻れます。
-  </p>
 </div>
 
 <script>

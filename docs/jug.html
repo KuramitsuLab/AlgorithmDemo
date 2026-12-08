@@ -24,47 +24,51 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
-
-  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
-  select, button, input[type=number] { font-family:inherit; }
-  select, input[type=number] { background:var(--panel2); color:var(--text);
-    border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
-  input[type=number] { width:74px; }
-  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer;
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+  .controls { display:flex; gap:12px 16px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
+  select, button, input { font-family:inherit; }
+  input[type=number] { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 8px; font-size:14px; width:70px; }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; }
+  input[type=range] { accent-color:var(--accent); }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
     transition:background .12s,border-color .12s; }
-  button:hover:not(:disabled){ background:#e4eaf5; border-color:var(--accent); }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
   button:disabled { opacity:.4; cursor:not-allowed; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
   button.primary:hover:not(:disabled){ background:#1f6bc4; }
-  .spacer { flex:1; }
-
-  .layout { display:grid; grid-template-columns:1fr 330px; gap:18px; align-items:start; }
-  @media (max-width:880px){ .layout { grid-template-columns:1fr; } }
-
-  .stage { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:18px; display:flex; flex-direction:column; align-items:center; }
-  canvas { background:#f7f9fc; border-radius:8px; max-width:100%; height:auto; }
+  .hint { font-size:12px; color:var(--muted); }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  details.opt { margin-bottom:14px; font-size:13px; }
+  details.opt summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+  details.opt .row { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .sec { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; margin:14px 0 6px; }
+  .sec:first-child { margin-top:0; }
+  .layout { display:grid; grid-template-columns:1fr 290px; gap:20px; align-items:start; }
+  @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; display:flex; flex-direction:column; align-items:center; }
+  canvas { background:#f7f9fc; border-radius:10px; max-width:100%; height:auto; }
   .desc { margin-top:14px; min-height:22px; font-size:14px; align-self:stretch;
     display:flex; align-items:center; gap:10px; }
   .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px;
     background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
-
-  .side { display:flex; flex-direction:column; gap:18px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 12px; font-size:14px; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stat { text-align:center; background:var(--panel2); border-radius:8px; padding:8px 4px; }
-  .stat .num { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat { text-align:center; padding:2px 4px; }
+  .stat .num { font-size:24px; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums; }
   .stat .lab { font-size:11px; color:var(--muted); }
   .info table { width:100%; border-collapse:collapse; font-size:13px; }
   .info td { padding:5px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
@@ -74,13 +78,12 @@
   .legend { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; color:var(--muted); }
   .legend span { display:inline-flex; align-items:center; gap:6px; }
   .legend i { width:13px; height:13px; border-radius:50%; display:inline-block; flex:none; border:1px solid #0008; }
-
-  .playbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:18px 0; }
+  .playbar { flex-basis:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   #progress { flex:1; min-width:180px; accent-color:var(--accent); }
-  .step-label { font-size:13px; color:var(--muted); white-space:nowrap; }
+  .step-label { font-size:13px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
   kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
         border-radius:5px; padding:1px 6px; font-size:12px; font-family:inherit; }
-  #pathSeq { font-family:Consolas,monospace; font-size:13px; color:var(--path); word-break:break-all; min-height:20px; }
+  #pathSeq { font-family:Consolas,monospace; font-size:13px; color:#1f9d55; word-break:break-all; min-height:20px; }
 .note-btns{margin-left:auto;display:flex;gap:8px}
 .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
 .note-btn:hover{border-color:var(--accent);background:var(--panel)}
@@ -89,85 +92,80 @@
 </head>
 <body>
 <header>
-  <h1>💧 バケツの問題</h1>
-  <span class="sub">状態 (A,B) をノード、操作をエッジにした「状態グラフ」を DFS / BFS で探索する</span>
+  <h1>バケツの問題</h1>
+  <span class="sub">状態 (A,B) をノード、操作をエッジにした状態グラフを DFS / BFS で探索</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
 <div class="wrap">
   <div class="controls">
     <div class="field">
-      <label>探索アルゴリズム</label>
+      <label>探索</label>
       <select id="algo">
         <option value="dfs">DFS（深さ優先・スタック）</option>
         <option value="bfs" selected>BFS（幅優先・キュー）</option>
       </select>
     </div>
-    <div class="field"><label>バケツ A（容量）</label><input type="number" id="capA" min="1" max="12" value="5"></div>
-    <div class="field"><label>バケツ B（容量）</label><input type="number" id="capB" min="1" max="9" value="3"></div>
-    <div class="field"><label>目標（どちらかが）</label><input type="number" id="target" min="0" max="12" value="4"></div>
-    <div class="spacer"></div>
-    <div class="field">
-      <label>再生速度</label>
-      <input type="range" id="speed" min="1" max="60" value="28" style="width:130px;accent-color:var(--accent)">
+    <div class="field"><label>バケツ A</label><input type="number" id="capA" min="1" max="12" value="5"></div>
+    <div class="field"><label>バケツ B</label><input type="number" id="capB" min="1" max="9" value="3"></div>
+    <div class="field"><label>目標</label><input type="number" id="target" min="0" max="12" value="4"></div>
+    <div class="playbar">
+      <button id="toStart" title="最初へ">⏮</button>
+      <button id="prev" title="1手戻る">◀ 戻る</button>
+      <button id="play" class="primary" title="再生/一時停止">▶ 再生</button>
+      <button id="next" title="1手進む">次へ ▶</button>
+      <button id="toEnd" title="最後へ">⏭</button>
+      <input type="range" id="progress" min="0" max="0" value="0">
+      <span class="step-label" id="stepLabel">0 / 0</span>
+      <span class="hint"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd></span>
     </div>
   </div>
-
-  <div class="playbar">
-    <button id="toStart" title="最初へ">⏮</button>
-    <button id="prev" title="1手戻る">◀ 戻る</button>
-    <button id="play" class="primary" title="再生/一時停止">▶ 再生</button>
-    <button id="next" title="1手進む">次へ ▶</button>
-    <button id="toEnd" title="最後へ">⏭</button>
-    <input type="range" id="progress" min="0" max="0" value="0">
-    <span class="step-label" id="stepLabel">0 / 0</span>
-  </div>
+  <details class="opt">
+    <summary>詳細設定</summary>
+    <div class="row">
+      <div class="field">
+        <label>再生速度</label>
+        <input type="range" id="speed" min="1" max="60" value="28" style="width:130px">
+      </div>
+    </div>
+  </details>
 
   <div class="layout">
-    <div>
-      <div class="stage">
-        <canvas id="cv" width="760" height="440"></canvas>
-        <div class="desc">
-          <span class="badge" id="opbadge">準備完了</span>
-          <span id="descText">スタート (0,0) から、目標の水量を作れる状態を探します。▶ または「次へ」で1手ずつ。</span>
-        </div>
+    <div class="stage">
+      <canvas id="cv" width="760" height="440"></canvas>
+      <div class="desc">
+        <span class="badge" id="opbadge">準備完了</span>
+        <span id="descText">スタート (0,0) から、目標の水量を作れる状態を探します。▶ または「次へ」で1手ずつ。</span>
       </div>
     </div>
 
     <div class="side">
       <div class="card">
-        <h3>📊 探索の進み具合</h3>
         <div class="stats">
           <div class="stat"><div class="num" id="discCount">0</div><div class="lab">発見した状態</div></div>
           <div class="stat"><div class="num" id="totalCount">0</div><div class="lab">全状態数</div></div>
           <div class="stat"><div class="num" id="visitedCount">0</div><div class="lab">訪問した状態</div></div>
           <div class="stat"><div class="num" id="frontierCount">0</div><div class="lab" id="frontierLab">フロンティア</div></div>
         </div>
-        <div style="margin-top:10px;font-size:12px;color:var(--muted)">見つけた手順（移動回数 <b id="pathLen" style="color:var(--path)">—</b>）</div>
+        <div style="margin-top:10px;font-size:12px;color:var(--muted)">見つけた手順（移動回数 <b id="pathLen" style="color:#1f9d55">—</b>）</div>
         <div id="pathSeq">—</div>
       </div>
-
-      <div class="card">
-        <h3>💧 使える操作（エッジ）</h3>
+      <details class="more info">
+        <summary>操作・性質・色の意味</summary>
+        <div class="sec">使える操作（エッジ）</div>
         <div class="ops">
           <b>満たす</b>：A か B を容量いっぱいにする<br>
           <b>空にする</b>：A か B を 0 にする<br>
           <b>移し替える</b>：A→B / B→A（相手が満杯か自分が空になるまで）
         </div>
-      </div>
-
-      <div class="card info">
-        <h3>⏱ アルゴリズムの性質</h3>
+        <div class="sec">アルゴリズムの性質</div>
         <table>
           <tr><td>データ構造</td><td id="iStruct">—</td></tr>
           <tr><td>探索順</td><td id="iOrder">—</td></tr>
           <tr><td>最少手数</td><td id="iShortest">—</td></tr>
           <tr><td>特徴</td><td id="iNote">—</td></tr>
         </table>
-      </div>
-
-      <div class="card">
-        <h3>🎨 色の意味</h3>
+        <div class="sec">色の意味</div>
         <div class="legend">
           <span><i style="background:#f7f9fc;border:1px dashed #9aa6bd"></i>未発見</span>
           <span><i style="background:var(--frontier)"></i>未処理（候補）</span>
@@ -177,14 +175,9 @@
           <span><i style="background:var(--start);border:2px solid #fff6"></i>スタート</span>
           <span><i style="background:var(--node);border:2px solid var(--goal)"></i>目標</span>
         </div>
-      </div>
+      </details>
     </div>
   </div>
-
-  <p style="color:var(--muted);font-size:12px;margin-top:16px">
-    キーボード: <kbd>←</kbd>/<kbd>→</kbd> 1手移動 ・ <kbd>Space</kbd> 再生切替 ／
-    A・B・目標を変えると状態グラフ（ノード数）が変わります。
-  </p>
 </div>
 
 <script>
