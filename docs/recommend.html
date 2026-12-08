@@ -22,62 +22,66 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
-
-  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
-  select, button, input[type=number] { font-family:inherit; }
-  select, input[type=number] { background:var(--panel2); color:var(--text);
-    border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
-  input[type=number] { width:64px; }
-  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer;
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+  .controls { display:flex; gap:12px 16px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
+  select, button, input { font-family:inherit; }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; }
+  input[type=range] { accent-color:var(--accent); }
+  .rateval { font-variant-numeric:tabular-nums; color:var(--accent); font-weight:700; }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
     transition:background .12s,border-color .12s; }
-  button:hover:not(:disabled){ background:#e4eaf5; border-color:var(--accent); }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
   button:disabled { opacity:.4; cursor:not-allowed; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
   button.primary:hover:not(:disabled){ background:#1f6bc4; }
-  .spacer { flex:1; }
-
-  .layout { display:grid; grid-template-columns:1fr 340px; gap:18px; align-items:start; }
+  .hint { font-size:12px; color:var(--muted); }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  details.opt { margin-bottom:14px; font-size:13px; }
+  details.opt summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+  details.opt .row { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .sec { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; margin:14px 0 6px; }
+  .sec:first-child { margin-top:0; }
+  .layout { display:grid; grid-template-columns:1fr 290px; gap:20px; align-items:start; }
   @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
-
-  .stage { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:18px; display:flex; flex-direction:column; align-items:center; }
-  canvas { background:#f7f9fc; border-radius:8px; max-width:100%; height:auto; }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  canvas { background:#f7f9fc; border-radius:10px; max-width:100%; height:auto; }
+  input[type=number] { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; font-size:14px; width:64px; }
+  .desc { min-height:22px; font-size:14px; align-self:stretch; display:flex; align-items:center; gap:10px; }
+  .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px;
+    background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat { text-align:center; padding:2px 4px; }
+  .stat .num { font-size:24px; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat .lab { font-size:11px; color:var(--muted); }
+  .formula { font-family:Consolas,monospace; font-size:13px; background:var(--panel2);
+    border-radius:8px; padding:10px 12px; color:var(--text); text-align:center; }
+  .legend { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; color:var(--muted); }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .legend i { width:13px; height:13px; border-radius:4px; display:inline-block; flex:none; border:1px solid #0008; }
+  .note { font-size:12.5px; color:var(--muted); line-height:1.5; }
   #cv { cursor:pointer; }
   #cellEdit { position:absolute; width:52px; height:34px; font:700 16px sans-serif; text-align:center;
     border:2px solid var(--accent); border-radius:6px; background:#fff; color:var(--text); outline:none;
     padding:0; z-index:10; -moz-appearance:textfield; }
   #cellEdit::-webkit-inner-spin-button, #cellEdit::-webkit-outer-spin-button { -webkit-appearance:none; }
   .edit-hint { display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:12.5px;
-    color:var(--muted); margin-top:10px; }
+    color:var(--muted); margin-top:2px; }
   .edit-hint button { padding:5px 10px; font-size:12.5px; }
-  .desc { margin-top:14px; min-height:22px; font-size:14px; align-self:stretch;
-    display:flex; align-items:center; gap:10px; }
-  .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px;
-    background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
-
-  .side { display:flex; flex-direction:column; gap:18px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 12px; font-size:14px; }
-  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stat { text-align:center; background:var(--panel2); border-radius:8px; padding:8px 4px; }
-  .stat .num { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
-  .stat .lab { font-size:11px; color:var(--muted); }
-  .info table { width:100%; border-collapse:collapse; font-size:13px; }
-  .info td { padding:5px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
-  .info td:first-child { color:var(--muted); white-space:nowrap; }
-  .ops { font-size:13px; color:var(--text); line-height:1.6; }
-  .ops b { color:var(--accent); }
-
   /* 類似度バー */
   .simttl { font-size:12px; color:var(--muted); margin-bottom:8px; }
   .simrow { display:grid; grid-template-columns:78px 1fr 40px; gap:8px; align-items:center;
@@ -102,16 +106,11 @@
   ol.reco li .rv { text-align:right; font-variant-numeric:tabular-nums; color:var(--predict); font-weight:600; }
   .reco-empty { color:var(--muted); font-size:13px; }
 
-  .transport { display:flex; gap:6px; flex-wrap:wrap; }
-  .transport button { padding:9px 11px; }
-  .playbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:-6px 0 18px; }
+  .playbar { flex-basis:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   #progress { flex:1; min-width:180px; accent-color:var(--accent); }
-  .step-label { font-size:13px; color:var(--muted); white-space:nowrap; }
+  .step-label { font-size:13px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
   kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
         border-radius:5px; padding:1px 6px; font-size:12px; font-family:inherit; }
-  .legend { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; color:var(--muted); }
-  .legend span { display:inline-flex; align-items:center; gap:6px; }
-  .legend i { width:13px; height:13px; border-radius:4px; display:inline-block; flex:none; border:1px solid #0008; }
 .note-btns{margin-left:auto;display:flex;gap:8px}
 .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
 .note-btn:hover{border-color:var(--accent);background:var(--panel)}
@@ -120,15 +119,15 @@
 </head>
 <body>
 <header>
-  <h1>🎬 レコメンデーション</h1>
-  <span class="sub">評価行列を使って「似ているもの」から未評価アイテムのスコアを予測する — 協調フィルタリング</span>
+  <h1>レコメンデーション</h1>
+  <span class="sub">似ている人・作品から、まだ見ていない作品のスコアを予測する（協調フィルタリング）</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
 <div class="wrap">
   <div class="controls">
     <div class="field">
-      <label>アルゴリズム</label>
+      <label>方式</label>
       <select id="algo">
         <option value="user" selected>ユーザーベース（似た人で薦める）</option>
         <option value="item">アイテムベース（似た作品で薦める）</option>
@@ -142,36 +141,38 @@
       </select>
     </div>
     <div class="field">
-      <label>対象ユーザー</label>
+      <label>対象</label>
       <select id="target"></select>
     </div>
     <div class="field"><label>近傍数 k</label><input type="number" id="k" min="1" max="4" value="2"></div>
-    <div class="spacer"></div>
-    <div class="field">
-      <label>再生速度</label>
-      <input type="range" id="speed" min="1" max="60" value="34" style="width:100px;accent-color:var(--accent)">
-    </div>
-    <div class="transport">
+    <div class="playbar">
       <button id="toStart" title="最初へ">⏮</button>
       <button id="prev" title="1ステップ戻る">◀ 戻る</button>
       <button id="play" class="primary" title="再生/一時停止">▶ 再生</button>
       <button id="next" title="1ステップ進む">次へ ▶</button>
       <button id="toEnd" title="最後へ">⏭</button>
+      <input type="range" id="progress" min="0" max="0" value="0">
+      <span class="step-label" id="stepLabel">0 / 0</span>
+      <span class="hint"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd></span>
     </div>
   </div>
-
-  <div class="playbar">
-    <input type="range" id="progress" min="0" max="0" value="0">
-    <span class="step-label" id="stepLabel">0 / 0</span>
-  </div>
+  <details class="opt">
+    <summary>詳細設定</summary>
+    <div class="row">
+      <div class="field">
+        <label>再生速度</label>
+        <input type="range" id="speed" min="1" max="60" value="34" style="width:140px">
+      </div>
+    </div>
+  </details>
 
   <div class="layout">
     <div>
       <div class="stage">
         <canvas id="cv" width="600" height="360"></canvas>
         <div class="edit-hint">
-          <span>✏️ <b>数字のマスをクリック</b>すると評価（1〜5）を書き直せます。0 か空欄で「未評価（·）」。</span>
-          <button id="resetR">↺ 初期値に戻す</button>
+          <span><b>数字のマスをクリック</b>で評価（1〜5）を書き直せます（0・空欄＝未評価）。</span>
+          <button id="resetR">初期値に戻す</button>
         </div>
         <div class="desc">
           <span class="badge" id="opbadge">準備完了</span>
@@ -182,7 +183,6 @@
 
     <div class="side">
       <div class="card">
-        <h3>📊 計算の進み具合</h3>
         <div class="stats">
           <div class="stat"><div class="num" id="sTarget">—</div><div class="lab">対象ユーザー</div></div>
           <div class="stat"><div class="num" id="sSim">0</div><div class="lab">計算した類似度</div></div>
@@ -192,42 +192,36 @@
       </div>
 
       <div class="card">
-        <h3>📐 類似度</h3>
+        <h3>類似度</h3>
         <div class="simttl" id="simTitle">—</div>
         <div id="simList"></div>
       </div>
 
       <div class="card">
-        <h3>⭐ おすすめ（予測スコア順）</h3>
+        <h3>おすすめ（予測スコア順）</h3>
         <ol class="reco" id="reco"><li class="reco-empty" style="border:none">まだ予測していません</li></ol>
       </div>
 
-      <div class="card info">
-        <h3>⏱ アルゴリズムの性質</h3>
-        <table>
+      <details class="more">
+        <summary>方式の性質と色の意味</summary>
+        <div class="sec">アルゴリズムの性質</div>
+        <div class="info"><table>
           <tr><td>比べるもの</td><td id="iBasis">—</td></tr>
           <tr><td>考え方</td><td id="iIdea">—</td></tr>
           <tr><td>類似度</td><td id="iMetric">—</td></tr>
           <tr><td>特徴</td><td id="iNote">—</td></tr>
-        </table>
-      </div>
-
-      <div class="card">
-        <h3>🎨 色の意味</h3>
+        </table></div>
+        <div class="sec">色の意味</div>
         <div class="legend">
           <span><i style="background:var(--target)"></i>対象ユーザー</span>
           <span><i style="background:var(--compare)"></i>比較中</span>
           <span><i style="background:var(--neighbor)"></i>近傍（採用）</span>
           <span><i style="background:var(--predict)"></i>予測する作品</span>
         </div>
-      </div>
+        <p class="note" style="margin:10px 0 0"><span style="color:var(--predict)">≈</span> は予測値、空欄は未評価。</p>
+      </details>
     </div>
   </div>
-
-  <p style="color:var(--muted);font-size:12px;margin-top:16px">
-    キーボード: <kbd>←</kbd>/<kbd>→</kbd> 1ステップ移動 ・ <kbd>Space</kbd> 再生切替 ／
-    セルの数字は評価（1〜5）。空欄＝未評価。<span style="color:var(--predict)">≈</span> は予測値。
-  </p>
 </div>
 
 <script>

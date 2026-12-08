@@ -15,100 +15,67 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
-    --bg: #f4f6fb;
-    --panel: #ffffff;
-    --panel2: #eef1f7;
-    --line: #d6dce8;
-    --text: #1a2030;
-    --muted: #5d6b82;
-    --accent: #2f7fd9;
-    --wall: #2b3344;
-    --open: #e9edf5;
-    --visited: #2f5d8a;
-    --frontier: #ffd24a;
-    --current: #ff6b6b;
-    --path: #4ade80;
-    --start: #4ade80;
-    --goal: #c084fc;
+    --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8;
+    --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9;
+    --wall:#2b3344; --open:#e9edf5; --visited:#2f5d8a; --frontier:#ffd24a;
+    --current:#ff6b6b; --path:#4ade80; --start:#4ade80; --goal:#c084fc;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-  }
-  header {
-    padding: 16px 24px;
-    border-bottom: 1px solid var(--line);
-    display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;
-  }
-  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
-  header .sub { color: var(--muted); font-size: 13px; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 24px 60px; }
-
-  .controls {
-    display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end;
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 12px; padding: 16px; margin-bottom: 18px;
-  }
-  .field { display: flex; flex-direction: column; gap: 5px; }
-  .field label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-  select, button { font-family: inherit; }
-  select {
-    background: var(--panel2); color: var(--text);
-    border: 1px solid var(--line); border-radius: 8px;
-    padding: 8px 10px; font-size: 14px; cursor: pointer;
-  }
-  button {
-    background: var(--panel2); color: var(--text);
-    border: 1px solid var(--line); border-radius: 8px;
-    padding: 9px 14px; font-size: 14px; cursor: pointer;
-    transition: background .12s, border-color .12s;
-  }
-  button:hover:not(:disabled) { background: #e4eaf5; border-color: var(--accent); }
-  button:disabled { opacity: .4; cursor: not-allowed; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
-  button.primary:hover:not(:disabled) { background: #1f6bc4; }
-  .spacer { flex: 1; }
-
-  .layout { display: grid; grid-template-columns: 1fr 320px; gap: 18px; align-items: start; }
-  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
-
-  .stage {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 12px; padding: 18px; display: flex; flex-direction: column; align-items: center;
-  }
-  canvas { background: var(--wall); border-radius: 8px; max-width: 100%; height: auto; image-rendering: pixelated; }
-  .desc {
-    margin-top: 14px; min-height: 22px; font-size: 14px; align-self: stretch;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .desc .badge {
-    font-size: 11px; padding: 2px 8px; border-radius: 999px;
-    background: var(--panel2); border: 1px solid var(--line); color: var(--muted); white-space: nowrap;
-  }
-
-  .side { display: flex; flex-direction: column; gap: 18px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-  .card h3 { margin: 0 0 12px; font-size: 14px; }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .stat { text-align: center; background: var(--panel2); border-radius: 8px; padding: 8px 4px; }
-  .stat .num { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .lab { font-size: 11px; color: var(--muted); }
-  .info table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .info td { padding: 5px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .info td:first-child { color: var(--muted); white-space: nowrap; }
-  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; color: var(--muted); }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .legend i { width: 13px; height: 13px; border-radius: 3px; display: inline-block; flex: none; }
-
-  .playbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 18px 0; }
-  #progress { flex: 1; min-width: 180px; accent-color: var(--accent); }
-  .step-label { font-size: 13px; color: var(--muted); white-space: nowrap; }
-  kbd { background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 2px;
-        border-radius: 5px; padding: 1px 6px; font-size: 12px; font-family: inherit; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+         background:var(--bg); color:var(--text); line-height:1.5; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
+  header .sub { color:var(--muted); font-size:13px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+  .controls { display:flex; gap:12px 16px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
+  select, button, input { font-family:inherit; }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; }
+  input[type=range] { accent-color:var(--accent); }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
+    transition:background .12s,border-color .12s; }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
+  button.primary:hover:not(:disabled){ background:#1f6bc4; }
+  .hint { font-size:12px; color:var(--muted); }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  details.opt { margin-bottom:14px; font-size:13px; }
+  details.opt summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+  details.opt .row { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .sec { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; margin:14px 0 6px; }
+  .sec:first-child { margin-top:0; }
+  .layout { display:grid; grid-template-columns:1fr 290px; gap:20px; align-items:start; }
+  @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  canvas { background:var(--wall); border-radius:10px; max-width:100%; height:auto; image-rendering:pixelated; }
+  .desc { min-height:22px; font-size:14px; align-self:stretch; display:flex; align-items:center; gap:10px; }
+  .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px;
+    background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat { text-align:center; padding:2px 4px; }
+  .stat .num { font-size:24px; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat .lab { font-size:11px; color:var(--muted); }
+  .info table { width:100%; border-collapse:collapse; font-size:13px; }
+  .info td { padding:5px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .info td:first-child { color:var(--muted); white-space:nowrap; }
+  .legend { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; color:var(--muted); }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .legend i { width:13px; height:13px; border-radius:3px; display:inline-block; flex:none; }
+  .playbar { flex-basis:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  #progress { flex:1; min-width:180px; accent-color:var(--accent); }
+  .step-label { font-size:13px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
+        border-radius:5px; padding:1px 6px; font-size:12px; font-family:inherit; }
 .note-btns{margin-left:auto;display:flex;gap:8px}
 .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
 .note-btn:hover{border-color:var(--accent);background:var(--panel)}
@@ -117,15 +84,15 @@
 </head>
 <body>
 <header>
-  <h1>🧭 迷路探索</h1>
-  <span class="sub">DFS（深さ優先）・BFS（幅優先）・ランダムウォーク を手を動かして比べる</span>
+  <h1>迷路探索</h1>
+  <span class="sub">探索アルゴリズムの動きを1歩ずつ見比べる</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
 <div class="wrap">
   <div class="controls">
     <div class="field">
-      <label>探索アルゴリズム</label>
+      <label>探索</label>
       <select id="algo">
         <option value="dfs">DFS（深さ優先・スタック）</option>
         <option value="bfs">BFS（幅優先・キュー）</option>
@@ -136,41 +103,44 @@
       </select>
     </div>
     <div class="field">
-      <label>迷路サイズ</label>
+      <label>サイズ</label>
       <select id="size">
         <option value="11">11 × 11（小）</option>
         <option value="15" selected>15 × 21</option>
         <option value="21">21 × 31（大）</option>
       </select>
     </div>
-    <div class="field">
-      <label>枝分かれ</label>
-      <select id="branch">
-        <option value="long">ひかえめ（長い一本道）</option>
-        <option value="mid">標準</option>
-        <option value="many" selected>多め（分岐だらけ）</option>
-        <option value="loop">とても多い（ループあり）</option>
-      </select>
-    </div>
-    <button id="newMaze">🌀 新しい迷路</button>
-    <button id="rerun">↻ 探索やり直し</button>
-    <div class="field">
-      <label>再生速度</label>
-      <input type="range" id="speed" min="1" max="60" value="30" style="width:140px;accent-color:var(--accent)">
-    </div>
-    <div class="field" style="flex:1;min-width:380px">
-      <label>再生の操作</label>
-      <div class="playbar" style="margin:0">
-        <button id="toStart" title="最初へ">⏮</button>
-        <button id="prev" title="1歩戻る">◀ 戻る</button>
-        <button id="play" class="primary" title="再生/一時停止">▶ 再生</button>
-        <button id="next" title="1歩進む">次へ ▶</button>
-        <button id="toEnd" title="最後へ">⏭</button>
-        <input type="range" id="progress" min="0" max="0" value="0">
-        <span class="step-label" id="stepLabel">0 / 0</span>
-      </div>
+    <button id="newMaze">新しい迷路</button>
+    <button id="rerun">探索やり直し</button>
+    <div class="playbar">
+      <button id="toStart" title="最初へ">⏮</button>
+      <button id="prev" title="1歩戻る">◀ 戻る</button>
+      <button id="play" class="primary" title="再生/一時停止">▶ 再生</button>
+      <button id="next" title="1歩進む">次へ ▶</button>
+      <button id="toEnd" title="最後へ">⏭</button>
+      <input type="range" id="progress" min="0" max="0" value="0">
+      <span class="step-label" id="stepLabel">0 / 0</span>
+      <span class="hint"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd> <kbd>N</kbd></span>
     </div>
   </div>
+  <details class="opt">
+    <summary>詳細設定</summary>
+    <div class="row">
+      <div class="field">
+        <label>枝分かれ</label>
+        <select id="branch">
+          <option value="long">ひかえめ（長い一本道）</option>
+          <option value="mid">標準</option>
+          <option value="many" selected>多め（分岐だらけ）</option>
+          <option value="loop">とても多い（ループあり）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>再生速度</label>
+        <input type="range" id="speed" min="1" max="60" value="30" style="width:140px">
+      </div>
+    </div>
+  </details>
 
   <div class="layout">
     <div>
@@ -186,7 +156,6 @@
 
     <div class="side">
       <div class="card">
-        <h3>📊 探索の進み具合</h3>
         <div class="stats">
           <div class="stat"><div class="num" id="visitedCount">0</div><div class="lab">訪問したマス</div></div>
           <div class="stat"><div class="num" id="frontierCount">0</div><div class="lab" id="frontierLab">フロンティア</div></div>
@@ -195,19 +164,17 @@
         </div>
       </div>
 
-      <div class="card info">
-        <h3>⏱ アルゴリズムの性質</h3>
-        <table>
+      <details class="more">
+        <summary>アルゴリズムの性質と色の意味</summary>
+        <div class="sec">アルゴリズムの性質</div>
+        <div class="info"><table>
           <tr><td>データ構造</td><td id="iStruct">—</td></tr>
           <tr><td>時間計算量</td><td id="iTime">—</td></tr>
           <tr><td>空間計算量</td><td id="iSpace">—</td></tr>
           <tr><td>最短経路</td><td id="iShortest">—</td></tr>
           <tr><td>特徴</td><td id="iNote">—</td></tr>
-        </table>
-      </div>
-
-      <div class="card">
-        <h3>🎨 色の意味</h3>
+        </table></div>
+        <div class="sec">色の意味</div>
         <div class="legend">
           <span><i style="background:var(--open)"></i>通路</span>
           <span><i style="background:var(--wall)"></i>壁</span>
@@ -218,13 +185,9 @@
           <span><i style="background:var(--start)"></i>スタート (S)</span>
           <span><i style="background:var(--goal)"></i>ゴール (G)</span>
         </div>
-      </div>
+      </details>
     </div>
   </div>
-
-  <p style="color:var(--muted);font-size:12px;margin-top:16px">
-    キーボード: <kbd>←</kbd>/<kbd>→</kbd> 1歩移動 ・ <kbd>Space</kbd> 再生切替 ・ <kbd>N</kbd> 新しい迷路
-  </p>
 </div>
 
 <script>

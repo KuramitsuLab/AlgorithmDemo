@@ -22,57 +22,82 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
-
-  .controls { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); letter-spacing:.04em; }
-  .field .row { display:flex; gap:10px; align-items:center; }
-  input[type=number] { background:var(--panel2); color:var(--text); font-family:inherit;
-    border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:15px; width:84px;
-    font-variant-numeric:tabular-nums; }
-  input[type=range] { width:170px; accent-color:var(--accent); }
-
-  .layout { display:grid; grid-template-columns:1fr 330px; gap:18px; align-items:start; }
-  @media (max-width:880px){ .layout { grid-template-columns:1fr; } }
-  .stage { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; }
-  canvas { background:#f7f9fc; border-radius:8px; width:100%; display:block; }
-  .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:10px; }
-  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-2px; }
-
-  .side { display:flex; flex-direction:column; gap:18px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 12px; font-size:14px; }
-  .big { text-align:center; padding:6px 0 12px; }
-  .big .num { font-size:54px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; line-height:1.1; }
-  .big .lab { font-size:12px; color:var(--muted); }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+  .controls { display:flex; gap:12px 16px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
+  select, button, input { font-family:inherit; }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; }
+  input[type=range] { accent-color:var(--accent); }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
+    transition:background .12s,border-color .12s; }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
+  button.primary:hover:not(:disabled){ background:#1f6bc4; }
+  .hint { font-size:12px; color:var(--muted); }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  details.opt { margin-bottom:14px; font-size:13px; }
+  details.opt summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+  details.opt .row { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .sec { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; margin:14px 0 6px; }
+  .sec:first-child { margin-top:0; }
+  .layout { display:grid; grid-template-columns:1fr 300px; gap:20px; align-items:start; }
+  @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  canvas { background:#f7f9fc; border-radius:10px; width:100%; display:block; }
+  .desc { min-height:22px; font-size:14px; align-self:stretch; display:flex; align-items:center; gap:10px; }
+  .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px;
+    background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stat { text-align:center; background:var(--panel2); border-radius:8px; padding:8px 4px; }
-  .stat .num { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat { text-align:center; padding:2px 4px; }
+  .stat .num { font-size:24px; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums; }
   .stat .lab { font-size:11px; color:var(--muted); }
-  .formula { font-family:Consolas,Menlo,monospace; font-size:13px; background:var(--panel2);
-    border-radius:8px; padding:10px 12px; line-height:1.8; }
+  .formula { font-family:Consolas,monospace; font-size:13px; background:var(--panel2);
+    border-radius:8px; padding:10px 12px; color:var(--text); text-align:center; }
+  .legend { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; color:var(--muted); }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .legend i { width:13px; height:13px; border-radius:3px; display:inline-block; flex:none; }
+  .note { font-size:12.5px; color:var(--muted); line-height:1.5; }
+  .playbar { flex-basis:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  #progress { flex:1; min-width:180px; accent-color:var(--accent); }
+  .step-label { font-size:13px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
+        border-radius:5px; padding:1px 6px; font-size:12px; font-family:inherit; }
+  .field .row { display:flex; gap:10px; align-items:center; }
+  input[type=number] { background:var(--panel); color:var(--text); font-family:inherit;
+    border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:14px; width:78px;
+    font-variant-numeric:tabular-nums; }
+  input[type=range] { width:140px; }
+  .legend { display:flex; gap:8px 16px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:10px; grid-template-columns:none; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-2px; }
+  .big { text-align:center; padding:2px 0 10px; }
+  .big .num { font-size:48px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; line-height:1.1; }
+  .big .lab { font-size:12px; color:var(--muted); }
   .warn { margin-top:12px; font-size:12.5px; background:#fff6d6; border:1px solid var(--warn);
     border-radius:8px; padding:8px 10px; display:none; }
   table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
-  th { background:var(--accent); color:#06122a; padding:5px 6px; font-weight:600; }
+  th { background:var(--accent); color:#ffffff; padding:5px 6px; font-weight:600; }
   td { padding:4px 6px; text-align:center; border-bottom:1px solid var(--line); }
   tr.cur td { background:#ffe3e3; font-weight:700; }
-  .ci { margin-top:12px; font-size:13px; background:var(--panel2); border-radius:8px; padding:10px 12px; text-align:center; }
+  .ci { margin-top:10px; font-size:13px; background:var(--panel2); border-radius:8px; padding:10px 12px; text-align:center; }
   .ci b { color:var(--me); font-size:17px; font-variant-numeric:tabular-nums; }
   .chk { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:5px; }
-  .explain h3 { margin-top:14px; }
-  .explain h3:first-child { margin-top:0; }
   .explain p, .explain li { font-size:13px; margin:6px 0; }
   .explain ul { padding-left:20px; margin:6px 0; }
   .explain code { font-family:Consolas,Menlo,monospace; background:var(--panel2); padding:1px 5px; border-radius:4px; }
-  p.note { font-size:12.5px; color:var(--muted); margin:10px 0 0; }
+  p.note { margin:10px 0 0; }
 .note-btns{margin-left:auto;display:flex;gap:8px}
 .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
 .note-btn:hover{border-color:var(--accent);background:var(--panel)}
@@ -82,24 +107,29 @@
 <body>
 <header>
   <h1>GPA 偏差値計算</h1>
-  <span class="sub">自分の GPA・集団の平均・標準偏差 → 偏差値と上位◯％（正規分布を仮定）</span>
+  <span class="sub">GPA と集団の平均・標準偏差から、偏差値と上位◯％を求める</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 <div class="wrap">
   <div class="controls">
-    <div class="field"><label>あなたの GPA（0.0〜4.0）</label>
+    <div class="field"><label>あなたの GPA</label>
       <div class="row"><input type="number" id="gpa" min="0" max="4" step="0.01" value="3.20">
       <input type="range" id="gpaR" min="0" max="4" step="0.01" value="3.20"></div></div>
-    <div class="field"><label>集団の平均 μ</label>
+    <div class="field"><label>平均 μ</label>
       <div class="row"><input type="number" id="mu" min="0" max="4" step="0.01" value="2.60">
       <input type="range" id="muR" min="0" max="4" step="0.01" value="2.60"></div></div>
     <div class="field"><label>標準偏差 σ</label>
       <div class="row"><input type="number" id="sd" min="0.05" max="2" step="0.01" value="0.60">
       <input type="range" id="sdR" min="0.05" max="2" step="0.01" value="0.60"></div></div>
-    <div class="field"><label>標本人数 n（平均・σ を出した人数）</label>
-      <div class="row"><input type="number" id="n" min="2" max="100000" step="1" value="50">
-      <label class="chk"><input type="checkbox" id="all">全員のデータ（誤差なし）</label></div></div>
   </div>
+  <details class="opt">
+    <summary>詳細設定（標本の人数）</summary>
+    <div class="row">
+      <div class="field"><label>標本人数 n</label>
+        <input type="number" id="n" min="2" max="100000" step="1" value="50"></div>
+      <label class="chk"><input type="checkbox" id="all">全員のデータ（誤差なし）</label>
+    </div>
+  </details>
 
   <div class="layout">
     <div class="stage">
@@ -126,39 +156,33 @@
       <div class="card">
         <h3>計算式</h3>
         <div class="formula" id="formula"></div>
-        <p class="note">偏差値は「平均を50、標準偏差を10」に直した値。平均より 1σ 上なら 60、2σ 上なら 70。</p>
       </div>
-      <div class="card">
-        <h3>GPA 早見表</h3>
+      <details class="more">
+        <summary>早見表・信頼区間の解説</summary>
+        <div class="sec">GPA 早見表</div>
         <table id="tbl"></table>
-      </div>
+        <div class="explain">
+          <div class="sec">信頼区間とは？</div>
+          <p>平均・標準偏差を <b>n 人の標本</b>から求めた場合、それは本当の値の「推定値」にすぎず、偏差値にも<b>誤差</b>が生じます。
+          <b>95%信頼区間</b>は、同じ方法で標本を取り直して区間を作ると約95%が本当の値を含む、という幅です。</p>
+          <div class="sec">計算方法（近似）</div>
+          <ul>
+            <li>平均の誤差：<code>10 / √n</code></li>
+            <li>σ の誤差：<code>10·|z| / √(2(n−1))</code></li>
+            <li>合成：<code>SE = √( (10/√n)² + (10·z)²/(2(n−1)) )</code></li>
+            <li>95%区間：<code>偏差値 ± 1.96 × SE</code></li>
+          </ul>
+          <div class="sec">読み方のコツ</div>
+          <ul>
+            <li><b>n が大きいほど区間は狭く</b>なる（精度2倍に人数4倍）。</li>
+            <li><b>平均から離れた人ほど区間は広く</b>なる。</li>
+            <li>2人の区間が<b>重なれば</b>、差は誤差の範囲かも。</li>
+          </ul>
+          <p class="note">正規分布・無作為抽出を仮定した近似です。GPA は 0〜4 で頭打ちになり実際は高い側に偏りやすいため、上位◯％は実際の順位と一致しないことがあります。</p>
+        </div>
+      </details>
     </div>
   </div>
-  <div class="card explain" style="margin-top:18px">
-    <h3>信頼区間とは？</h3>
-    <p>平均 μ や標準偏差 σ を <b>n 人の標本</b>から求めた場合、それは本当の値（母集団の値）の「推定値」にすぎず、別の n 人を選べば少し変わります。
-    その結果、偏差値にも<b>誤差</b>が生じます。信頼区間は「本当の偏差値はおそらくこの範囲にある」という幅です。</p>
-    <p><b>95%信頼区間</b>とは、同じ方法で何度も標本を取り直して区間を作ると、そのうち約95%の区間が本当の値を含む、という意味です
-    （「この区間に本当の値が95%の確率で入る」と言い切るのは厳密には不正確です）。</p>
-    <h3>計算方法（近似）</h3>
-    <ul>
-      <li>平均の誤差による偏差値の標準誤差：<code>10 / √n</code></li>
-      <li>σ の誤差による標準誤差：<code>10·|z| / √(2(n−1))</code></li>
-      <li>合成：<code>SE = √( (10/√n)² + (10·z)²/(2(n−1)) )</code></li>
-      <li>95%信頼区間：<code>偏差値 ± 1.96 × SE</code></li>
-    </ul>
-    <h3>読み方のコツ</h3>
-    <ul>
-      <li><b>n が大きいほど区間は狭く</b>なります（√n に反比例。精度を2倍にするには人数が4倍必要）。</li>
-      <li><b>平均から離れた人ほど区間は広く</b>なります（σ の誤差が効くため）。</li>
-      <li>2人の区間が<b>重なっていれば</b>、偏差値の差は誤差の範囲かもしれません。</li>
-      <li>全員のデータが分かっている場合は μ・σ は確定値なので、誤差なし（チェックを入れる）。</li>
-    </ul>
-    <p class="note">正規分布・標本が無作為抽出であることを仮定した近似です。小さい n では実際の誤差はもう少し大きくなります。</p>
-  </div>
-
-  <p class="note">※正規分布を仮定した目安です。GPA は 0〜4 で頭打ちになり、実際の分布は高い側に偏ることが多いため、
-  上位◯％は実際の順位と一致しないことがあります（平均が端に近い・σ が大きいときは特に）。</p>
 </div>
 
 <script>

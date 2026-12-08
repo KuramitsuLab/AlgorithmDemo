@@ -22,54 +22,59 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
-  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+  .controls { display:flex; gap:12px 16px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
   select, button, input { font-family:inherit; }
-  select { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:8px 10px; font-size:14px; cursor:pointer; }
+  select { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; font-size:14px; cursor:pointer; }
   input[type=range] { accent-color:var(--accent); }
   .rateval { font-variant-numeric:tabular-nums; color:var(--accent); font-weight:700; }
-  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer;
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
     transition:background .12s,border-color .12s; }
-  button:hover:not(:disabled){ background:#e4eaf5; border-color:var(--accent); }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
   button:disabled { opacity:.4; cursor:not-allowed; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
   button.primary:hover:not(:disabled){ background:#1f6bc4; }
-  .spacer { flex:1; }
-  .layout { display:grid; grid-template-columns:1fr 320px; gap:18px; align-items:start; }
-  @media (max-width:880px){ .layout { grid-template-columns:1fr; } }
-  .stage { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:18px; display:flex; flex-direction:column; align-items:center; }
-  canvas { background:#f7f9fc; border-radius:8px; max-width:100%; height:auto; }
-  .desc { margin-top:14px; min-height:22px; font-size:14px; align-self:stretch;
-    display:flex; align-items:center; gap:10px; }
+  .hint { font-size:12px; color:var(--muted); }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  details.opt { margin-bottom:14px; font-size:13px; }
+  details.opt summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+  details.opt .row { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .sec { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; margin:14px 0 6px; }
+  .sec:first-child { margin-top:0; }
+  .layout { display:grid; grid-template-columns:1fr 290px; gap:20px; align-items:start; }
+  @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  canvas { background:#f7f9fc; border-radius:10px; max-width:100%; height:auto; }
+  .desc { min-height:22px; font-size:14px; align-self:stretch; display:flex; align-items:center; gap:10px; }
   .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px;
     background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
-  .side { display:flex; flex-direction:column; gap:18px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 12px; font-size:14px; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stat { text-align:center; background:var(--panel2); border-radius:8px; padding:8px 4px; }
-  .stat .num { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat { text-align:center; padding:2px 4px; }
+  .stat .num { font-size:24px; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums; }
   .stat .lab { font-size:11px; color:var(--muted); }
-  .formula { font-family:Consolas,monospace; font-size:13.5px; background:var(--panel2);
+  .formula { font-family:Consolas,monospace; font-size:13px; background:var(--panel2);
     border-radius:8px; padding:10px 12px; color:var(--text); text-align:center; }
   .legend { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; color:var(--muted); }
   .legend span { display:inline-flex; align-items:center; gap:6px; }
   .legend i { width:13px; height:13px; border-radius:3px; display:inline-block; flex:none; }
   .note { font-size:12.5px; color:var(--muted); line-height:1.5; }
-  .playbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:18px 0; }
+  .playbar { flex-basis:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   #progress { flex:1; min-width:180px; accent-color:var(--accent); }
-  .step-label { font-size:13px; color:var(--muted); white-space:nowrap; }
+  .step-label { font-size:13px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
   kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
         border-radius:5px; padding:1px 6px; font-size:12px; font-family:inherit; }
   .status { font-weight:700; }
@@ -81,15 +86,15 @@
 </head>
 <body>
 <header>
-  <h1>📉 最適化アルゴリズム</h1>
-  <span class="sub">AIの学習＝「坂を下って誤差を最小化」する仕組みを、オプティマイザごとに見比べる</span>
+  <h1>最適化アルゴリズム</h1>
+  <span class="sub">坂を下って誤差を小さくする学習のしくみを見比べる</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
 
 <div class="wrap">
   <div class="controls">
     <div class="field">
-      <label>最適化アルゴリズム</label>
+      <label>手法</label>
       <select id="opt">
         <option value="sgd">SGD（勾配降下法）</option>
         <option value="momentum">Momentum（慣性）</option>
@@ -99,7 +104,7 @@
       </select>
     </div>
     <div class="field">
-      <label>関数（誤差の地形）</label>
+      <label>関数</label>
       <select id="func">
         <option value="bowl">お椀（谷が1つ・凸）</option>
         <option value="double">二つの谷（局所最適に注意）</option>
@@ -108,28 +113,32 @@
     </div>
     <div class="field">
       <label>学習率 η = <span class="rateval" id="rateVal">0.30</span></label>
-      <input type="range" id="rate" min="1" max="210" value="30" style="width:180px">
+      <input type="range" id="rate" min="1" max="210" value="30" style="width:160px">
     </div>
     <div class="field">
-      <label>スタート位置 x = <span class="rateval" id="startVal">-4.0</span></label>
-      <input type="range" id="start" min="-50" max="50" value="-40" style="width:160px">
+      <label>スタート x = <span class="rateval" id="startVal">-4.0</span></label>
+      <input type="range" id="start" min="-50" max="50" value="-40" style="width:140px">
     </div>
-    <div class="spacer"></div>
-    <div class="field">
-      <label>再生速度</label>
-      <input type="range" id="speed" min="1" max="60" value="22" style="width:120px">
+    <div class="playbar">
+      <button id="toStart" title="最初へ">⏮</button>
+      <button id="prev" title="1ステップ戻る">◀ 戻る</button>
+      <button id="play" class="primary" title="再生/一時停止">▶ 再生</button>
+      <button id="next" title="1ステップ進む">次へ ▶</button>
+      <button id="toEnd" title="最後へ">⏭</button>
+      <input type="range" id="progress" min="0" max="0" value="0">
+      <span class="step-label" id="stepLabel">0 / 0</span>
+      <span class="hint"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd></span>
     </div>
   </div>
-
-  <div class="playbar">
-    <button id="toStart" title="最初へ">⏮</button>
-    <button id="prev" title="1ステップ戻る">◀ 戻る</button>
-    <button id="play" class="primary" title="再生/一時停止">▶ 再生</button>
-    <button id="next" title="1ステップ進む">次へ ▶</button>
-    <button id="toEnd" title="最後へ">⏭</button>
-    <input type="range" id="progress" min="0" max="0" value="0">
-    <span class="step-label" id="stepLabel">0 / 0</span>
-  </div>
+  <details class="opt">
+    <summary>詳細設定</summary>
+    <div class="row">
+      <div class="field">
+        <label>再生速度</label>
+        <input type="range" id="speed" min="1" max="60" value="22" style="width:140px">
+      </div>
+    </div>
+  </details>
 
   <div class="layout">
     <div>
@@ -144,38 +153,28 @@
 
     <div class="side">
       <div class="card">
-        <h3>🧮 更新式 — <span id="optName">SGD</span></h3>
+        <h3>更新式 — <span id="optName">SGD</span></h3>
         <div class="formula" id="formula">x ← x − η·f′(x)</div>
         <p class="note" id="optNote" style="margin:10px 0 0">
           最も基本。勾配（坂の傾き）の <b>逆向き</b> に、一定の学習率で少しずつ下る。
         </p>
       </div>
       <div class="card">
-        <h3>📊 現在の状態</h3>
         <div class="stats">
           <div class="stat"><div class="num" id="stepNum">0</div><div class="lab">ステップ</div></div>
           <div class="stat"><div class="num" id="xNum">—</div><div class="lab">x（パラメータ）</div></div>
           <div class="stat"><div class="num" id="lossNum">—</div><div class="lab">f(x)（損失）</div></div>
           <div class="stat"><div class="num" id="gradNum">—</div><div class="lab">f′(x)（勾配）</div></div>
         </div>
-        <div style="margin-top:10px;text-align:center" class="status" id="statusLine">　</div>
+        <div style="margin-top:8px;text-align:center;font-size:13px" class="status" id="statusLine">　</div>
       </div>
       <div class="card">
-        <h3>📉 損失の推移</h3>
+        <h3>損失の推移</h3>
         <canvas id="loss" width="288" height="150" style="width:100%"></canvas>
       </div>
-      <div class="card">
-        <h3>🎨 色の意味</h3>
-        <div class="legend">
-          <span><i style="background:var(--curve)"></i>誤差の地形 f(x)</span>
-          <span><i style="background:var(--ball)"></i>今の位置</span>
-          <span><i style="background:var(--grad)"></i>勾配（接線）</span>
-          <span><i style="background:var(--step)"></i>更新の一歩</span>
-          <span><i style="background:var(--minima)"></i>最小値</span>
-        </div>
-      </div>
-      <div class="card">
-        <h3>💡 アルゴリズムの違い</h3>
+      <details class="more">
+        <summary>手法の違いと色の意味</summary>
+        <div class="sec">アルゴリズムの違い</div>
         <p class="note" style="margin:0">
           <b>SGD</b>：素朴。谷が細長いと振動しがち。<br>
           <b>Momentum</b>：慣性で加速し振動を抑える。<br>
@@ -184,14 +183,17 @@
           <b>Adam</b>：Momentum＋RMSProp。実務の定番。<br>
           「二つの谷」では、スタート位置で落ちる谷（=局所最適）が変わる。
         </p>
-      </div>
+        <div class="sec">色の意味</div>
+        <div class="legend">
+          <span><i style="background:var(--curve)"></i>誤差の地形 f(x)</span>
+          <span><i style="background:var(--ball)"></i>今の位置</span>
+          <span><i style="background:var(--grad)"></i>勾配（接線）</span>
+          <span><i style="background:var(--step)"></i>更新の一歩</span>
+          <span><i style="background:var(--minima)"></i>最小値</span>
+        </div>
+      </details>
     </div>
   </div>
-
-  <p style="color:var(--muted);font-size:12px;margin-top:16px">
-    キーボード: <kbd>←</kbd>/<kbd>→</kbd> 1ステップ ・ <kbd>Space</kbd> 再生切替 ／
-    アルゴリズム・学習率・スタート・関数を変えると即やり直します。
-  </p>
 </div>
 
 <script>
@@ -402,9 +404,9 @@ function renderFrame(i) {
   $("descText").textContent = f.desc;
   $("opbadge").textContent = f.status;
   const sl = $("statusLine");
-  if (f.status==="収束"){ sl.textContent="✅ 収束（谷の底）"; sl.style.color="#4ade80"; }
-  else if (f.status==="発散"){ sl.textContent="⚠️ 発散（η が大きすぎ）"; sl.style.color="#ff6b6b"; }
-  else { sl.textContent="🏃 学習中…"; sl.style.color="#8a97b0"; }
+  if (f.status==="収束"){ sl.textContent="収束（谷の底）"; sl.style.color="#4ade80"; }
+  else if (f.status==="発散"){ sl.textContent="発散（η が大きすぎ）"; sl.style.color="#ff6b6b"; }
+  else { sl.textContent="学習中…"; sl.style.color="#8a97b0"; }
 
   $("progress").value = i;
   $("stepLabel").textContent = `${i} / ${frames.length-1}`;
