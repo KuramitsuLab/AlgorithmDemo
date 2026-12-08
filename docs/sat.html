@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAT ソルバー — 矛盾したら戻る、1つに決まったら決める</title>
+<meta name="description" content="SAT ソルバー — 矛盾したら戻る、1つに決まったら決める">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SAT ソルバー">
+<meta property="og:description" content="矛盾したら戻る、1つに決まったら決める">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/sat.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/sat.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8;
+  --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9;
+  --yellow:#ffd24a; --red:#ff6b6b; --blue:#2f5d8a; --green:#4ade80; --purple:#c084fc;
+  --ink:#06122a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Meiryo,"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.6}
+header{padding:14px 24px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.02em}
+header .sub{color:var(--muted);font-size:13px}
+.note-btns{margin-left:auto;display:flex;gap:8px}
+.note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+.note-btn:hover{border-color:var(--accent);background:var(--panel)}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 24px 60px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp>label{font-size:13px;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
+.tab:hover{border-color:var(--accent)}
+.tab.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:bold}
+button.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:13.5px}
+button.btn:hover:not(:disabled){background:#e8effa;border-color:var(--accent)}
+button.btn:disabled{opacity:.4;cursor:not-allowed}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.playbar{flex-basis:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.playbar input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.step-label{font-size:13px;color:var(--muted);white-space:nowrap}
+.hint{font-size:12px;color:var(--muted);margin-left:auto}
+kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:12px;font-family:inherit}
+#tip{position:relative;display:none;width:fit-content;margin:12px 0 4px 118px;background:#ffe9e9;border:2px solid var(--red);border-radius:12px;padding:6px 8px 6px 14px;font-size:13.5px;font-weight:700;color:#8a1f1f;box-shadow:0 2px 8px rgba(0,0,0,.08);align-items:center;gap:10px}
+#tip.show{display:inline-flex}
+#tip::before{content:"";position:absolute;top:-9px;left:36px;width:14px;height:14px;background:#ffe9e9;border-left:2px solid var(--red);border-top:2px solid var(--red);transform:rotate(45deg)}
+#tip button{padding:2px 10px;font-size:12px;font-weight:700;background:var(--red);border-color:var(--red);color:#fff}
+details.opt{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 14px}
+details.opt summary{cursor:pointer;font-size:12.5px;color:var(--muted)}
+details.opt[open] summary{margin-bottom:8px}
+.ctl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.say{display:flex;align-items:center;gap:12px;background:var(--panel2);border-radius:10px;padding:10px 14px;min-height:56px;margin-bottom:10px}
+.badge{flex:none;min-width:74px;text-align:center;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:bold}
+#msg{font-size:14.5px}
+.stage svg{width:100%;height:auto;display:block;background:#f7f9fc;border-radius:10px}
+.intro{font-size:13px;color:var(--muted);margin:0 0 10px}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h3{margin:0 0 10px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.nums b{display:block;font-size:24px;line-height:1.2}
+.nums small{font-size:11.5px;color:var(--muted)}
+.lc{display:inline-block;border:2px solid var(--c);color:var(--c);background:#fff;border-radius:6px;padding:0 6px;font-family:Consolas,Meiryo,monospace;font-weight:bold;font-size:12.5px;line-height:1.5}
+.lc.t{background:var(--c);color:#fff}
+.lc.f{opacity:.35;text-decoration:line-through}
+.or{color:var(--muted);font-size:11px;margin:0 3px}
+.cls{display:flex;flex-direction:column;gap:4px;max-height:250px;overflow:auto}
+.cl{display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding:3px 8px;border-radius:8px;border:2px solid transparent;font-size:13px}
+.cl .idx{width:20px;color:var(--muted);font-size:11px}
+.cl .mk{margin-left:auto;font-size:11.5px;font-weight:bold}
+.cl.sat{opacity:.5}.cl.sat .mk{color:#16794a}
+.cl.unit{background:#fff3c4}.cl.unit .mk{color:#6b4b00}
+.cl.bad{background:#fdecea}.cl.bad .mk{color:#b3261e}
+.cl.focus{border-color:var(--red)}
+.cnt{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.people{display:flex;gap:8px}
+.ppl{flex:1;border:2px solid var(--line);border-left:8px solid var(--c);border-radius:10px;padding:6px 10px;text-align:center;background:var(--panel2)}
+.ppl b{font-size:15px;color:var(--c)}
+.ppl span{display:block;font-size:16px;font-weight:bold}
+.ppl small{color:var(--muted);font-size:11.5px}
+.ppl.unit{background:#fff3c4}
+.ppl.hi{border-color:var(--red);border-left-color:var(--c)}
+.bar{display:grid;grid-template-columns:96px 1fr 70px;align-items:center;gap:8px;font-size:12.5px;margin:6px 0}
+.bar .tr{height:14px;background:var(--panel2);border-radius:7px;overflow:hidden}
+.bar .fl{height:100%;border-radius:7px;background:#9aa7bd}
+.bar.me .fl{background:var(--accent)}
+.bar.me .nm{font-weight:bold}
+.bar .v{text-align:right;font-family:Consolas,monospace}
+.bar small{display:block;color:var(--muted);font-size:11px;line-height:1.3}
+details.more{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+details.more summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}
+details.more[open] summary{margin-bottom:10px}
+details.more p,details.more li{font-size:13px;margin:4px 0}
+details.more ul{margin:4px 0;padding-left:20px}
+.sec{margin:12px 0 6px;font-size:12px;color:var(--muted);font-weight:600}
+.sec:first-child{margin-top:0}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.lg i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-right:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>SAT ソルバー</h1>
+  <span class="sub">矛盾したら戻る（枝刈り）、残り1つなら決める（単位伝播）</span>
+  <span class="note-btns"><a class="note-btn" href="prop.html">前：命題論理</a></span>
+</header>
+
+<div class="wrap">
+<div class="controls">
+  <div class="grp"><label>問題</label><div class="tabs" id="pTabs"></div></div>
+  <div class="grp"><label>探し方</label><div class="tabs" id="aTabs"></div></div>
+  <details class="opt"><summary>詳細設定</summary><label class="ctl">再生速度 <input type="range" id="speed" min="1" max="10" value="6"></label></details>
+  <div class="playbar">
+    <button class="btn" id="bFirst" title="最初">⏮</button>
+    <button class="btn" id="bPrev">◀ 戻る</button>
+    <button class="btn primary" id="bPlay">▶ 再生</button>
+    <button class="btn" id="bNext">次へ ▶</button>
+    <button class="btn" id="bLast" title="最後">⏭</button>
+    <input type="range" id="progress" min="0" max="0" value="0">
+    <span class="step-label" id="stepLabel">0 / 0</span>
+    <span class="hint"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd></span>
+  </div>
+  <div id="tip">再生を押すと、探索が1手ずつ進みます<button id="tipOk" class="btn">OK</button></div>
+</div>
+
+<div class="layout">
+  <div class="stage">
+    <p class="intro" id="intro"></p>
+    <div class="say"><span class="badge" id="badge"></span><span id="msg"></span></div>
+    <div id="tree"></div>
+  </div>
+  <div class="side">
+    <div class="card"><div class="nums" id="nums"></div></div>
+    <div class="card"><h3>いまの割り当て</h3><div id="viz"></div></div>
+    <div class="card"><h3>節（条件）</h3><div id="clauses"></div></div>
+    <div class="card"><h3>試した数の比較（棒は対数目盛）</h3><div id="cmp"></div></div>
+    <details class="more"><summary>しくみ・用語・凡例</summary>
+      <div class="sec">SAT と CNF</div>
+      <p>命題の式に、全体を真にする割り当てがあるかを探す問題が <b>SAT</b>（充足可能性問題）です。式は <b>CNF</b>（節を ∧ でつなぎ、各節は文字を ∨ でつないだ形）に書きかえます。<b>すべての節が真</b>なら全体が真です。「文字」は変数 P か、その否定 ¬P です。</p>
+      <div class="sec">この問題の条件 → 節</div>
+      <ul id="groups"></ul>
+      <div class="sec">探し方</div>
+      <p><b>バックトラック</b>：変数を1つずつ「真」から順に決め、<b>どれかの節の文字がすべて偽</b>になったら、その先は調べずに戻ります（枝刈り）。</p>
+      <p><b>DPLL</b>：バックトラックに<b>単位伝播</b>を足したものです。節の文字が<b>残り1つだけ未定</b>（ほかは偽）なら、その文字を真にするしかないので、<b>分岐せずに決め</b>ます。決めた結果、別の節がまた残り1つになることもあります。</p>
+      <p class="muted">実際の SAT ソルバー（CDCL）は、矛盾の原因を節として学習する工夫も加えて、数百万個の変数を持つ問題を解きます。</p>
+      <div class="sec">凡例</div>
+      <div class="lg">
+        <span><i style="background:#2f5d8a"></i>試している途中</span>
+        <span><i style="background:#5d6b82"></i>矛盾（✗）</span>
+        <span><i style="background:#9aa7bd"></i>どちらも矛盾（行き止まり）</span>
+        <span><i style="background:#4ade80"></i>解（✓）</span>
+        <span><i style="background:#fff;border:3px solid #ff6b6b"></i>いま見ている所</span>
+        <span><i style="background:#ffd24a"></i>単位伝播で決まった変数</span>
+      </div>
+      <p class="muted">節の中の色つきの文字：塗りつぶし＝真、薄く取り消し線＝偽、枠だけ＝未定。</p>
+    </details>
+  </div>
+</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ================= 問題（CNF） =================
+   文字は ±(変数番号+1)。正＝変数、負＝その否定。 */
+const NEUTRAL = '#3a465c';
+const REG = ['#2f7fd9', '#d6459f', '#14a39a'], REGN = ['青', '桃', '緑'];
+
+function mkKnight(){
+  return {key:'knight', name:'騎士と嘘つき', n:3, names:['P','Q','R'], vc:v => ['#2f7fd9','#9b5de5','#14a39a'][v],
+    clauses:[[1,2],[-1,-2],[2,3],[-2,-3],[-3,-1],[-3,-2],[3,1,2]],
+    groups:[{t:'A「Bは嘘つきだ」… P↔¬Q（P：Aは騎士）', from:0, to:2},
+            {t:'B「Cは嘘つきだ」… Q↔¬R（Q：Bは騎士）', from:2, to:4},
+            {t:'C「AもBも嘘つきだ」… R↔(¬P∧¬Q)（R：Cは騎士）', from:4, to:7}],
+    intro:'命題論理の教材の問題3を、CNF の節に書きかえたものです。変数は 3個（P＝Aは騎士、Q＝Bは騎士、R＝Cは騎士）。', viz:'knight'};
+}
+function mkQueens(){
+  const N = 4, names = [], cl = [], groups = [], id = (r,c) => r*N + c + 1;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) names.push('q' + (r+1) + (c+1));
+  let s = 0;
+  for (let r = 0; r < N; r++) cl.push([...Array(N).keys()].map(c => id(r,c)));
+  groups.push({t:'どの行にもクイーンが1つ以上', from:s, to:cl.length}); s = cl.length;
+  for (let c = 0; c < N; c++) cl.push([...Array(N).keys()].map(r => id(r,c)));
+  groups.push({t:'どの列にもクイーンが1つ以上', from:s, to:cl.length}); s = cl.length;
+  for (let a = 0; a < N*N; a++) for (let b = a+1; b < N*N; b++) {
+    const ra = a / N | 0, ca = a % N, rb = b / N | 0, cb = b % N;
+    if (ra === rb || ca === cb || ra - ca === rb - cb || ra + ca === rb + cb) cl.push([-(a+1), -(b+1)]);
+  }
+  groups.push({t:'同じ行・列・斜めに2つは置けない（「2つとも置く」を禁止）', from:s, to:cl.length});
+  return {key:'queens', name:'4クイーン', n:N*N, names, vc:() => NEUTRAL, clauses:cl, groups,
+    intro:'4×4 の盤にクイーンを4つ、たがいに取り合わないように置く問題。変数は 16個（q行列＝そのマスに置く）。', viz:'queens', N};
+}
+function mkColor(key, name, edges, pos, intro){
+  const M = pos.length, names = [], cl = [], groups = [], L = 'ABCDE', id = (i,c) => i*3 + c + 1;
+  for (let i = 0; i < M; i++) for (let c = 0; c < 3; c++) names.push(L[i] + REGN[c]);
+  let s = 0;
+  for (let i = 0; i < M; i++) cl.push([id(i,0), id(i,1), id(i,2)]);
+  groups.push({t:'どの国も、3色のどれかには塗る', from:s, to:cl.length}); s = cl.length;
+  for (let i = 0; i < M; i++) for (let a = 0; a < 3; a++) for (let b = a+1; b < 3; b++) cl.push([-id(i,a), -id(i,b)]);
+  groups.push({t:'1つの国を2色には塗らない', from:s, to:cl.length}); s = cl.length;
+  edges.forEach(([i,j]) => { for (let c = 0; c < 3; c++) cl.push([-id(i,c), -id(j,c)]); });
+  groups.push({t:'となり合う国は同じ色にしない', from:s, to:cl.length});
+  return {key, name, n:M*3, names, vc:v => REG[v % 3], clauses:cl, groups, intro, viz:'color', edges, pos, L};
+}
+const PROBS = {
+  knight: mkKnight(),
+  queens: mkQueens(),
+  wheel: mkColor('wheel', '3色塗り分け', [[0,1],[0,2],[0,3],[0,4],[1,2],[2,3],[3,4],[4,1]],
+    [[130,110],[60,40],[200,40],[200,180],[60,180]],
+    '5つの国を3色（青・桃・緑）で、となり合う国が別の色になるよう塗れるか。変数は 15個（A青＝国Aを青に塗る、など）。'),
+  k4: mkColor('k4', '塗れない地図', [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],
+    [[60,40],[200,40],[200,180],[60,180]],
+    '4つの国がどれもたがいに隣り合う地図を3色で塗れるか。答えは「塗れない」＝充足不能。解がないことも、探しきって初めて分かります。'),
+};
+
+/* ================= 探索（frames を全部記録） ================= */
+const LIM = 60000;
+function runSearch(P, mode){
+  const n = P.n, cl = P.clauses;
+  const A = new Int8Array(n), W = new Uint8Array(n);     // A: 1真/-1偽/0未定、W: 1分岐/2伝播
+  const frames = [], T = [];
+  let dec = 0, uni = 0, con = 0, found = false;
+  const mk = (parent, v, val) => {
+    const nd = {id:T.length, parent, v, val, d:parent ? parent.d + 1 : 0, ch:[], units:[], f0:0, f1:Infinity, st:'open'};
+    T.push(nd); if (parent) parent.ch.push(nd); return nd;
+  };
+  const root = mk(null, -1, 0);
+  const snap = (op, node, o) => {
+    if (frames.length > LIM) throw new Error('cap');
+    frames.push(Object.assign({op, node, A:A.slice(), W:W.slice(), dec, uni, con}, o || {}));
+    return frames.length - 1;
+  };
+  const lv = l => { const a = A[Math.abs(l)-1]; return a === 0 ? 0 : ((l > 0) === (a > 0) ? 1 : -1); };
+  const falsified = () => { for (let i = 0; i < cl.length; i++) if (cl[i].every(l => lv(l) === -1)) return i; return -1; };
+  const findUnit = () => {
+    for (let i = 0; i < cl.length; i++) {
+      let sat = false, free = 0, fl = 0;
+      for (const l of cl[i]) { const x = lv(l); if (x === 1) { sat = true; break; } if (x === 0) { free++; fl = l; } }
+      if (!sat && free === 1) return {ci:i, lit:fl};
+    }
+    return null;
+  };
+  const allSat = () => cl.every(c => c.some(l => lv(l) === 1));
+  const nextVar = () => { for (let v = 0; v < n; v++) if (A[v] === 0) return v; return -1; };
+
+  function bt(node){
+    if (allSat()) { node.st = 'solved'; node.f1 = snap('solved', node); return true; }
+    const v = nextVar();
+    for (const val of [1, -1]) {
+      const ch = mk(node, v, val); A[v] = val; W[v] = 1; dec++;
+      ch.f0 = snap('decide', ch);
+      const bad = falsified();
+      if (bad >= 0) { con++; ch.st = 'conflict'; ch.f1 = snap('conflict', ch, {cl:bad}); A[v] = 0; W[v] = 0; snap('back', node); continue; }
+      if (bt(ch)) return true;
+      A[v] = 0; W[v] = 0; snap('back', node);
+    }
+    node.st = 'exhaust'; node.f1 = snap('exhaust', node);
+    return false;
+  }
+  function propagate(node){
+    for (;;) {
+      const bad = falsified();
+      if (bad >= 0) { con++; node.st = 'conflict'; node.f1 = snap('conflict', node, {cl:bad}); return false; }
+      const u = findUnit(); if (!u) return true;
+      const v = Math.abs(u.lit) - 1; A[v] = u.lit > 0 ? 1 : -1; W[v] = 2; uni++; node.units.push(v);
+      snap('unit', node, {cl:u.ci, uv:v});
+    }
+  }
+  function dp(node){
+    if (!propagate(node)) return false;
+    if (allSat()) { node.st = 'solved'; node.f1 = snap('solved', node); return true; }
+    const v = nextVar();
+    for (const val of [1, -1]) {
+      const ch = mk(node, v, val); A[v] = val; W[v] = 1; dec++;
+      ch.f0 = snap('decide', ch);
+      if (dp(ch)) return true;
+      ch.units.forEach(u => { A[u] = 0; W[u] = 0; }); A[v] = 0; W[v] = 0; snap('back', node);
+    }
+    node.st = 'exhaust'; node.f1 = snap('exhaust', node);
+    return false;
+  }
+  snap('start', root);
+  try { found = mode === 'bt' ? bt(root) : dp(root); if (!found) snap('unsat', root); }
+  catch (e) { if (e.message !== 'cap') throw e; }
+  // 木の配置（葉の順に x、深さが y）
+  let leaves = 0, maxd = 0;
+  (function go(nd){ maxd = Math.max(maxd, nd.d);
+    if (!nd.ch.length) nd.x = leaves++; else { nd.ch.forEach(go); nd.x = (nd.ch[0].x + nd.ch[nd.ch.length-1].x) / 2; } })(root);
+  return {frames, T, found, dec, uni, con, leaves, maxd};
+}
+function brute(P){                                         // 真が先の総当たり（探索と同じ順）：最初の解まで
+  const n = P.n, tot = 2 ** n;
+  for (let i = 0; i < tot; i++) {
+    let ok = true;
+    for (const c of P.clauses) {
+      let s = false;
+      for (const l of c) { const v = Math.abs(l) - 1, val = !((i >> (n-1-v)) & 1); if (val === (l > 0)) { s = true; break; } }
+      if (!s) { ok = false; break; }
+    }
+    if (ok) return {count:i+1, found:true, tot};
+  }
+  return {count:tot, found:false, tot};
+}
+
+/* ================= 表示 ================= */
+let P, RUN, alg = 'bt', R, frames = [], T = [], cur = 0, timer = null, tipOn = true;
+const nm = v => P.names[v];
+const tf = x => x > 0 ? '真' : '偽';
+const OPL = {start:'開始', decide:'試す', unit:'伝播', conflict:'矛盾', back:'戻る', exhaust:'行き止まり', solved:'解発見', unsat:'解なし'};
+const OPC = {start:['#eef1f7','#1a2030'], decide:['#2f7fd9','#fff'], unit:['#ffd24a','#06122a'], conflict:['#5d6b82','#fff'],
+             back:['#eef1f7','#1a2030'], exhaust:['#9aa7bd','#fff'], solved:['#4ade80','#06122a'], unsat:['#3a465c','#fff']};
+
+function chip(l, A){
+  const v = Math.abs(l) - 1, a = A[v], x = a === 0 ? 0 : ((l > 0) === (a > 0) ? 1 : -1);
+  return `<span class="lc ${x === 1 ? 't' : x === -1 ? 'f' : ''}" style="--c:${P.vc(v)}">${l < 0 ? '¬' : ''}${nm(v)}</span>`;
+}
+function clauseText(i){ return P.clauses[i].map(l => (l < 0 ? '¬' : '') + nm(Math.abs(l) - 1)).join(' ∨ '); }
+function clStatus(c, A){
+  let sat = false, free = 0;
+  for (const l of c) { const a = A[Math.abs(l)-1]; if (a === 0) free++; else if ((l > 0) === (a > 0)) sat = true; }
+  return sat ? 'sat' : free === 0 ? 'bad' : free === 1 ? 'unit' : '';
+}
+function msgOf(f){
+  const nd = f.node;
+  switch (f.op) {
+    case 'start': return alg === 'bt'
+      ? 'はじめは、すべての変数が未定です。変数を順に、「真」から試していきます。'
+      : 'はじめは、すべての変数が未定です。まず、残り1つで決まる節がないか調べます。';
+    case 'decide': return `<b>${nm(nd.v)}</b> を <b>${tf(nd.val)}</b> にしてみる（${alg === 'bt' ? '試した' : '分岐'} ${f.dec}回目）。`;
+    case 'unit': return `節 <b>${clauseText(f.cl)}</b> は、残りの文字が1つだけ（ほかは偽）。だから <b>${nm(f.uv)}</b> は <b>${tf(f.A[f.uv])}</b> に決まる。分岐はしない。`;
+    case 'conflict': return `節 <b>${clauseText(f.cl)}</b> の文字がすべて偽になった → <b>矛盾</b>。ここから先は調べない（枝刈り）。`;
+    case 'back': return 'ひとつ前に戻って、別の値を試す。';
+    case 'exhaust': return 'どちらの値にしても矛盾した。さらに前の決め方まで戻る。';
+    case 'solved': return 'すべての節が真になった → <b>解が見つかった</b>。' + (f.A.some(a => a === 0) ? '（未定の変数は、どちらでもよい）' : '');
+    case 'unsat': return 'すべての枝が矛盾した → この問題に<b>解はない</b>（充足不能）。';
+  }
+  return '';
+}
+function hiSet(f){
+  if (f.op === 'decide') return new Set([f.node.v]);
+  if (f.op === 'unit') return new Set([f.uv]);
+  if (f.op === 'conflict') return new Set(P.clauses[f.cl].map(l => Math.abs(l) - 1));
+  return new Set();
+}
+
+function treeSVG(f){
+  const nodes = T.length;
+  if (nodes > 700) return `<div class="muted small" style="padding:30px 10px;text-align:center">探索の木が大きい（ノード ${nodes}個）ので図は省略します。右の比較で数を見てください。</div>`;
+  const W = 700, dy = Math.min(58, Math.max(26, 300 / Math.max(R.maxd, 1)));
+  const H = Math.max(150, 56 + R.maxd * dy);
+  const px = nd => R.leaves > 1 ? 30 + nd.x / (R.leaves - 1) * (W - 60) : W / 2, py = nd => 30 + nd.d * dy;
+  const sp = (W - 60) / Math.max(R.leaves - 1, 1);                 // 葉どうしの間隔
+  const r = Math.max(1.8, Math.min(13, dy * 0.42, sp * 0.45));
+  const big = r >= 9, under = big && dy >= 34;                     // 丸の中に 真/偽・✗、下に「名前＝値」
+  const path = new Set(); for (let n = f.node; n; n = n.parent) path.add(n.id);
+  let e = '', g = '';
+  T.forEach(nd => {
+    if (nd.f0 > cur) return;
+    if (nd.parent) e += `<line x1="${px(nd.parent)}" y1="${py(nd.parent)}" x2="${px(nd)}" y2="${py(nd)}" stroke="${path.has(nd.id) ? '#2f7fd9' : '#c3ccdb'}" stroke-width="${path.has(nd.id) ? 2.5 : 1.4}"/>`;
+    const st = nd.f1 <= cur ? nd.st : 'open';
+    const fill = {open:'#2f5d8a', conflict:'#5d6b82', exhaust:'#9aa7bd', solved:'#4ade80'}[st];
+    const isCur = nd === f.node;
+    g += `<circle cx="${px(nd)}" cy="${py(nd)}" r="${isCur ? r + (big ? 3 : 1.5) : r}" fill="${fill}" stroke="${isCur ? '#ff6b6b' : 'none'}" stroke-width="${big ? 3 : 2}"/>`;
+    if (big) {
+      const lab = nd.id === 0 ? '始' : st === 'conflict' || st === 'exhaust' ? '✗' : st === 'solved' ? '✓' : tf(nd.val);
+      g += `<text x="${px(nd)}" y="${py(nd) + 5}" text-anchor="middle" font-size="13" font-weight="bold" fill="${st === 'solved' ? '#06122a' : '#fff'}">${lab}</text>`;
+      if (nd.id && under) g += `<text x="${px(nd)}" y="${py(nd) + r + 14}" text-anchor="middle" font-size="11" fill="#5d6b82">${nm(nd.v)}＝${tf(nd.val)}</text>`;
+    }
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${e}${g}</svg>`;
+}
+
+function vizOf(f, hi){
+  const A = f.A, Wf = f.W;
+  if (P.viz === 'knight') {
+    return `<div class="people">${['A','B','C'].map((p,i) =>
+      `<div class="ppl ${Wf[i] === 2 ? 'unit' : ''} ${hi.has(i) ? 'hi' : ''}" style="--c:${P.vc(i)}"><b>${p}</b><span>${A[i] === 0 ? '？' : A[i] > 0 ? '騎士' : '嘘つき'}</span><small>${nm(i)}＝${A[i] === 0 ? '未定' : tf(A[i])}</small></div>`).join('')}</div>`;
+  }
+  if (P.viz === 'queens') {
+    const N = P.N, s = 58; let g = '';
+    for (let v = 0; v < N*N; v++) {
+      const r = v / N | 0, c = v % N, x = 4 + c*s, y = 4 + r*s;
+      g += `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${Wf[v] === 2 ? '#fff3c4' : (r + c) % 2 ? '#dfe5f0' : '#f7f9fc'}"/>`;
+      if (A[v] > 0) g += `<text x="${x + s/2}" y="${y + s/2 + 13}" text-anchor="middle" font-size="38" fill="#1a2030">♛</text>`;
+      else if (A[v] < 0) g += `<text x="${x + s/2}" y="${y + s/2 + 7}" text-anchor="middle" font-size="20" fill="#b5bdcb">×</text>`;
+      if (hi.has(v)) g += `<rect x="${x + 2}" y="${y + 2}" width="${s - 4}" height="${s - 4}" fill="none" stroke="#ff6b6b" stroke-width="3" rx="4"/>`;
+    }
+    return `<svg viewBox="0 0 ${N*s + 8} ${N*s + 8}" style="width:100%;max-width:260px;display:block;margin:0 auto;border-radius:8px;background:#fff">${g}</svg>
+      <div class="small muted" style="text-align:center;margin-top:4px">♛＝置く　×＝置かない　黄＝伝播で決まった</div>`;
+  }
+  // color
+  let e = '', g = '';
+  P.edges.forEach(([i,j]) => { e += `<line x1="${P.pos[i][0]}" y1="${P.pos[i][1]}" x2="${P.pos[j][0]}" y2="${P.pos[j][1]}" stroke="#aab4c6" stroke-width="2.5"/>`; });
+  P.pos.forEach(([x,y], i) => {
+    const cs = [0,1,2].map(c => A[i*3 + c]), tc = cs.indexOf(1);
+    const ring = [0,1,2].some(c => hi.has(i*3 + c));
+    g += `<circle cx="${x}" cy="${y}" r="24" fill="${tc >= 0 ? REG[tc] : '#fff'}" stroke="${ring ? '#ff6b6b' : '#5d6b82'}" stroke-width="${ring ? 4 : 2}"/>`
+      + `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="bold" fill="${tc >= 0 ? '#fff' : '#1a2030'}">${P.L[i]}</text>`;
+    [0,1,2].forEach(c => {
+      const cx = x - 16 + c*16, cy = y + 38, a = cs[c];
+      g += `<circle cx="${cx}" cy="${cy}" r="6" fill="${a > 0 ? REG[c] : '#fff'}" stroke="${REG[c]}" stroke-width="2" opacity="${a < 0 ? .3 : 1}"/>`
+        + (a < 0 ? `<line x1="${cx-5}" y1="${cy-5}" x2="${cx+5}" y2="${cy+5}" stroke="${REG[c]}" stroke-width="2"/>` : '');
+    });
+  });
+  return `<svg viewBox="0 0 260 245" style="width:100%;max-width:300px;display:block;margin:0 auto;background:#f7f9fc;border-radius:8px">${e}${g}</svg>
+    <div class="small muted" style="text-align:center;margin-top:4px">下の3つの丸：青・桃・緑を塗る（●）／塗らない（×）／未定（○）</div>`;
+}
+
+function renderFrame(i){
+  cur = Math.max(0, Math.min(frames.length - 1, i));
+  const f = frames[cur], hi = hiSet(f);
+  const [bg, fg] = OPC[f.op];
+  $('badge').textContent = OPL[f.op]; $('badge').style.background = bg; $('badge').style.color = fg;
+  $('msg').innerHTML = msgOf(f);
+  $('tree').innerHTML = treeSVG(f);
+  $('nums').innerHTML = `<div><b>${f.dec}</b><small>${alg === 'bt' ? '試した値' : '分岐'}</small></div><div><b>${f.uni}</b><small>伝播で決定</small></div><div><b>${f.con}</b><small>矛盾</small></div>`;
+  $('viz').innerHTML = vizOf(f, hi);
+  const m = P.clauses.length, sat = P.clauses.filter(c => clStatus(c, f.A) === 'sat').length;
+  let cl = `<div class="cnt">真になった節 <b>${sat}</b> / ${m}</div>`;
+  const row = k => { const s = clStatus(P.clauses[k], f.A);
+    return `<div class="cl ${s} ${f.cl === k ? 'focus' : ''}"><span class="idx">${k + 1}</span>${P.clauses[k].map(l => chip(l, f.A)).join('<span class="or">∨</span>')}<span class="mk">${s === 'sat' ? '✓' : s === 'bad' ? '✗ 全部偽' : s === 'unit' ? 'あと1つ' : ''}</span></div>`; };
+  if (m <= 24) cl += `<div class="cls">${P.clauses.map((_, k) => row(k)).join('')}</div>`;
+  else if (f.cl !== undefined) cl += `<div class="small muted" style="margin-bottom:4px">いま注目している節（${m}節のうち）</div>` + row(f.cl);
+  else cl += `<div class="small muted">節が多い（${m}節）ので、注目している節だけ表示します。</div>`;
+  $('clauses').innerHTML = cl;
+  $('progress').value = cur; $('stepLabel').textContent = `${cur} / ${frames.length - 1}`;
+  $('bPrev').disabled = $('bFirst').disabled = cur === 0;
+  $('bNext').disabled = $('bLast').disabled = cur >= frames.length - 1;
+}
+
+function renderCmp(){
+  const rows = [
+    ['総当たり', RUN.br.count, RUN.br.found ? '行（最初の解まで）' : '行（全部調べて解なし）', 'br'],
+    ['バックトラック', RUN.bt.dec, '回（試した値）', 'bt'],
+    ['DPLL', RUN.dp.dec, `回（分岐）＋伝播 ${RUN.dp.uni}`, 'dp'],
+  ];
+  const mx = Math.max(...rows.map(r => r[1])), w = v => Math.max(2, Math.log10(v + 1) / Math.log10(mx + 1) * 100);
+  $('cmp').innerHTML = rows.map(([n, v, u, k]) => `<div class="bar ${k === alg ? 'me' : ''}"><span class="nm">${n}</span><span class="tr"><span class="fl" style="display:block;width:${w(v)}%"></span></span><span class="v">${v.toLocaleString()}</span></div><div class="small muted" style="margin:-4px 0 4px 104px">${u}</div>`).join('')
+    + `<div class="small muted">変数 ${P.n}個 → 全部で 2<sup>${P.n}</sup> ＝ ${(2 ** P.n).toLocaleString()} 通り。${RUN.dp.found ? '解あり' : '解なし（充足不能）'}。</div>`;
+}
+
+/* ================= 制御 ================= */
+function setProblem(key){
+  stop(); P = PROBS[key];
+  RUN = {bt:runSearch(P, 'bt'), dp:runSearch(P, 'dp'), br:brute(P)};
+  $('pTabs').innerHTML = Object.keys(PROBS).map(k => `<button class="tab ${k === key ? 'on' : ''}" data-k="${k}">${PROBS[k].name}</button>`).join('');
+  $('pTabs').querySelectorAll('.tab').forEach(b => b.onclick = () => setProblem(b.dataset.k));
+  $('intro').textContent = P.intro;
+  $('groups').innerHTML = P.groups.map(g => `<li>${g.t}　<span class="muted">（${g.to - g.from}節）</span></li>`).join('');
+  setAlg(alg);
+}
+function setAlg(a){
+  stop(); alg = a; R = RUN[a]; frames = R.frames; T = R.T;
+  $('aTabs').innerHTML = [['bt','バックトラック'],['dp','DPLL（単位伝播つき）']].map(([k,n]) => `<button class="tab ${k === a ? 'on' : ''}" data-k="${k}">${n}</button>`).join('');
+  $('aTabs').querySelectorAll('.tab').forEach(b => b.onclick = () => setAlg(b.dataset.k));
+  $('progress').max = frames.length - 1;
+  renderCmp(); renderFrame(0);
+}
+const delay = () => 900 - (+$('speed').value) * 85;
+function stop(){ if (timer) { clearTimeout(timer); timer = null; } $('bPlay').textContent = '▶ 再生'; }
+function tick(){ if (cur >= frames.length - 1) { stop(); return; } renderFrame(cur + 1); timer = setTimeout(tick, delay()); }
+function play(){ hideTip(); if (timer) { stop(); return; } if (cur >= frames.length - 1) renderFrame(0); $('bPlay').textContent = '⏸ 停止'; timer = setTimeout(tick, delay()); }
+function goTo(i){ hideTip(); stop(); renderFrame(i); }
+function hideTip(){ tipOn = false; $('tip').classList.remove('show'); }
+
+$('bFirst').onclick = () => goTo(0);
+$('bPrev').onclick = () => goTo(cur - 1);
+$('bNext').onclick = () => goTo(cur + 1);
+$('bLast').onclick = () => goTo(frames.length - 1);
+$('bPlay').onclick = play;
+$('tipOk').onclick = hideTip;
+$('progress').oninput = e => goTo(+e.target.value);
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'range') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); goTo(cur + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(cur - 1); }
+  else if (e.key === ' ') { e.preventDefault(); play(); }
+});
+setProblem('knight');
+if (tipOn) $('tip').classList.add('show');
+</script>
+</body>
+</html>

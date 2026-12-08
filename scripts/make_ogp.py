@@ -42,6 +42,8 @@ ADVANCE = {
     "tm": "['inc','inc','inc','write','right','inc','inc','write','right'].forEach(function(o){"
           "document.querySelector('[data-op='+o+']').click();});",
     "gpa": "",
+    "sat": "hideTip();setProblem('k4');setAlg('bt');stop();goTo(Math.floor(frames.length*0.5));"
+           "document.getElementById('clauses').parentNode.style.display='none';",
     "prop": "tipOn=false;op='→';p2=true;q2=false;render2();",
     # cooc：ランキングを7行に絞って、下の②③（地図）まで入れる
     "cooc": "document.querySelectorAll('#rank .row').forEach(function(r,i){if(i>6)r.style.display='none'});"
@@ -67,6 +69,7 @@ ADVANCE = {
 }
 ANCHOR_SEL = {"prop": "#s2", "cooc": ".grid", "embed": "#map", "hanoi": "#modeViz .layout", "wnlca": "#out .res", "wnsugoroku": "#out"}   # 既定は .layout / .stage 以外を基準にしたい教材
 MARGIN = {"cooc": 4, "eliza": 3, "embed": 128, "hanoi": -4, "wnsunburst": 4}   # 切り出し位置の余白（既定 12px）
+EXTRA = {"sat": 80}   # 撮影ウィンドウを切り出しより高くする（最下端の右側が白く抜ける描画不具合の回避）
 ANCHOR_TOP = {"logic", "adder", "tm"}   # 再生ボタンが無い対話型：先頭から撮る
 
 def chrome(*args):
@@ -92,7 +95,7 @@ def shoot(name):
             m = re.search(r"<title>Y=(\d+)", out)
             y = max(0, int(m.group(1)) - MARGIN.get(name, 12)) if m else 0
         full = Path(d) / "full.png"
-        chrome(f"--window-size={W},{y + H}", f"--screenshot={full}", f"file://{tmp}")
+        chrome(f"--window-size={W},{y + H + EXTRA.get(name, 0)}", f"--screenshot={full}", f"file://{tmp}")
         Image.open(full).crop((0, y, W, y + H)).save(IMG / f"{name}.png")
 
 def tags(name, title):
