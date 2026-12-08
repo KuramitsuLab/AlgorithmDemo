@@ -22,58 +22,65 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:1280px; margin:0 auto; padding:20px 24px 60px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
 
-  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .controls { display:flex; gap:12px 18px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
   select, button { font-family:inherit; }
-  select { background:var(--panel2); color:var(--text);
-    border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
-  button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
-    border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer;
+  select { background:var(--panel); color:var(--text);
+    border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:14px; }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
     transition:background .12s,border-color .12s; }
-  button:hover:not(:disabled){ background:#e4eaf5; border-color:var(--accent); }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
   button:disabled { opacity:.4; cursor:not-allowed; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
   button.primary:hover:not(:disabled){ background:#1f6bc4; }
-  .spacer { flex:1; }
+  .hint { font-size:12px; color:var(--muted); }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  details.opt { margin-bottom:14px; font-size:13px; }
+  details.opt summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+  details.opt .row { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .sec { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; margin:14px 0 6px; }
+  .sec:first-child { margin-top:0; }
 
-  .layout { display:grid; grid-template-columns:1fr 330px; gap:18px; align-items:start; }
-  @media (max-width:880px){ .layout { grid-template-columns:1fr; } }
+  .layout { display:grid; grid-template-columns:300px 1fr; gap:20px; align-items:start; }
+  @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
+  .side { order:-1; }
 
-  .stage { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:18px; display:flex; flex-direction:column; align-items:center; }
-  canvas { background:#f7f9fc; border-radius:8px; max-width:100%; height:auto; }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; display:flex; flex-direction:column; align-items:center; }
+  canvas { background:#f7f9fc; border-radius:10px; max-width:100%; height:auto; }
   .desc { margin-top:14px; min-height:22px; font-size:14px; align-self:stretch;
     display:flex; align-items:center; gap:10px; }
   .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px;
     background:var(--panel2); border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
   .note { align-self:stretch; font-size:12px; color:var(--muted); margin-top:4px; min-height:18px; }
 
-  .side { display:flex; flex-direction:column; gap:18px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .card h3 { margin:0 0 12px; font-size:14px; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stat { text-align:center; background:var(--panel2); border-radius:8px; padding:8px 4px; }
-  .stat .num { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat { text-align:center; padding:2px 4px; }
+  .stat .num { font-size:24px; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums; }
   .stat .lab { font-size:11px; color:var(--muted); }
-  .info table { width:100%; border-collapse:collapse; font-size:13px; }
-  .info td { padding:5px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
-  .info td:first-child { color:var(--muted); white-space:nowrap; }
+  .more table { width:100%; border-collapse:collapse; font-size:13px; }
+  .more td { padding:5px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .more td:first-child { color:var(--muted); white-space:nowrap; }
   .ops { font-size:13px; color:var(--text); line-height:1.6; }
   .ops b { color:var(--accent); }
   .legend { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; color:var(--muted); }
   .legend span { display:inline-flex; align-items:center; gap:6px; }
   .legend i { width:14px; height:14px; border-radius:3px; display:inline-block; flex:none; background:#fff; }
 
-  .playbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:18px 0; }
+  .playbar { flex-basis:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   #progress { flex:1; min-width:180px; accent-color:var(--accent); }
   .step-label { font-size:13px; color:var(--muted); white-space:nowrap; }
   kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
@@ -96,6 +103,11 @@
   .cell.cand { border-color:var(--frontier); box-shadow:0 0 0 3px #ffd24acc; z-index:1; }
   .cell.best { border-color:var(--path); box-shadow:0 0 0 3px #4ade80cc; z-index:1; }
   #score { text-align:center; font-size:13px; color:var(--muted); margin-bottom:8px; font-variant-numeric:tabular-nums; }
+  #tip { position:relative; display:none; width:fit-content; margin:0 auto 14px; background:#ffe9e9; border:2px solid var(--red);
+    border-radius:12px; padding:6px 16px; font-size:15px; font-weight:700; color:#8a1f1f; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  #tip.show { display:block; }
+  #tip::after { content:""; position:absolute; left:50%; bottom:-9px; width:14px; height:14px; background:#ffe9e9;
+    border-right:2px solid var(--red); border-bottom:2px solid var(--red); transform:translateX(-50%) rotate(45deg); }
   #status { text-align:center; font-size:14px; font-weight:600; min-height:22px; }
 .note-btns{margin-left:auto;display:flex;gap:8px}
 .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
@@ -105,7 +117,7 @@
 </head>
 <body>
 <header>
-  <h1>⚫ ミニオセロ(6×6)</h1>
+  <h1>ミニオセロ(6×6)</h1>
   <span class="sub">ルールベース AI：評価関数つきミニマックス法 / αβ枝刈りで「ゲーム木」を先読みする</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
 </header>
@@ -113,34 +125,57 @@
 <div class="wrap">
   <div class="controls">
     <div class="field">
-      <label>探索アルゴリズム</label>
+      <label>探索</label>
       <select id="algo">
         <option value="mm">ミニマックス法（全部読む）</option>
         <option value="ab" selected>αβ枝刈り</option>
       </select>
     </div>
     <div class="field">
-      <label>評価関数（葉の点数）</label>
+      <label>評価関数</label>
       <select id="eval">
         <option value="disc">石の数の差</option>
         <option value="pos" selected>位置の重み＋打てる手の数</option>
       </select>
     </div>
     <div class="field">
-      <label>手の並び順</label>
-      <select id="order">
-        <option value="none" selected>盤の順（左上から）</option>
-        <option value="good">位置の重みが大きい順</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>読みの深さ（AIの強さ）</label>
+      <label>読みの深さ</label>
       <select id="sd">
         <option value="1">1手先</option>
         <option value="2">2手先</option>
         <option value="3">3手先</option>
         <option value="4" selected>4手先</option>
         <option value="5">5手先</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>あなたの石</label>
+      <select id="side">
+        <option value="1" selected>●黒（先手）</option>
+        <option value="2">○白（後手）</option>
+      </select>
+    </div>
+    <button id="newGame" class="primary">新しいゲーム</button>
+    <button id="hint" title="あなたの手番の局面をAIに読ませる">この局面を探索</button>
+    <div class="playbar">
+    <button id="toStart" title="最初へ">⏮</button>
+    <button id="prev" title="1コマ戻る">◀ 戻る</button>
+    <button id="play" class="primary" title="再生/一時停止">▶ 再生</button>
+    <button id="next" title="1コマ進む">次へ ▶</button>
+    <button id="toEnd" title="最後へ">⏭</button>
+    <input type="range" id="progress" min="0" max="0" value="0">
+    <span class="step-label" id="stepLabel">0 / 0</span>
+    <span class="hint"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd> <kbd>N</kbd></span>
+    </div>
+  </div>
+  <details class="opt">
+    <summary>詳細設定</summary>
+    <div class="row">
+    <div class="field">
+      <label>手の並び順</label>
+      <select id="order">
+        <option value="none" selected>盤の順（左上から）</option>
+        <option value="good">位置の重みが大きい順</option>
       </select>
     </div>
     <div class="field">
@@ -154,30 +189,11 @@
       </select>
     </div>
     <div class="field">
-      <label>あなたの石</label>
-      <select id="side">
-        <option value="1" selected>●黒（先手）</option>
-        <option value="2">○白（後手）</option>
-      </select>
-    </div>
-    <div class="field"><label>&nbsp;</label><button id="newGame" class="primary">新しいゲーム</button></div>
-    <div class="field"><label>&nbsp;</label><button id="hint" title="あなたの手番の局面をAIに読ませる">💡 この局面を探索</button></div>
-    <div class="spacer"></div>
-    <div class="field">
       <label>再生速度</label>
       <input type="range" id="speed" min="1" max="60" value="30" style="width:130px;accent-color:var(--accent)">
     </div>
-  </div>
-
-  <div class="playbar">
-    <button id="toStart" title="最初へ">⏮</button>
-    <button id="prev" title="1コマ戻る">◀ 戻る</button>
-    <button id="play" class="primary" title="再生/一時停止">▶ 再生</button>
-    <button id="next" title="1コマ進む">次へ ▶</button>
-    <button id="toEnd" title="最後へ">⏭</button>
-    <input type="range" id="progress" min="0" max="0" value="0">
-    <span class="step-label" id="stepLabel">0 / 0</span>
-  </div>
+    </div>
+  </details>
 
   <div class="layout">
     <div>
@@ -193,50 +209,45 @@
 
     <div class="side">
       <div class="card">
-        <h3>🎮 対戦盤</h3>
+        <h3>対戦盤</h3>
         <div id="score"></div>
+        <div id="tip"></div>
         <div class="board" id="board"></div>
         <div id="status"></div>
       </div>
 
       <div class="card">
-        <h3>📊 探索の進み具合</h3>
         <div class="stats">
           <div class="stat"><div class="num" id="nodeCount">0</div><div class="lab">読んだ局面（累計）</div></div>
           <div class="stat"><div class="num" id="totalCount">—</div><div class="lab">この探索の総数</div></div>
           <div class="stat"><div class="num" id="depthNow">0</div><div class="lab">いまの深さ</div></div>
           <div class="stat"><div class="num" id="cutCount">0</div><div class="lab">枝刈りの回数</div></div>
         </div>
-        <div style="margin-top:10px;font-size:12px;color:var(--muted)">この深さまで読むのに必要な局面数</div>
-        <table style="width:100%;font-size:13px;margin-top:4px">
-          <tr><td>ミニマックス</td><td style="text-align:right" id="cmpMM">—</td></tr>
-          <tr><td>αβ枝刈り</td><td style="text-align:right" id="cmpAB">—</td></tr>
-          <tr><td>削減率</td><td style="text-align:right;color:var(--path);font-weight:700" id="cmpRate">—</td></tr>
-        </table>
       </div>
 
-      <div class="card">
-        <h3>📐 ルールと評価値</h3>
+      <details class="more">
+        <summary>くわしく（ルール・性質・凡例）</summary>
+        <div class="sec">ルールと評価値</div>
         <div class="ops">
           <b>ルール</b>：相手の石を自分の石ではさむとひっくり返せる。打てなければパス。両者打てなくなったら終局し、石の多い方が勝ち<br>
           <b>評価値</b>：<b>黒</b>が有利なほど <b>＋</b>、<b>白</b>が有利なほど <b>−</b><br>
           <b>MAX（黒の手番）</b>は最大、<b>MIN（白の手番）</b>は最小を選ぶ。<br>
           6×6 は読み切れないので、指定の深さで読みを打ち切り<b>評価関数</b>で葉に点数をつける（終局なら勝敗で ±1000 以上）。
         </div>
-      </div>
-
-      <div class="card info">
-        <h3>⏱ アルゴリズムの性質</h3>
+        <div class="sec">この深さまで読むのに必要な局面数</div>
+        <table style="width:100%;font-size:13px;margin-top:4px">
+          <tr><td>ミニマックス</td><td style="text-align:right" id="cmpMM">—</td></tr>
+          <tr><td>αβ枝刈り</td><td style="text-align:right" id="cmpAB">—</td></tr>
+          <tr><td>削減率</td><td style="text-align:right;color:var(--path);font-weight:700" id="cmpRate">—</td></tr>
+        </table>
+        <div class="sec">アルゴリズムの性質</div>
         <table>
           <tr><td>探索</td><td id="iOrder">—</td></tr>
           <tr><td>枝刈り</td><td id="iPrune">—</td></tr>
           <tr><td>特徴</td><td id="iNote">—</td></tr>
           <tr><td>評価関数</td><td id="iEval">—</td></tr>
         </table>
-      </div>
-
-      <div class="card">
-        <h3>🎨 見かたの凡例</h3>
+        <div class="sec">見かたの凡例</div>
         <div class="legend">
           <span><i style="border:3px solid var(--current)"></i>いま試している手</span>
           <span><i style="border:3px solid var(--path)"></i>ここまでの最良手</span>
@@ -245,14 +256,10 @@
           <span><i style="border:1px solid #9aa6bd;opacity:.45"></i>✂ 枝刈り（読まない）</span>
           <span><i style="border:1px solid #9aa6bd"></i>…n：先を省略した局面数</span>
         </div>
-      </div>
+        <p class="note" style="margin:10px 0 0">各行は「上の行で赤枠の手を指した後の局面」から指せる手を並べたもの。深さが進むほど下の行が増える（＝スタック）。</p>
+      </details>
     </div>
   </div>
-
-  <p style="color:var(--muted);font-size:12px;margin-top:16px">
-    キーボード: <kbd>←</kbd>/<kbd>→</kbd> 1コマ移動 ・ <kbd>Space</kbd> 再生切替 ・ <kbd>N</kbd> 新しいゲーム ／
-    各行は「上の行で赤枠の手を指した後の局面」から指せる手を並べたもの（赤い小枠＝その手で置いた場所）。深さが進むほど下の行が増える（＝スタック）。
-  </p>
 </div>
 
 <script>
@@ -519,7 +526,7 @@ function idleFrames(msg){
 // ====================================================================
 // 対戦
 // ====================================================================
-const IDLE_MSG = "あなたの番です。打てる場所（白い点）をクリックするとAIがその後の局面を読み始めます（💡で自分の番の局面も読ませられます）。";
+const IDLE_MSG = "あなたの番です。打てる場所（白い点）をクリックするとAIがその後の局面を読み始めます（「この局面を探索」で自分の番の局面も読ませられます）。";
 
 function newGame(){
   stop();
@@ -562,10 +569,13 @@ function updateStatus(){
     const w = x>y ? B : y>x ? W : 0;
     s = !w ? "引き分け" : w===human ? `あなたの勝ち（${SYM[w]}）！` : `AI の勝ち（${SYM[w]}）`;
   } else {
-    s = turn===human ? `あなたの番です（${SYM[turn]}）` : `AI が考え中…（${SYM[turn]}）`;
-    if (passMsg) s = passMsg + " " + s;
+    s = turn===human ? "" : `AI が考え中…（${SYM[turn]}）`;
+    if (passMsg) s = (passMsg + " " + s).trim();
   }
   $("status").textContent=s;
+  const tip=$("tip"), mine=!over && turn===human;
+  tip.classList.toggle("show",mine);
+  if (mine) tip.textContent=`${SYM[human]}を置いてください`;
 }
 
 function renderBoard(f){
@@ -727,7 +737,7 @@ function stop(){ playing=false; clearTimeout(timer); $("play").textContent="▶ 
 function onParam(){
   showInfo();
   if (aiPending) think(true);
-  else if (!over && turn===human) idleFrames("設定を変更しました。打てる場所をクリックするか、💡で探索してください。");
+  else if (!over && turn===human) idleFrames("設定を変更しました。打てる場所をクリックするか、「この局面を探索」を押してください。");
 }
 ["algo","eval","order","sd","depth"].forEach(k => $(k).onchange = onParam);
 $("side").onchange = newGame;
