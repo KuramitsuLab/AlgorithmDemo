@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方程式を解く（二分法とニュートン法）— 半分ずつ vs 接線で一気に</title>
+<meta name="description" content="f(x)=0 の解を数値で求める二分法とニュートン法を再生・逆再生。区間を半分にする二分法は1回で約0.3桁、接線を使うニュートン法は1回で桁数が倍々に。正しい桁数の増え方を比べます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="方程式を解く（二分法とニュートン法）">
+<meta property="og:description" content="半分ずつ vs 接線で一気に。正しい桁数の増え方を比べて、収束の速さを体感。">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/root.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/root.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8;
+    --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9;
+    --frontier:#ffd24a; --current:#ff6b6b; --path:#4ade80; --goal:#c084fc; --newton:#9b5de5;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+         background:var(--bg); color:var(--text); line-height:1.5; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
+  header .sub { color:var(--muted); font-size:13px; }
+  header .note-link { margin-left:auto; display:inline-flex; align-items:center; gap:6px;
+    background:var(--panel2); color:var(--accent); border:1px solid var(--line);
+    border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; text-decoration:none; }
+  header .note-link:hover { border-color:var(--accent); background:var(--panel); }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 24px 60px; }
+
+  .controls { display:flex; gap:12px 18px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
+  select, button, input { font-family:inherit; }
+  select, input[type=number] { background:var(--panel); color:var(--text);
+    border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:14px; }
+  input[type=number] { width:84px; }
+  button { background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:8px 14px; font-size:13.5px; cursor:pointer;
+    transition:background .12s,border-color .12s; }
+  button:hover:not(:disabled){ background:#e8effa; border-color:var(--accent); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:600; }
+  button.primary:hover:not(:disabled){ background:#1f6bc4; }
+  .hint { font-size:12px; color:var(--muted); }
+  kbd { background:var(--panel2); border:1px solid var(--line); border-bottom-width:2px;
+        border-radius:5px; padding:1px 6px; font-size:12px; font-family:inherit; }
+  .tabs { display:flex; }
+  .tabs button { border-radius:0; border-right-width:0; }
+  .tabs button:first-child { border-radius:8px 0 0 8px; }
+  .tabs button:last-child { border-radius:0 8px 8px 0; border-right-width:1px; }
+  .tabs button.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .playbar { flex-basis:100%; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .playbar input[type=range] { flex:1; min-width:140px; accent-color:var(--accent); }
+  .step-label { font-size:13px; color:var(--muted); white-space:nowrap; }
+  .playbar .hint { margin-left:auto; }
+  #tipRow { flex-basis:100%; height:0; }
+  #tip { position:relative; display:none; width:fit-content; margin:12px 0 4px 118px; background:#ffe9e9; border:2px solid var(--current);
+    border-radius:12px; padding:6px 8px 6px 14px; font-size:13.5px; font-weight:700; color:#8a1f1f; box-shadow:0 2px 8px rgba(0,0,0,.08); align-items:center; gap:10px; }
+  #tip.show { display:inline-flex; }
+  #tip::before { content:""; position:absolute; top:-9px; left:36px; width:14px; height:14px; background:#ffe9e9;
+    border-left:2px solid var(--current); border-top:2px solid var(--current); transform:rotate(45deg); }
+  #tip button { padding:2px 10px; font-size:12px; font-weight:700; background:var(--current); border-color:var(--current); color:#fff; }
+  details.opt { font-size:13px; }
+  details.opt summary { cursor:pointer; color:var(--muted); font-size:12.5px; }
+  details.opt .row { display:flex; gap:12px 20px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  .sec { font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; margin:14px 0 6px; }
+  .sec:first-child { margin-top:0; }
+
+  .layout { display:grid; grid-template-columns:1fr 300px; gap:20px; align-items:start; }
+  @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
+  .stage { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:16px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  canvas { background:#f7f9fc; border-radius:10px; max-width:100%; height:auto; }
+  .desc { min-height:44px; font-size:15px; align-self:stretch; display:flex; align-items:center; gap:10px; }
+  .desc .badge { font-size:11px; padding:2px 8px; border-radius:999px; background:var(--panel2);
+    border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
+  .desc .badge.ok { background:var(--path); border-color:var(--path); color:#06122a; font-weight:700; }
+  .side { display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h3 { margin:0 0 8px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
+  .card h3 i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .val { font-family:Consolas,Menlo,monospace; font-size:15px; font-weight:700; word-break:break-all; }
+  .kv { display:flex; justify-content:space-between; gap:8px; font-size:13px; padding:2px 0; }
+  .kv span:first-child { color:var(--muted); }
+  .kv span:last-child { font-family:Consolas,Menlo,monospace; text-align:right; }
+  .digits { font-size:24px; font-weight:700; line-height:1.2; }
+  .digits small { font-size:12px; color:var(--muted); font-weight:400; margin-left:4px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { border:1px solid var(--line); padding:5px 8px; text-align:right; }
+  th { background:var(--panel2); color:var(--muted); font-weight:600; }
+  td:first-child, th:first-child { text-align:left; }
+  .ops { font-size:13px; line-height:1.8; }
+  .mono { font-family:Consolas,Menlo,monospace; }
+  .warn { color:#c0392b; font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>方程式を解く（二分法とニュートン法）</h1>
+  <span class="sub">半分ずつ vs 接線で一気に</span>
+  <a class="note-link" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">一覧</a>
+</header>
+
+<div class="wrap">
+  <div class="controls">
+    <div class="tabs" id="tabs">
+      <button data-m="both" class="on">比べる</button>
+      <button data-m="bis">二分法</button>
+      <button data-m="newton">ニュートン法</button>
+    </div>
+    <div class="field"><label>方程式</label>
+      <select id="fsel"></select>
+    </div>
+    <details class="opt"><summary>詳細設定</summary>
+      <div class="row">
+        <label class="field">二分法の区間 [a, b] <input type="number" id="ia" step="any"> <input type="number" id="ib" step="any"></label>
+        <label class="field">ニュートン法の出発点 x₀ <input type="number" id="ix" step="any"></label>
+        <button id="reset" class="small">初期値に戻す</button>
+        <label class="field">再生速度 <input type="range" id="speed" min="1" max="10" value="5"></label>
+      </div>
+    </details>
+    <div class="playbar">
+      <button id="bFirst" title="最初">⏮</button>
+      <button id="bPrev">◀ 戻る</button>
+      <button id="bPlay" class="primary">▶ 再生</button>
+      <button id="bNext">次へ ▶</button>
+      <button id="bLast" title="最後">⏭</button>
+      <input type="range" id="progress" min="0" max="0" value="0">
+      <span class="step-label" id="stepLabel">0 / 0</span>
+      <span class="hint"><kbd>←</kbd><kbd>→</kbd> <kbd>Space</kbd></span>
+    </div>
+    <div id="tip">再生を押すと、答え（紫の線）にだんだん近づきます<button id="tipOk">OK</button></div>
+  </div>
+
+  <div class="layout">
+    <div class="stage">
+      <canvas id="cv" width="760" height="300"></canvas>
+      <canvas id="cv2" width="760" height="230"></canvas>
+      <div class="desc"><span class="badge" id="badge">準備完了</span><span id="descText"></span></div>
+    </div>
+
+    <div class="side">
+      <div class="card" id="cardB">
+        <h3><i style="background:var(--accent)"></i>二分法</h3>
+        <div class="digits"><span id="bDig">0</span><small>桁 正しい</small></div>
+        <div class="kv"><span>区間</span><span id="bInt">—</span></div>
+        <div class="kv"><span>近似値</span><span id="bX">—</span></div>
+        <div class="kv"><span>誤差</span><span id="bErr">—</span></div>
+      </div>
+      <div class="card" id="cardN">
+        <h3><i style="background:var(--newton)"></i>ニュートン法</h3>
+        <div class="digits"><span id="nDig">0</span><small>桁 正しい</small></div>
+        <div class="kv"><span>近似値 xₙ</span><span id="nX">—</span></div>
+        <div class="kv"><span>傾き f′(xₙ)</span><span id="nD">—</span></div>
+        <div class="kv"><span>誤差</span><span id="nErr">—</span></div>
+      </div>
+      <details class="more">
+        <summary>くわしく（比較表・しくみ）</summary>
+        <div class="sec">10桁・15桁そろうまでの回数</div>
+        <table id="cmp"></table>
+        <div class="sec">二分法</div>
+        <div class="ops">f(a) と f(b) の<b>符号が違う</b>区間には解がある。真ん中 m の符号を見て、解のある<b>半分</b>だけ残す。<br>1回で区間が半分 → 約 <b>0.3桁</b>ずつ増える（<span class="mono">log₁₀2</span>）。必ず収束するが遅い。</div>
+        <div class="sec">ニュートン法</div>
+        <div class="ops mono">x ← x − f(x) / f′(x)</div>
+        <div class="ops">いまの点の<b>接線</b>が x 軸と交わる点を次の近似にする。解に近いと<b>正しい桁数が1回で倍</b>になる（2次収束）。<br>ただし出発点が悪いと、遠くへ飛んだり（傾き≈0）収束しないことも。詳細設定で x₀ を変えて試そう。</div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const FUNCS = {
+  sq:   { name: "x² − 2 = 0（√2）",       f: x => x*x - 2,        d: x => 2*x,            a: 0,   b: 2,   x0: 2,   v: [-0.4, 2.6] },
+  cube: { name: "x³ − x − 1 = 0",          f: x => x**3 - x - 1,   d: x => 3*x*x - 1,      a: 1,   b: 2,   x0: 1.2, v: [0.4, 2.3] },
+  cos:  { name: "cos x − x = 0",           f: x => Math.cos(x) - x, d: x => -Math.sin(x) - 1, a: 0,   b: 1,   x0: 0.2, v: [-0.3, 1.6] },
+  exp:  { name: "eˣ − 3 = 0（ln 3）",      f: x => Math.exp(x) - 3, d: x => Math.exp(x),     a: 0,   b: 3,   x0: 3,   v: [-0.5, 3.4] },
+};
+$("fsel").innerHTML = Object.keys(FUNCS).map(k => `<option value="${k}">${FUNCS[k].name}</option>`).join("");
+
+let fn = FUNCS.sq, root = 0, mode = "both";
+let B = [], Nw = [], frames = [], cur = 0, timer = null, tipOn = true, note = "";
+
+function trueRoot(F, a, b){          // 十分細かい二分法で「正解」を作る
+  let lo = a, hi = b; const sl = Math.sign(F.f(lo));
+  for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (Math.sign(F.f(m)) === sl) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+const digitsOf = e => e <= 1e-15 ? 15 : Math.max(0, -Math.log10(e));
+const fx = (x, n = 12) => (Math.abs(x) < 1e-3 && x !== 0 ? x.toExponential(4) : x.toPrecision(n).replace(/\.?0+$/, ""));
+const fe = e => e === 0 ? "0" : e.toExponential(2);
+
+/* ================= 録画 ================= */
+function build(){
+  stop();
+  const a0 = +$("ia").value, b0 = +$("ib").value, x00 = +$("ix").value;
+  note = "";
+  root = trueRoot(fn, fn.a, fn.b);
+  // 二分法
+  B = [];
+  let a = a0, b = b0;
+  if (!(fn.f(a) * fn.f(b) < 0)) { note = "二分法：f(a) と f(b) の符号が同じです。a, b を符号が違う区間にしてください。"; B.push({ k: 0, a, b, m: (a + b) / 2, err: Math.abs((a + b) / 2 - root), dir: 0 }); }
+  else {
+    for (let k = 0; k < 60; k++) {
+      const m = (a + b) / 2, fm = fn.f(m), sa = Math.sign(fn.f(a));
+      const dir = fm === 0 ? 0 : (Math.sign(fm) === sa ? 1 : -1);      // 1: 解は右半分 / -1: 左半分
+      B.push({ k, a, b, m, fm, err: Math.abs(m - root), dir });
+      if (b - a < 1e-14 || fm === 0) break;
+      if (dir === 1) a = m; else b = m;
+    }
+  }
+  // ニュートン法
+  Nw = [];
+  let x = x00;
+  for (let k = 0; k < 40; k++) {
+    const y = fn.f(x), d = fn.d(x), err = Math.abs(x - root);
+    if (!isFinite(x) || Math.abs(x) > 1e8) { note += (note ? " " : "") + "ニュートン法：遠くへ飛んでしまいました。"; break; }
+    if (Math.abs(d) < 1e-12) { Nw.push({ k, x, y, d, nx: null, err }); note += (note ? " " : "") + "ニュートン法：傾きが 0 で、先へ進めません。"; break; }
+    const nx = x - y / d;
+    Nw.push({ k, x, y, d, nx, err });
+    if (err < 1e-15 || Math.abs(nx - x) < 1e-16) break;
+    x = nx;
+  }
+  setFrames();
+}
+function setFrames(){
+  const n = mode === "bis" ? B.length : mode === "newton" ? Nw.length : Math.max(B.length, Nw.length);
+  frames = Array.from({ length: n }, (_, i) => i);
+  $("progress").max = n - 1; renderFrame(Math.min(cur, n - 1));
+}
+
+/* ================= 描画 ================= */
+const cv = $("cv"), ctx = cv.getContext("2d"), cv2 = $("cv2"), c2 = cv2.getContext("2d");
+const COL = { bis: "#2f7fd9", newton: "#9b5de5", cur: "#ff6b6b", goal: "#c084fc", curve: "#2b3344", muted: "#5d6b82" };
+
+function plotRange(){
+  const [v0, v1] = fn.v; let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i <= 200; i++) { const y = fn.f(v0 + (v1 - v0) * i / 200); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+  lo = Math.min(lo, 0); hi = Math.max(hi, 0); const p = (hi - lo) * 0.08;
+  return { x0: v0, x1: v1, y0: lo - p, y1: hi + p };
+}
+function T(s, x, y, o = {}){ ctx.font = (o.b ? "bold " : "") + (o.s || 12) + "px sans-serif"; ctx.fillStyle = o.c || COL.muted; ctx.textAlign = o.a || "left"; ctx.fillText(s, x, y); }
+
+function draw(i){
+  const b = B[Math.min(i, B.length - 1)], n = Nw[Math.min(i, Nw.length - 1)];
+  const showB = mode !== "newton", showN = mode !== "bis";
+  const W = cv.width, H = cv.height, L = 44, R = 20, Tp = 18, Bt = 30, R_ = plotRange();
+  const X = x => L + (x - R_.x0) / (R_.x1 - R_.x0) * (W - L - R);
+  const Y = y => Tp + (R_.y1 - y) / (R_.y1 - R_.y0) * (H - Tp - Bt);
+  ctx.clearRect(0, 0, W, H);
+  // 軸
+  ctx.strokeStyle = "#c3ccdc"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(W - R, Y(0)); ctx.stroke();
+  T("y = 0", W - R, Y(0) - 6, { a: "right" });
+  // 二分法：区間の帯
+  if (showB) {
+    ctx.fillStyle = "rgba(47,127,217,.16)"; ctx.fillRect(X(b.a), Tp, Math.max(2, X(b.b) - X(b.a)), H - Tp - Bt);
+    ctx.strokeStyle = COL.bis; ctx.lineWidth = 2; [b.a, b.b].forEach(v => { ctx.beginPath(); ctx.moveTo(X(v), Tp); ctx.lineTo(X(v), H - Bt); ctx.stroke(); });
+  }
+  // 曲線
+  ctx.strokeStyle = COL.curve; ctx.lineWidth = 2.5; ctx.beginPath();
+  for (let k = 0; k <= 300; k++) { const x = R_.x0 + (R_.x1 - R_.x0) * k / 300, y = fn.f(x); k ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); }
+  ctx.stroke();
+  // 解
+  ctx.strokeStyle = COL.goal; ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(root), Tp); ctx.lineTo(X(root), H - Bt); ctx.stroke(); ctx.setLineDash([]);
+  T(`解 ${fx(root, 8)}`, X(root), H - 10, { a: "center", b: 1, c: COL.goal, s: 12 });
+  // 二分法：真ん中
+  if (showB) {
+    const fm = fn.f(b.m);
+    ctx.fillStyle = "#ffd24a"; ctx.strokeStyle = "#b8860b"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(X(b.m), Y(fm), 6, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#b8860b"; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(b.m), Y(0)); ctx.lineTo(X(b.m), Y(fm)); ctx.stroke(); ctx.setLineDash([]);
+    T("二分法の真ん中", X(b.m), Tp - 4, { a: "center", c: COL.bis, b: 1 });
+  }
+  // ニュートン法：接線
+  if (showN) {
+    const px = X(n.x), py = Y(n.y);
+    ctx.strokeStyle = "rgba(155,93,229,.55)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px, Y(0)); ctx.lineTo(px, py); ctx.stroke(); ctx.setLineDash([]);
+    if (n.nx !== null) {
+      // 接線（見やすく少し延長）
+      const ext = (n.nx - n.x) * 0.25, xa = n.x - ext, xb = n.nx + ext;
+      ctx.strokeStyle = COL.newton; ctx.lineWidth = 2.5; ctx.beginPath();
+      ctx.moveTo(X(xa), Y(n.y + n.d * (xa - n.x))); ctx.lineTo(X(xb), Y(n.y + n.d * (xb - n.x))); ctx.stroke();
+      ctx.fillStyle = COL.cur; ctx.beginPath(); ctx.arc(X(n.nx), Y(0), 5, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = COL.newton; ctx.beginPath(); ctx.arc(px, py, 6, 0, 7); ctx.fill();
+    T("ニュートン法の点", px, py > Y(0) ? py + 20 : py - 12, { a: "center", c: COL.newton, b: 1 });
+  }
+  // 誤差グラフ
+  drawDigits(i);
+}
+
+function drawDigits(i){
+  const W = cv2.width, H = cv2.height, L = 44, R = 20, Tp = 22, Bt = 28;
+  c2.clearRect(0, 0, W, H);
+  const maxK = Math.max(mode === "newton" ? 0 : B.length - 1, mode === "bis" ? 0 : Nw.length - 1, 8);
+  const X = k => L + k / maxK * (W - L - R), Y = d => H - Bt - Math.min(d, 16) / 16 * (H - Tp - Bt);
+  c2.font = "12px sans-serif"; c2.fillStyle = COL.muted; c2.textAlign = "left"; c2.fillText("正しい桁数（回数ごと）", L, 14);
+  [0, 4, 8, 12, 16].forEach(d => {
+    c2.strokeStyle = "#e1e6f0"; c2.lineWidth = 1; c2.beginPath(); c2.moveTo(L, Y(d)); c2.lineTo(W - R, Y(d)); c2.stroke();
+    c2.fillStyle = COL.muted; c2.textAlign = "right"; c2.fillText(d, L - 6, Y(d) + 4);
+  });
+  const step = maxK > 24 ? 5 : maxK > 12 ? 2 : 1;
+  for (let k = 0; k <= maxK; k += step) { c2.fillStyle = COL.muted; c2.textAlign = "center"; c2.fillText(k, X(k), H - 10); }
+  c2.textAlign = "right"; c2.fillText("回", W - R, H - 10);
+  const line = (arr, col) => {
+    const upto = Math.min(i, arr.length - 1);
+    c2.strokeStyle = col; c2.lineWidth = 2.5; c2.beginPath();
+    for (let k = 0; k <= upto; k++) { const p = [X(k), Y(digitsOf(arr[k].err))]; k ? c2.lineTo(...p) : c2.moveTo(...p); }
+    c2.stroke();
+    c2.fillStyle = col; c2.beginPath(); c2.arc(X(upto), Y(digitsOf(arr[upto].err)), 5, 0, 7); c2.fill();
+  };
+  if (mode !== "newton") line(B, COL.bis);
+  if (mode !== "bis") line(Nw, COL.newton);
+}
+
+/* ================= 表示 ================= */
+function renderFrame(i){
+  cur = i; if (!frames.length) return;
+  const bi = Math.min(i, B.length - 1), ni = Math.min(i, Nw.length - 1), b = B[bi], n = Nw[ni];
+  $("progress").value = i; $("stepLabel").textContent = `${i} / ${frames.length - 1}`;
+  $("cardB").style.display = mode === "newton" ? "none" : ""; $("cardN").style.display = mode === "bis" ? "none" : "";
+  $("bInt").textContent = `[${fx(b.a, 8)}, ${fx(b.b, 8)}]`; $("bX").textContent = fx(b.m); $("bErr").textContent = fe(b.err);
+  $("bDig").textContent = Math.floor(digitsOf(b.err));
+  $("nX").textContent = fx(n.x); $("nD").textContent = fx(n.d, 6); $("nErr").textContent = fe(n.err);
+  $("nDig").textContent = Math.floor(digitsOf(n.err));
+  // 説明
+  const parts = [];
+  if (mode !== "newton") parts.push(bi === B.length - 1 && B.length > 1 && b.err < 1e-12 ? `二分法：${bi} 回で ${Math.floor(digitsOf(b.err))} 桁そろいました。` :
+    b.dir === 0 && !(b.fm !== undefined && b.fm !== 0) ? `二分法：区間 [${fx(b.a, 5)}, ${fx(b.b, 5)}] の真ん中 ${fx(b.m, 6)} を調べます。` :
+    `二分法：真ん中 ${fx(b.m, 6)} で f ${b.fm > 0 ? "＞" : "＜"} 0 → 解は${b.dir === 1 ? "右" : "左"}半分。区間が半分に。`);
+  if (mode !== "bis") parts.push(n.nx === null ? "ニュートン法：ここで止まりました。" :
+    ni === Nw.length - 1 && n.err < 1e-12 ? `ニュートン法：${ni} 回で ${Math.floor(digitsOf(n.err))} 桁そろいました。` :
+    `ニュートン法：x=${fx(n.x, 6)} の接線が x 軸と交わる ${fx(n.nx, 6)} を次の近似に。`);
+  $("descText").innerHTML = parts.join("<br>") + (note ? `<br><span class="warn">${note}</span>` : "");
+  const done = (mode === "bis" ? bi === B.length - 1 : mode === "newton" ? ni === Nw.length - 1 : bi === B.length - 1 && ni === Nw.length - 1);
+  $("badge").textContent = done ? "完了" : `${i} 回目`; $("badge").className = "badge" + (done ? " ok" : "");
+  draw(i);
+}
+
+function cmpTable(){
+  const reach = (arr, d) => { const k = arr.findIndex(e => digitsOf(e.err) >= d); return k < 0 ? "—" : k + " 回"; };
+  $("cmp").innerHTML = `<tr><th>桁数</th><th>二分法</th><th>ニュートン法</th></tr>` +
+    [3, 6, 10, 15].map(d => `<tr><td>${d} 桁</td><td>${reach(B, d)}</td><td>${reach(Nw, d)}</td></tr>`).join("");
+}
+
+/* ================= 操作 ================= */
+function goTo(i){ renderFrame(Math.max(0, Math.min(frames.length - 1, i))); }
+function stop(){ if (timer) { clearTimeout(timer); timer = null; } $("bPlay").textContent = "▶ 再生"; }
+function tick(){ if (cur >= frames.length - 1) { stop(); return; } goTo(cur + 1); timer = setTimeout(tick, 1300 - (+$("speed").value) * 110); }
+function play(){ hideTip(); if (timer) { stop(); return; } if (cur >= frames.length - 1) goTo(0); $("bPlay").textContent = "⏸ 停止"; timer = setTimeout(tick, 300); }
+function hideTip(){ tipOn = false; $("tip").classList.remove("show"); }
+
+function setFunc(k){
+  fn = FUNCS[k]; $("ia").value = fn.a; $("ib").value = fn.b; $("ix").value = fn.x0; cur = 0; build(); cmpTable();
+}
+$("fsel").onchange = e => setFunc(e.target.value);
+$("reset").onclick = () => setFunc($("fsel").value);
+["ia", "ib", "ix"].forEach(id => $(id).addEventListener("change", () => { cur = 0; build(); cmpTable(); }));
+$("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {
+  mode = b.dataset.m; $("tabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); stop(); setFrames();
+});
+$("bFirst").onclick = () => { stop(); hideTip(); goTo(0); }; $("bLast").onclick = () => { stop(); hideTip(); goTo(frames.length - 1); };
+$("bPrev").onclick = () => { stop(); hideTip(); goTo(cur - 1); }; $("bNext").onclick = () => { stop(); hideTip(); goTo(cur + 1); };
+$("bPlay").onclick = play; $("tipOk").onclick = hideTip;
+$("progress").oninput = e => { stop(); hideTip(); goTo(+e.target.value); };
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== "range") return;
+  if (e.key === "ArrowRight") { stop(); hideTip(); goTo(cur + 1); }
+  else if (e.key === "ArrowLeft") { stop(); hideTip(); goTo(cur - 1); }
+  else if (e.key === " ") { e.preventDefault(); play(); }
+});
+
+$("tip").classList.add("show");
+setFunc("sq");
+</script>
+</body>
+</html>

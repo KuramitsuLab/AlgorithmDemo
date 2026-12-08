@@ -29,6 +29,7 @@ ADVANCE = {
     "mnist": fr(0.5), "nw": fr(0.5), "nw2": fr(0.5), "recommend": fr(0.5),
     "euclid": "document.querySelector('button[data-v=rect]').click();stop();goTo(2);",
     "bucket": "[2,6,2,6,3,6].forEach(apply);",
+    "root": "hideTip();stop();goTo(4);",
     "bsearch": "secret=37;[50,25,31].forEach(function(g){document.getElementById('guess').value=g;doGuess();});",
     "monte": "stop();var s=document.getElementById('nmax');s.value='10000';"
              "s.dispatchEvent(new Event('change'));stop();goTo(2000);",
