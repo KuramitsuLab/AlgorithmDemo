@@ -22,17 +22,21 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.6; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
   header .lnk { margin-left:auto; display:inline-flex; align-items:center; gap:6px;
     background:var(--panel2); color:var(--accent); border:1px solid var(--line);
     border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; text-decoration:none; }
   header .lnk:hover { border-color:var(--accent); background:var(--panel); }
+  .search { margin-bottom:16px; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
   .wrap { max-width:900px; margin:0 auto; padding:20px 24px 60px; }
 
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:16px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin-bottom:16px; }
   .row { display:flex; gap:10px; flex-wrap:wrap; }
   input[type=text] { flex:1; min-width:220px; font:inherit; font-size:18px; padding:10px 14px;
     background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; }
@@ -50,7 +54,7 @@
   .hint { color:var(--muted); font-size:13px; margin-top:8px; }
 
   .res h2 { margin:0 0 6px; font-size:20px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-  .res h2 .t { padding:2px 16px; border-radius:12px; color:#fff; font-size:20px; }
+  .res h2 .t { padding:2px 16px; border-radius:14px; color:#fff; font-size:20px; }
   .res h2 .t.a { background:var(--accent); } .res h2 .t.b { background:var(--current); }
   .res h2 .sp { color:var(--muted); font-size:15px; font-weight:400; }
   .res p { margin:4px 0; }
@@ -70,18 +74,18 @@
 <body>
 <header>
   <h1>共通のご先祖さま</h1>
-  <span class="sub">言葉は上位語（より広い意味）へつながる家系図を持つ。2語の家系図をさかのぼって、いちばん近い共通のご先祖さまを探す</span>
+  <span class="sub">2語の家系図をさかのぼって、いちばん近い共通のご先祖さまを探す</span>
   <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
-    <a class="lnk" style="margin-left:0" href="wnsugoroku.html">🎲 ワードすごろく</a>
-    <a class="lnk" style="margin-left:0" href="wnsunburst.html">🗺 言葉の地図</a>
-    <a class="lnk" style="margin-left:0" href="wn.html">📖 辞書引き</a>
-    <a class="lnk" style="margin-left:0" href="https://note.com/kkuramitsu/n/n61de05bd9aca" target="_blank" rel="noopener">📝 講義ノート</a>
-    <a class="lnk" style="margin-left:0" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a>
+    <a class="lnk" style="margin-left:0" href="wnsugoroku.html">ワードすごろく</a>
+    <a class="lnk" style="margin-left:0" href="wnsunburst.html">言葉の地図</a>
+    <a class="lnk" style="margin-left:0" href="wn.html">辞書引き</a>
+    <a class="lnk" style="margin-left:0" href="https://note.com/kkuramitsu/n/n61de05bd9aca" target="_blank" rel="noopener">講義ノート</a>
+    <a class="lnk" style="margin-left:0" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">一覧</a>
   </span>
 </header>
 
 <div class="wrap">
-  <div class="card">
+  <div class="search">
     <div class="row">
       <input type="text" id="q" placeholder="2つの言葉を空白で区切って入力（例：チョコレート パン）" autocomplete="off" autofocus disabled>
       <button class="primary" id="btnGo" disabled>さかのぼる</button>
@@ -216,11 +220,11 @@ function render(wa, wb) {
     <div class="card res">
       <h2><span class="t a">${esc(wa)}</span><span class="sp">と</span><span class="t b">${esc(wb)}</span><span class="sp">の共通のご先祖さま ▶</span></h2>
       ${lead}</p>
-      <p class="dist">${walk(wa, r.da)}、${walk(wb, r.db)}さかのぼると「${L}」で出会います。家系図での 2 語の距離は <b>${r.sc}</b> 歩。距離が短いほど意味が近い言葉です。</p>
+      <p class="dist">${walk(wa, r.da)}、${walk(wb, r.db)}さかのぼると「${L}」で出会います。2 語の距離は <b>${r.sc}</b> 歩（短いほど近い意味）。</p>
       <div class="tree">${famSvg(wa, wb, r)}</div>
       ${ab.length ? `<div class="above">さらに上へ： ${shown.join('<span>›</span>')}</div>` : ''}
-      <p class="note">緑＝いちばん近い共通のご先祖さま。「英語名」は日本語の語がない上位語です。${
-        nA > 1 || nB > 1 ? `「${esc(nA > 1 ? wa : wb)}」のように複数の意味を持つ語は、2 語の距離が最短になる意味の組で描いています（下の小さな字はその意味の別名）。` : ''}</p>
+      <details class="more" style="margin-top:12px"><summary>図の見方</summary><p class="note" style="margin:0">緑＝いちばん近い共通のご先祖さま。「英語名」は日本語の語がない上位語です。${
+        nA > 1 || nB > 1 ? `「${esc(nA > 1 ? wa : wb)}」のように複数の意味を持つ語は、2 語の距離が最短になる意味の組で描いています（下の小さな字はその意味の別名）。` : ''}</p></details>
     </div>`;
 }
 
@@ -248,7 +252,7 @@ function init() {
   loadTree(window.WNTREE.s);
   $('q').disabled = $('btnGo').disabled = false;
   $('q').focus();
-  $('out').innerHTML = '<div class="card hint">2つの言葉を入れると、それぞれの家系図をさかのぼって、出会う場所（共通のご先祖さま）を図にします。</div>';
+  $('out').innerHTML = '<div class="card hint">2つの言葉を入れると、共通のご先祖さまを図にします。</div>';
   if (location.hash.length > 1) route(); else go('チョコレート パン', true);
 }
 init();

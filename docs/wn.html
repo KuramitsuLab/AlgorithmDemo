@@ -22,9 +22,9 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.6; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
   header .lnks { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
   header .lnk { display:inline-flex; align-items:center; gap:6px;
@@ -32,11 +32,10 @@
     border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; text-decoration:none; }
   header .lnk:hover { border-color:var(--accent); background:var(--panel); }
   .wrap { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
-  .layout { display:grid; grid-template-columns:1fr 280px; gap:18px; align-items:start; }
+  .layout { display:grid; grid-template-columns:1fr 280px; gap:20px; align-items:start; }
   @media (max-width:860px) { .layout { grid-template-columns:1fr; } }
 
-  .searchbar { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; position:relative; }
+  .searchbar { margin-bottom:16px; position:relative; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
   input[type=text] { flex:1; min-width:200px; font:inherit; font-size:18px; padding:10px 14px;
     background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; }
@@ -52,7 +51,7 @@
   .examples { margin-top:10px; font-size:12px; color:var(--muted); }
   .examples a { color:var(--accent); cursor:pointer; margin-right:8px; text-decoration:none; }
 
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:14px; }
   .card.focus { border-color:var(--frontier); box-shadow:0 0 0 3px rgba(255,210,74,.45); }
   .card h2 { font-size:15px; margin:0 0 8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .num { display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff;
@@ -74,9 +73,14 @@
   .rel.up b { color:#8a5bd0; } .rel.down b { color:#2a9d5b; }
   .path { font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
   .path .chip { font-size:12px; padding:1px 8px; }
-  .more { font-size:12px; color:var(--accent); cursor:pointer; background:none; border:none; padding:2px 6px; }
+  button.more { font-size:12px; color:var(--accent); cursor:pointer; background:none; border:none; padding:2px 6px; }
 
   .side .card { font-size:13px; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+  .side details.more { font-size:13px; }
+  .stat { font-size:24px; font-weight:700; color:var(--accent); margin:0; }
   .side h3 { margin:0 0 6px; font-size:13px; color:var(--accent); }
   .side p { margin:4px 0; color:var(--muted); }
   .venn { padding:12px 14px 8px; }
@@ -106,10 +110,10 @@
 <body>
 <header>
   <h1>日本語 WordNet で意味を調べる<small style="font-weight:400;color:var(--muted);font-size:13px">（名詞）</small></h1>
-  <span class="sub">言葉は「同義語の集まり（synset）」としてつながっている。まずは普通に辞書として引いてみよう</span>
+  <span class="sub">言葉は「同義語の集まり（synset）」でつながっている</span>
   <span class="lnks">
-    <a class="lnk" href="https://note.com/kkuramitsu/n/n61de05bd9aca" target="_blank" rel="noopener">📝 講義ノート</a>
-    <a class="lnk" style="margin-left:0" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a>
+    <a class="lnk" href="https://note.com/kkuramitsu/n/n61de05bd9aca" target="_blank" rel="noopener">講義ノート</a>
+    <a class="lnk" style="margin-left:0" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">一覧</a>
   </span>
 </header>
 
@@ -118,7 +122,7 @@
     <div class="row">
       <input type="text" id="q" placeholder="調べたい名詞（例：犬、銀行、先生）" autocomplete="off" autofocus disabled>
       <button class="primary" id="btnGo" disabled>調べる</button>
-      <button id="btnRand" disabled>🎲 ランダム</button>
+      <button id="btnRand" disabled>ランダム</button>
     </div>
     <div class="sugg" id="sugg"></div>
     <div class="examples">例：
@@ -130,18 +134,15 @@
   <div class="layout">
     <div id="out"><div id="loading">辞書データを読み込み中…</div></div>
     <div class="side">
-      <div class="card">
-        <h3>見方</h3>
+      <details class="more">
+        <summary>見方・データ</summary>
         <p><b>①②③…</b> 同じ言葉でも意味ごとに別の synset（同義語グループ）に属します。</p>
         <p><b>同義語</b> その意味を表す仲間の言葉。クリックでその意味を表示。</p>
         <p><b>上位語／下位語</b> 「犬 → 動物」「動物 → 犬」のように意味を一般化／具体化した関係。</p>
         <p><b>上位の連なり</b> 一番上（実体）までたどった道すじ。</p>
-      </div>
-      <div class="card">
-        <h3>データ</h3>
         <p id="stat">—</p>
-        <p>日本語 WordNet 1.1／Princeton WordNet 3.0<br>著作権表示とライセンス全文は、ページ下部を参照。</p>
-      </div>
+        <p>日本語 WordNet 1.1／Princeton WordNet 3.0。著作権表示とライセンス全文はページ下部を参照。</p>
+      </details>
     </div>
   </div>
 </div>
@@ -343,7 +344,7 @@ function venn(word, ids) {
     <text class="qw" x="${OX}" y="${OY + 7}" text-anchor="middle">${esc(cut(word, 6))}</text>`;
   const rest = ids.length - K;
   return `<div class="card venn"><h3>集合で見る</h3>
-    <p class="cap">1つの円が1つの意味（synset）＝同じ意味を表す言葉の集まり。「${esc(word)}」は ${ids.length} 個の集合の重なりにいます。円をクリックで下の説明へ、中の言葉をクリックでその意味へ。${rest > 0 ? `（図には最初の ${K} 個。残り ${rest} 個は下のカードに）` : ''}</p>
+    <p class="cap">1つの円が1つの意味（synset）。「${esc(word)}」は ${ids.length} 個の集合の重なりにいます。${rest > 0 ? `（図には最初の ${K} 個。残り ${rest} 個は下のカードに）` : ''}</p>
     <svg viewBox="${x0 - 14} ${y0 - 14} ${x1 - x0 + 28} ${y1 - y0 + 28}" role="img" aria-label="${esc(word)}の意味を表す集合の図">${g}${words}</svg></div>`;
 }
 

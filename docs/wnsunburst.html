@@ -22,9 +22,9 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.6; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
   header .lnks { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
   header .lnk { display:inline-flex; align-items:center; gap:6px;
@@ -33,10 +33,13 @@
   header .lnk:hover { border-color:var(--accent); background:var(--panel); }
   .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
 
-  .controls { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
+  .controls { display:flex; gap:12px 18px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px; }
   .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); letter-spacing:.04em; }
+  .field label { font-size:12px; color:var(--muted); }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
+
   select, input[type=text], button { font-family:inherit; }
   select, input[type=text] { background:var(--panel2); color:var(--text); border:1px solid var(--line);
     border-radius:8px; padding:8px 10px; font-size:14px; }
@@ -54,9 +57,9 @@
   .chip:hover { border-color:var(--accent); color:var(--accent); background:#fff; }
   .chip.cur { background:var(--accent); border-color:var(--accent); color:#fff; cursor:default; }
 
-  .layout { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:16px; align-items:start; }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:20px; align-items:start; }
   @media (max-width:920px) { .layout { grid-template-columns:1fr; } }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
   .stage { padding:8px; }
   #cv { display:block; width:min(100%,80vh); aspect-ratio:1/1; margin:0 auto; border-radius:8px; background:#f7f9fc; }   /* 高さを max-height で縮めると絵が潰れるので、幅の側で制限する */
   .info h3 { margin:0; font-size:20px; }
@@ -76,23 +79,23 @@
 <body>
 <header>
   <h1>言葉の地図（サンバースト図）</h1>
-  <span class="sub">中心から外へ、上位語（広い意味）→ 下位語（具体的な意味）と広がるサンバースト図。クリックで拡大</span>
+  <span class="sub">中心から外へ、広い意味から具体的な意味へ広がる</span>
   <span class="lnks">
-    <a class="lnk" href="wnsugoroku.html">🎲 ワードすごろく</a>
-    <a class="lnk" href="wnlca.html">🌳 共通のご先祖さま</a>
-    <a class="lnk" href="wn.html">📖 辞書引き</a>
-    <a class="lnk" href="https://note.com/kkuramitsu/n/n61de05bd9aca" target="_blank" rel="noopener">📝 講義ノート</a>
-    <a class="lnk" style="margin-left:0" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a>
+    <a class="lnk" href="wnsugoroku.html">ワードすごろく</a>
+    <a class="lnk" href="wnlca.html">共通のご先祖さま</a>
+    <a class="lnk" href="wn.html">辞書引き</a>
+    <a class="lnk" href="https://note.com/kkuramitsu/n/n61de05bd9aca" target="_blank" rel="noopener">講義ノート</a>
+    <a class="lnk" style="margin-left:0" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">一覧</a>
   </span>
 </header>
 
 <div class="wrap">
   <div class="controls">
-    <div class="field"><label>語を探す（名詞）</label>
+    <div class="field"><label>語を探す</label>
       <div style="display:flex;gap:6px"><input type="text" id="q" placeholder="例：猫、ケーキ" disabled><button id="btnFind" disabled>地図で探す</button></div></div>
-    <div class="field"><label>見える層の数</label>
+    <div class="field"><label>層の数</label>
       <select id="rings"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option></select></div>
-    <button id="btnHome" disabled>⌂ 全体に戻る</button>
+    <button id="btnHome" disabled>全体に戻る</button>
   </div>
   <div class="msg" id="msg"></div>
   <div class="crumbs" id="crumbs"></div>
@@ -100,14 +103,14 @@
   <div class="layout">
     <div>
       <div class="card stage"><canvas id="cv"></canvas>
-        <div class="legend">扇をクリック＝その枝を拡大／中心の円をクリック＝ひとつ上へ／扇にカーソルを合わせると右に詳細。扇の幅は「その枝に含まれる語の数」に比例。</div></div>
+        <div class="legend">扇をクリックで拡大、中心の円でひとつ上へ。</div></div>
     </div>
     <div class="side">
       <div class="card info" id="info"><div id="loading">辞書データを読み込み中…</div></div>
-      <div class="card note"><b>地図の見方</b><br>
+      <details class="more"><summary>地図の見方</summary><div class="note">扇の幅は「その枝に含まれる語の数」に比例します。<br>
         1 つの扇が 1 つの意味（synset）。内側の輪ほど広い意味で、外へ行くほど具体的になります（例：もの → 生き物 → … → イヌ科動物 → 犬）。
         色は、いま見ている範囲の中での位置で変わります（拡大すると枝ごとに色が分かれます）。1 つの語が複数の親を持つ場合は、最初の親の下にだけ描いています。
-        扇が小さくて名前が出ないときは、クリックで拡大してください。</div>
+        扇が小さくて名前が出ないときは、クリックで拡大してください。</div></details>
     </div>
   </div>
 </div>

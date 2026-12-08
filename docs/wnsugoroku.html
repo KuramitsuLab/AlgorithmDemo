@@ -22,18 +22,22 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.6; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
   header .lnks { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
   header .lnk { display:inline-flex; align-items:center; gap:6px;
     background:var(--panel2); color:var(--accent); border:1px solid var(--line);
     border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; text-decoration:none; }
   header .lnk:hover { border-color:var(--accent); background:var(--panel); }
+  .search { margin-bottom:16px; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
   .wrap { max-width:960px; margin:0 auto; padding:20px 24px 60px; }
 
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:16px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin-bottom:16px; }
   .row { display:flex; gap:10px; flex-wrap:wrap; }
   input[type=text] { flex:1; min-width:220px; font:inherit; font-size:18px; padding:10px 14px;
     background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; }
@@ -51,7 +55,7 @@
   .hint { color:var(--muted); font-size:13px; }
 
   h2.q { margin:0 0 12px; font-size:20px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-  h2.q .t { padding:2px 16px; border-radius:12px; color:#fff; }
+  h2.q .t { padding:2px 16px; border-radius:14px; color:#fff; }
   h2.q .t.a { background:var(--accent); } h2.q .t.b { background:var(--current); }
   h2.q .sp { color:var(--muted); font-size:15px; font-weight:400; }
   .metrics { display:grid; grid-template-columns:1fr 1.4fr; gap:14px; }
@@ -92,18 +96,18 @@
 <body>
 <header>
   <h1>ワードすごろく</h1>
-  <span class="sub">家系図を「上ってから下りる」と、2つの言葉は何歩でつながる？　家系図での近さ＝似ている度（0〜1）も計算する</span>
+  <span class="sub">家系図を「上ってから下りる」と、2つの言葉は何歩でつながる？</span>
   <span class="lnks">
-    <a class="lnk" href="wnlca.html">🌳 共通のご先祖さま</a>
-    <a class="lnk" href="wnsunburst.html">🗺 言葉の地図</a>
-    <a class="lnk" href="wn.html">📖 辞書引き</a>
-    <a class="lnk" href="https://note.com/kkuramitsu/n/n61de05bd9aca" target="_blank" rel="noopener">📝 講義ノート</a>
-    <a class="lnk" style="margin-left:0" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a>
+    <a class="lnk" href="wnlca.html">共通のご先祖さま</a>
+    <a class="lnk" href="wnsunburst.html">言葉の地図</a>
+    <a class="lnk" href="wn.html">辞書引き</a>
+    <a class="lnk" href="https://note.com/kkuramitsu/n/n61de05bd9aca" target="_blank" rel="noopener">講義ノート</a>
+    <a class="lnk" style="margin-left:0" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">一覧</a>
   </span>
 </header>
 
 <div class="wrap">
-  <div class="card">
+  <div class="search">
     <div class="row">
       <input type="text" id="q" placeholder="2つの言葉を空白で区切って入力（例：猫 ケーキ）" autocomplete="off" autofocus disabled>
       <button class="primary" id="btnGo" disabled>すごろくを作る</button>
@@ -305,7 +309,7 @@ function render(wa, wb, r) {
       <div class="formula">共通のご先祖さま「<b>${esc(label(r.s))}</b>」の深さ <code>d = ${r.d}</code>（根の「実体」を 1 と数える）、
         そこまで ${esc(wa)} から <code>${r.l1}</code> 歩・${esc(wb)} から <code>${r.l2}</code> 歩 →
         <code>wup = 2d / ((d+${r.l1}) + (d+${r.l2})) = ${2 * r.d} / ${2 * r.d + r.l1 + r.l2} = ${r.wup.toFixed(3)}</code>
-        <br><span class="hint">深いところ（具体的なところ）で出会うほど似ている。歩数が同じでも、出会う場所が深いほど値は大きい。</span></div>
+        </div>
     </div>
     <div class="card board">
       <div class="now" id="now"></div>
@@ -317,11 +321,13 @@ function render(wa, wb, r) {
         <span id="stepLabel"></span>
         <label class="speed">速さ<input type="range" id="speed" min="1" max="9" value="5"></label>
       </div>
-      <div class="leg"><span><i style="background:var(--accent)"></i>スタート</span><span><i style="background:#e6f0fc"></i>↑上る（より広い意味へ）</span>
+      <details class="more" style="margin-top:12px"><summary>マスの見方・用語</summary>
+      <div class="leg" style="margin-top:0"><span><i style="background:var(--accent)"></i>スタート</span><span><i style="background:#e6f0fc"></i>↑上る（より広い意味へ）</span>
         <span><i style="background:var(--path)"></i>▲折り返し（共通のご先祖さま）</span><span><i style="background:#fdeaea"></i>↓下りる（より具体的な意味へ）</span>
         <span><i style="background:var(--current)"></i>ゴール</span></div>
       <p class="note">マスは WordNet の意味（synset）。上る＝上位語（より広い意味）へ、下りる＝下位語（より具体的な意味）へ 1 歩ずつ進みます。「英語名」は日本語の語がないマスです。${
         nA > 1 || nB > 1 ? `「${esc(nA > 1 ? wa : wb)}」のように複数の意味を持つ語は、似ている度が最大になる意味の組を使っています（スタート／ゴールの下の小さな字はその意味の別名）。` : ''}</p>
+      </details>
     </div>`;
   $('btnFirst').onclick = () => { stop(); goTo(0); };
   $('btnPrev').onclick = () => { stop(); goTo(cur - 1); };
