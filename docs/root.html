@@ -119,6 +119,7 @@
     <div class="field"><label>方程式</label>
       <select id="fsel"></select>
     </div>
+    <label class="field" style="font-size:13px"><input type="checkbox" id="zoom" checked> ステップごとに拡大</label>
     <details class="opt"><summary>詳細設定</summary>
       <div class="row">
         <label class="field">二分法の区間 [a, b] <input type="number" id="ia" step="any"> <input type="number" id="ib" step="any"></label>
@@ -179,10 +180,15 @@
 <script>
 const $ = id => document.getElementById(id);
 const FUNCS = {
-  sq:   { name: "x² − 2 = 0（√2）",       f: x => x*x - 2,        d: x => 2*x,            a: 0,   b: 2,   x0: 2,   v: [-0.4, 2.6] },
-  cube: { name: "x³ − x − 1 = 0",          f: x => x**3 - x - 1,   d: x => 3*x*x - 1,      a: 1,   b: 2,   x0: 1.2, v: [0.4, 2.3] },
-  cos:  { name: "cos x − x = 0",           f: x => Math.cos(x) - x, d: x => -Math.sin(x) - 1, a: 0,   b: 1,   x0: 0.2, v: [-0.3, 1.6] },
-  exp:  { name: "eˣ − 3 = 0（ln 3）",      f: x => Math.exp(x) - 3, d: x => Math.exp(x),     a: 0,   b: 3,   x0: 3,   v: [-0.5, 3.4] },
+  sq:   { name: "x² − 2 = 0（√2）",         f: x => x*x - 2,          d: x => 2*x,              a: 0,   b: 2,   x0: 2,   v: [-0.4, 2.6] },
+  cos:  { name: "cos x − x = 0",            f: x => Math.cos(x) - x,  d: x => -Math.sin(x) - 1, a: 0,   b: 1,   x0: 0.2, v: [-0.3, 1.6] },
+  cube: { name: "x³ − x − 1 = 0",           f: x => x**3 - x - 1,     d: x => 3*x*x - 1,        a: 1,   b: 2,   x0: 1.2, v: [0.4, 2.3] },
+  quint:{ name: "x⁵ − x − 1 = 0",           f: x => x**5 - x - 1,     d: x => 5*x**4 - 1,       a: 1,   b: 2,   x0: 1.5, v: [0.5, 1.8] },
+  exp:  { name: "eˣ − 3 = 0（ln 3）",       f: x => Math.exp(x) - 3,  d: x => Math.exp(x),       a: 0,   b: 3,   x0: 3,   v: [-0.5, 3.4] },
+  xex:  { name: "x·eˣ − 1 = 0",             f: x => x*Math.exp(x) - 1, d: x => Math.exp(x)*(1+x), a: 0,   b: 1,   x0: 1,   v: [-0.3, 1.3] },
+  ln:   { name: "ln x + x − 2 = 0",         f: x => Math.log(x) + x - 2, d: x => 1/x + 1,       a: 1,   b: 2,   x0: 1.5, v: [0.2, 2.6] },
+  tri:  { name: "x³ − 3x + 1 = 0（解が3つ）", hint: "試してみよう：詳細設定で x₀ を 1 にすると、傾きが 0 になってニュートン法が止まります。", f: x => x**3 - 3*x + 1, d: x => 3*x*x - 3, a: 0, b: 1, x0: 0.5, v: [-2.2, 2.2] },
+  dbl:  { name: "(x − 1)² = 0（重解）", hint: "重解では f の符号が変わらず二分法は使えません。ニュートン法も遅くなります（1回で半分ずつ）。", f: x => (x-1)*(x-1), d: x => 2*(x-1), a: 0, b: 3, x0: 3, v: [-0.4, 3.2], r: 1, noBis: true },
 };
 $("fsel").innerHTML = Object.keys(FUNCS).map(k => `<option value="${k}">${FUNCS[k].name}</option>`).join("");
 
@@ -203,11 +209,11 @@ function build(){
   stop();
   const a0 = +$("ia").value, b0 = +$("ib").value, x00 = +$("ix").value;
   note = "";
-  root = trueRoot(fn, fn.a, fn.b);
+  root = fn.r !== undefined ? fn.r : trueRoot(fn, fn.a, fn.b);
   // 二分法
   B = [];
   let a = a0, b = b0;
-  if (!(fn.f(a) * fn.f(b) < 0)) { note = "二分法：f(a) と f(b) の符号が同じです。a, b を符号が違う区間にしてください。"; B.push({ k: 0, a, b, m: (a + b) / 2, err: Math.abs((a + b) / 2 - root), dir: 0 }); }
+  if (!(fn.f(a) * fn.f(b) < 0)) { note = fn.noBis ? "二分法：f の符号が変わらない（重解）ので使えません。ニュートン法も1回ごとに半分ずつしか近づきません。" : "二分法：f(a) と f(b) の符号が同じです。a, b を符号が違う区間にしてください。"; B.push({ k: 0, a, b, m: (a + b) / 2, err: Math.abs((a + b) / 2 - root), dir: 0 }); }
   else {
     for (let k = 0; k < 60; k++) {
       const m = (a + b) / 2, fm = fn.f(m), sa = Math.sign(fn.f(a));
@@ -222,9 +228,10 @@ function build(){
   let x = x00;
   for (let k = 0; k < 40; k++) {
     const y = fn.f(x), d = fn.d(x), err = Math.abs(x - root);
-    if (!isFinite(x) || Math.abs(x) > 1e8) { note += (note ? " " : "") + "ニュートン法：遠くへ飛んでしまいました。"; break; }
+    if (!isFinite(x) || !isFinite(y) || Math.abs(x) > 1e8) { note += (note ? " " : "") + "ニュートン法：遠くへ飛んでしまいました。"; break; }
     if (Math.abs(d) < 1e-12) { Nw.push({ k, x, y, d, nx: null, err }); note += (note ? " " : "") + "ニュートン法：傾きが 0 で、先へ進めません。"; break; }
     const nx = x - y / d;
+    if (!isFinite(nx)) { Nw.push({ k, x, y, d, nx: null, err }); note += (note ? " " : "") + "ニュートン法：定義域の外へ出てしまいました。"; break; }
     Nw.push({ k, x, y, d, nx, err });
     if (err < 1e-15 || Math.abs(nx - x) < 1e-16) break;
     x = nx;
@@ -241,18 +248,31 @@ function setFrames(){
 const cv = $("cv"), ctx = cv.getContext("2d"), cv2 = $("cv2"), c2 = cv2.getContext("2d");
 const COL = { bis: "#2f7fd9", newton: "#9b5de5", cur: "#ff6b6b", goal: "#c084fc", curve: "#2b3344", muted: "#5d6b82" };
 
-function plotRange(){
-  const [v0, v1] = fn.v; let lo = Infinity, hi = -Infinity;
-  for (let i = 0; i <= 200; i++) { const y = fn.f(v0 + (v1 - v0) * i / 200); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-  lo = Math.min(lo, 0); hi = Math.max(hi, 0); const p = (hi - lo) * 0.08;
+// 表示する x の範囲。拡大オンなら、いまの区間／点のまわりに寄る
+function viewFor(i){
+  if (!$("zoom").checked) return fn.v;
+  const MINW = 2e-12; let lo = Infinity, hi = -Infinity;
+  const add = (l, h) => { lo = Math.min(lo, l); hi = Math.max(hi, h); };
+  if (mode !== "newton") { const b = B[Math.min(i, B.length - 1)], w = Math.max(b.b - b.a, MINW); add(b.a - w * 0.75, b.b + w * 0.75); }
+  if (mode !== "bis") {
+    const n = Nw[Math.min(i, Nw.length - 1)], l = Math.min(n.x, n.nx === null ? n.x : n.nx, root), h = Math.max(n.x, n.nx === null ? n.x : n.nx, root);
+    const w = Math.max(h - l, MINW); add(l - w * 0.4, h + w * 0.4);
+  }
+  return [lo, hi];
+}
+function plotRange(v){
+  const [v0, v1] = v; let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i <= 200; i++) { const y = fn.f(v0 + (v1 - v0) * i / 200); if (isFinite(y)) { lo = Math.min(lo, y); hi = Math.max(hi, y); } }
+  lo = Math.min(lo, 0); hi = Math.max(hi, 0); const p = (hi - lo) * 0.08 || 1e-12;
   return { x0: v0, x1: v1, y0: lo - p, y1: hi + p };
 }
+const tickFmt = (x, w) => x.toFixed(Math.min(14, Math.max(1, Math.ceil(-Math.log10(w)) + 2)));
 function T(s, x, y, o = {}){ ctx.font = (o.b ? "bold " : "") + (o.s || 12) + "px sans-serif"; ctx.fillStyle = o.c || COL.muted; ctx.textAlign = o.a || "left"; ctx.fillText(s, x, y); }
 
 function draw(i){
   const b = B[Math.min(i, B.length - 1)], n = Nw[Math.min(i, Nw.length - 1)];
   const showB = mode !== "newton", showN = mode !== "bis";
-  const W = cv.width, H = cv.height, L = 44, R = 20, Tp = 18, Bt = 30, R_ = plotRange();
+  const W = cv.width, H = cv.height, L = 44, R = 20, Tp = 18, Bt = 34, R_ = plotRange(viewFor(i));
   const X = x => L + (x - R_.x0) / (R_.x1 - R_.x0) * (W - L - R);
   const Y = y => Tp + (R_.y1 - y) / (R_.y1 - R_.y0) * (H - Tp - Bt);
   ctx.clearRect(0, 0, W, H);
@@ -266,11 +286,16 @@ function draw(i){
   }
   // 曲線
   ctx.strokeStyle = COL.curve; ctx.lineWidth = 2.5; ctx.beginPath();
-  for (let k = 0; k <= 300; k++) { const x = R_.x0 + (R_.x1 - R_.x0) * k / 300, y = fn.f(x); k ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); }
+  let pen = false;
+  for (let k = 0; k <= 300; k++) { const x = R_.x0 + (R_.x1 - R_.x0) * k / 300, y = fn.f(x); if (!isFinite(y)) { pen = false; continue; } pen ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); pen = true; }
   ctx.stroke();
+  // x 軸の目盛り
+  for (let t = 0; t <= 4; t++) { const xv = R_.x0 + (R_.x1 - R_.x0) * t / 4; T(tickFmt(xv, R_.x1 - R_.x0), X(xv), H - 6, { a: t === 0 ? "left" : t === 4 ? "right" : "center", s: 11 }); }
+  const mag = (fn.v[1] - fn.v[0]) / (R_.x1 - R_.x0);
+  if (mag > 1.5) T(`拡大 ×${mag >= 100 ? Math.round(mag).toLocaleString("ja-JP") : mag.toFixed(1)}`, L + 6, Tp + 10, { b: 1, c: COL.cur, s: 13 });
   // 解
   ctx.strokeStyle = COL.goal; ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(root), Tp); ctx.lineTo(X(root), H - Bt); ctx.stroke(); ctx.setLineDash([]);
-  T(`解 ${fx(root, 8)}`, X(root), H - 10, { a: "center", b: 1, c: COL.goal, s: 12 });
+  T(`解 ${fx(root, 12)}`, Math.min(X(root) + 6, W - 150), H - Bt - 8, { b: 1, c: COL.goal, s: 12 });
   // 二分法：真ん中
   if (showB) {
     const fm = fn.f(b.m);
@@ -339,7 +364,7 @@ function renderFrame(i){
   if (mode !== "bis") parts.push(n.nx === null ? "ニュートン法：ここで止まりました。" :
     ni === Nw.length - 1 && n.err < 1e-12 ? `ニュートン法：${ni} 回で ${Math.floor(digitsOf(n.err))} 桁そろいました。` :
     `ニュートン法：x=${fx(n.x, 6)} の接線が x 軸と交わる ${fx(n.nx, 6)} を次の近似に。`);
-  $("descText").innerHTML = parts.join("<br>") + (note ? `<br><span class="warn">${note}</span>` : "");
+  $("descText").innerHTML = parts.join("<br>") + (note ? `<br><span class="warn">${note}</span>` : "") + (fn.hint ? `<br><span style="color:var(--muted);font-size:13px">${fn.hint}</span>` : "");
   const done = (mode === "bis" ? bi === B.length - 1 : mode === "newton" ? ni === Nw.length - 1 : bi === B.length - 1 && ni === Nw.length - 1);
   $("badge").textContent = done ? "完了" : `${i} 回目`; $("badge").className = "badge" + (done ? " ok" : "");
   draw(i);
@@ -362,6 +387,7 @@ function setFunc(k){
   fn = FUNCS[k]; $("ia").value = fn.a; $("ib").value = fn.b; $("ix").value = fn.x0; cur = 0; build(); cmpTable();
 }
 $("fsel").onchange = e => setFunc(e.target.value);
+$("zoom").onchange = () => renderFrame(cur);
 $("reset").onclick = () => setFunc($("fsel").value);
 ["ia", "ib", "ix"].forEach(id => $(id).addEventListener("change", () => { cur = 0; build(); cmpTable(); }));
 $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {
