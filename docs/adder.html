@@ -22,34 +22,49 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Meiryo,"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.6}
-header{padding:16px 24px 8px}
-header h1{margin:0;font-size:22px;color:var(--accent)}
-header p{margin:4px 0 0;color:var(--muted);font-size:14px}
-.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:8px 24px 12px}
+header{padding:14px 24px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.02em}
+header .sub{color:var(--muted);font-size:13px}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 24px 60px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:16px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
-.tab{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:6px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
 .tab:hover{border-color:var(--accent)}
 .tab.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:bold}
 .ctl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 button.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:6px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px}
 button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;padding:0 24px 24px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
 @media(max-width:980px){.layout{grid-template-columns:1fr}}
-.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
-.stage svg{width:100%;height:auto;display:block;background:#f7f9fc;border-radius:8px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stage svg{width:100%;height:auto;display:block;background:#f7f9fc;border-radius:10px}
 .switches{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
-.swbtn{min-width:130px;border:2px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit;font-size:15px}
-.swbtn.on{background:var(--green);border-color:var(--green);color:var(--ink);font-weight:bold}
+.swbtn{min-width:130px;border:2px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:8px 14px;cursor:pointer;font:inherit;font-size:15px}
+.swbtn{border-color:var(--vc,var(--line));border-left-width:8px}
+.swbtn.on{background:var(--vc);border-color:var(--vc);color:#fff;font-weight:bold}
+.swbtn.on small{color:#fff}
+.tipwrap{flex-basis:100%;margin-top:6px}
+.tip{position:relative;display:inline-flex;align-items:center;gap:10px;background:#ffe9e9;border:2px solid var(--red);border-radius:12px;padding:6px 8px 6px 14px;font-size:13px;color:#8a1f1f;margin-left:36px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tip::before{content:"";position:absolute;top:-9px;left:28px;width:14px;height:14px;background:#ffe9e9;border-left:2px solid var(--red);border-top:2px solid var(--red);transform:rotate(45deg)}
+.tip button{border:0;background:var(--red);color:#fff;font:inherit;font-size:12px;font-weight:bold;border-radius:8px;padding:3px 12px;cursor:pointer}
 .swbtn small{opacity:.7;margin-left:6px}
 .status{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
 .chip{font-size:15px;font-weight:bold;padding:6px 12px;border-radius:10px;background:var(--panel2)}
 .chip.lit{background:var(--yellow);color:var(--ink)}
 .side{display:flex;flex-direction:column;gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.card h3{margin:0 0 8px;font-size:15px;color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h3{margin:0 0 10px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.06em}
+details.more,details.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+details.opt{padding:8px 14px;border-radius:10px}
+details.more summary,details.opt summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}
+details.more[open] summary{margin-bottom:10px}
+details.opt[open] summary{margin-bottom:8px}
+.sec{margin:12px 0 6px;font-size:12px;color:var(--muted);font-weight:600}
+.sec:first-child{margin-top:0}
+.hint{font-size:12px;color:var(--muted);margin-left:auto}
 .card p{margin:4px 0;font-size:13px}
 table.tt{border-collapse:collapse;width:100%;font-size:14px;text-align:center}
-table.tt th{background:var(--accent);color:var(--ink);padding:4px 6px;border:1px solid var(--line);font-size:12px}
+table.tt th{background:#5d6b82;color:#fff;padding:4px 6px;border:1px solid var(--line);font-size:12px}
 table.tt td{padding:4px 6px;border:1px solid var(--line)}
 table.tt tr.cur td{background:#fff3c4;font-weight:bold}
 .calc{font-size:22px;font-weight:bold;text-align:center;font-family:Consolas,Meiryo,monospace}
@@ -67,21 +82,22 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
 .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
 .note-btn:hover{border-color:var(--accent);background:var(--panel)}
 .note-btn.soon{opacity:.5;pointer-events:none}
-header{position:relative}
-.note-btns{position:absolute;right:24px;top:14px;margin-left:0}
 </style>
 </head>
 <body>
 <header>
   <h1>スイッチと豆電球の1ビット加算器</h1>
-  <p>スイッチは 0/1 の入力、豆電球は答えの桁。「1＋1＝10（2進数）」を、繰り上がりの電球と和の電球で表す。</p>
-  <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span>
+  <span class="sub">スイッチは 0/1 の入力、豆電球は答えの桁（1＋1＝10₂）</span>
+  <span class="note-btns"><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">一覧</a></span>
 </header>
+
+<div class="wrap">
 
 <div class="controls">
   <div class="tabs" id="tabs"></div>
   <button class="btn primary" id="autoBtn">▶ 全パターン自動</button>
-  <label class="ctl">速さ <input type="range" id="speed" min="1" max="10" value="5"></label>
+  <details class="opt"><summary>詳細設定</summary><label class="ctl">速さ <input type="range" id="speed" min="1" max="10" value="5"></label></details>
+  <span class="hint"><kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>Space</kbd></span>
 </div>
 
 <div class="layout">
@@ -91,17 +107,19 @@ header{position:relative}
   </div>
   <div class="side">
     <div class="card"><h3>いまの計算</h3><div class="calc" id="calc"></div><div class="bin" id="bin"></div></div>
-    <div class="card"><h3>真理値表（回路を実際に動かして作成）</h3><div id="tt"></div></div>
-    <div class="card"><h3>論理式</h3><div class="expr" id="expr"></div></div>
-    <div class="card"><h3>しくみ</h3><div id="desc"></div></div>
-    <div class="card"><h3>凡例・操作</h3>
+    <div class="card"><h3>真理値表（回路から作成）</h3><div id="tt"></div></div>
+    <details class="more"><summary>論理式・しくみ・凡例</summary>
+      <div class="sec">論理式</div><div class="expr" id="expr"></div>
+      <div class="sec">しくみ</div><div id="desc"></div>
+      <div class="sec">凡例</div>
       <div class="legend">
         <span><i style="background:#ff6b6b"></i>電流が流れている</span>
         <span><i style="background:#9aa7bd"></i>流れていない</span>
       </div>
-      <p class="muted">同じ名前のスイッチ（A, B, Cin）は<b>連動</b>する（1つのスイッチに複数の接点がある）。どれをクリックしても同じように切り替わる。<br>キー: <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd>（Cin）／<kbd>Space</kbd> 自動再生。<br>線が交差していても、黒い点がなければつながっていない。</p>
-    </div>
+      <p class="muted">同じ名前のスイッチ（A, B, Cin）は<b>連動</b>する（1つのスイッチに複数の接点がある）。線が交差していても、黒い点がなければつながっていない。</p>
+    </details>
   </div>
+</div>
 </div>
 
 <script>
@@ -190,13 +208,17 @@ function stOf(c,row){ const s={}; c.inputs.forEach((v,i)=>s[v]=row[i]); return s
 
 /* ================= 描画 ================= */
 const LIVE='#ff6b6b', OFFC='#9aa7bd', DARK='#5d6b82', ACC='#2f7fd9';
+const VC={A:'#2f7fd9',B:'#9b5de5',Cin:'#14a39a'};
+const vcol=v=>VC[v]||ACC;
+let tipOn=true;
 let cur='half', state={}, auto=null, autoIdx=0;
 
 const pt=(c,n)=>c.nodes[n];
 const line=(p,q,col,w=5)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
 const dot=(p,col,r=6)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${col}"/>`;
 const txt=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||14}" fill="${o.c||'#1a2030'}" font-weight="${o.b?'bold':'normal'}" font-family="Meiryo,sans-serif">${s}</text>`;
-const onTxt=(v,y,x)=>txt(x,y,state[v]?'ON (1)':'OFF (0)',{s:12,c:state[v]?'#1a8a4a':DARK,b:1});
+const onTxt=(v,y,x)=>txt(x,y,state[v]?'ON (1)':'OFF (0)',{s:12,c:state[v]?vcol(v):DARK,b:1});
+const zone=(v,x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${vcol(v)}" fill-opacity="${state[v]?.2:.07}" stroke="${vcol(v)}" stroke-width="${state[v]?2.5:1.5}" stroke-dasharray="${state[v]?'0':'5 4'}"/>`;
 
 function render(){
   const c=CIRCUITS[cur], r=sim(c,state), seen=new Set();
@@ -222,25 +244,25 @@ function render(){
     else if(e.t==='sw'){
       const a=pt(c,e.a), b=pt(c,e.b), closed=!!state[e.v], lv=r.live.has(k), mx=(a[0]+b[0])/2;
       const body=closed?line(a,b,lv?LIVE:OFFC):line(a,[b[0]-14,b[1]-30],DARK);
-      g+=`<g class="swg" data-v="${e.v}" style="cursor:pointer"><rect x="${a[0]-10}" y="${a[1]-56}" width="${b[0]-a[0]+20}" height="84" fill="transparent"/>${body}${dot(a,DARK)}${dot(b,DARK)}`
-        +txt(mx,a[1]-40,tag(e.v),{b:1,c:ACC,s:13})+onTxt(e.v,a[1]+24,mx)+`</g>`;
+      g+=`<g class="swg" data-v="${e.v}" style="cursor:pointer">${zone(e.v,a[0]-10,a[1]-56,b[0]-a[0]+20,84)}${body}${dot(a,DARK)}${dot(b,DARK)}`
+        +txt(mx,a[1]-40,tag(e.v),{b:1,c:vcol(e.v),s:13})+onTxt(e.v,a[1]+24,mx)+`</g>`;
     }
     else if(e.t==='sp'){
       const cc=pt(c,e.c), t0=pt(c,e.t0), t1=pt(c,e.t1), sel=state[e.v]?1:0, tt=sel?t1:t0;
       const lv=r.live.has(k+(sel?'b':'a')), mx=(cc[0]+t0[0])/2;
       const x0=Math.min(cc[0],t0[0]), x1=Math.max(cc[0],t0[0]), y0=Math.min(t0[1],t1[1]), y1=Math.max(t0[1],t1[1]);
-      g+=`<g class="swg" data-v="${e.v}" style="cursor:pointer"><rect x="${x0-14}" y="${y0-26}" width="${x1-x0+28}" height="${y1-y0+52}" fill="transparent"/>`
+      g+=`<g class="swg" data-v="${e.v}" style="cursor:pointer">${zone(e.v,x0-14,y0-26,x1-x0+28,y1-y0+52)}`
         +line(cc,tt,lv?LIVE:DARK,6)+dot(cc,DARK,7)+dot(t0,DARK)+dot(t1,DARK)
-        +txt(mx,y0-32,'切替'+tag(e.v),{b:1,c:ACC,s:13})+onTxt(e.v,y1+34,mx)+`</g>`;
+        +txt(mx,y0-32,'切替'+tag(e.v),{b:1,c:vcol(e.v),s:13})+onTxt(e.v,y1+34,mx)+`</g>`;
     }
     else if(e.t==='x'){
       const a1=pt(c,e.a1),a2=pt(c,e.a2),b1=pt(c,e.b1),b2=pt(c,e.b2), sel=state[e.v]?1:0, mx=(a1[0]+b1[0])/2;
-      g+=`<g class="swg" data-v="${e.v}" style="cursor:pointer"><rect x="${a1[0]-14}" y="${a1[1]-26}" width="${b1[0]-a1[0]+28}" height="${a2[1]-a1[1]+52}" fill="transparent"/>`
+      g+=`<g class="swg" data-v="${e.v}" style="cursor:pointer">${zone(e.v,a1[0]-14,a1[1]-26,b1[0]-a1[0]+28,a2[1]-a1[1]+52)}`
         +[[a1,b1],[a2,b2],[a1,b2],[a2,b1]].map(([p,q])=>line(p,q,'#d6dce8',2)).join('');
       const pairs=sel?[[a1,b2,'c'],[a2,b1,'d']]:[[a1,b1,'a'],[a2,b2,'b']];
       pairs.forEach(([p,q,s])=>{g+=line(p,q,r.live.has(k+s)?LIVE:DARK,6);});
       g+=[a1,a2,b1,b2].map(p=>dot(p,DARK)).join('')
-        +txt(mx,a1[1]-32,'交差'+tag(e.v),{b:1,c:ACC,s:13})+onTxt(e.v,a2[1]+34,mx)+`</g>`;
+        +txt(mx,a1[1]-32,'交差'+tag(e.v),{b:1,c:vcol(e.v),s:13})+onTxt(e.v,a2[1]+34,mx)+`</g>`;
     }
     else if(e.t==='bulb'){
       const a=pt(c,e.a), b=pt(c,e.b), cx=(a[0]+b[0])/2, cy=a[1], rr=32, on=r.act[e.id], col=on?LIVE:OFFC;
@@ -258,21 +280,23 @@ function render(){
 
   // スイッチボタンと状態
   const keyOf=v=>v==='Cin'?'c':v.toLowerCase();
-  $('switches').innerHTML=c.inputs.map(v=>`<button class="swbtn ${state[v]?'on':''}" data-v="${v}">${v}：${state[v]?'ON (1)':'OFF (0)'}<small>[${keyOf(v)}]</small></button>`).join('')
-    +`<div class="status"><div class="chip ${r.act.C?'lit':''}">繰り上がり：${r.act.C?'💡1':'0'}</div><div class="chip ${r.act.S?'lit':''}">和：${r.act.S?'💡1':'0'}</div></div>`;
+  $('switches').innerHTML=c.inputs.map(v=>`<button class="swbtn ${state[v]?'on':''}" data-v="${v}" style="--vc:${vcol(v)}">${v}：${state[v]?'ON (1)':'OFF (0)'}<small>[${keyOf(v)}]</small></button>`).join('')
+    +`<div class="status"><div class="chip ${r.act.C?'lit':''}">繰り上がり：${r.act.C?'1':'0'}</div><div class="chip ${r.act.S?'lit':''}">和：${r.act.S?'1':'0'}</div></div>`
+    +(tipOn?`<div class="tipwrap"><div class="tip">ここを押すとスイッチ操作できます<button id="tipOk">OK</button></div></div>`:'');
+  if($('tipOk'))$('tipOk').addEventListener('click',()=>{tipOn=false;render();});
   $('switches').querySelectorAll('.swbtn').forEach(b=>b.addEventListener('click',()=>toggle(b.dataset.v)));
 
   // 計算表示
   const ones=c.inputs.reduce((s,v)=>s+(state[v]?1:0),0);
-  $('calc').textContent=c.inputs.map(v=>state[v]?1:0).join(' ＋ ')+' ＝ '+ones;
+  $('calc').innerHTML=c.inputs.map(v=>`<span style="color:${vcol(v)};font-weight:bold" title="${v}">${state[v]?1:0}</span>`).join(' ＋ ')+' ＝ '+ones;
   $('bin').innerHTML=`<div class="bit ${r.act.C?'lit':''}"><small>繰り上がり C<br>（2の位）</small><b>${r.act.C?1:0}</b></div><div class="bit ${r.act.S?'lit':''}"><small>和 S<br>（1の位）</small><b>${r.act.S?1:0}</b></div>`
     +`<div style="align-self:center;font-size:13px" class="muted">＝ ${(r.act.C?2:0)+(r.act.S?1:0)}</div>`;
 
   // 真理値表
-  $('tt').innerHTML=`<table class="tt"><tr>${c.inputs.map(v=>`<th>${v}</th>`).join('')}<th>C<br>繰上</th><th>S<br>和</th><th>十進</th></tr>`
+  $('tt').innerHTML=`<table class="tt"><tr>${c.inputs.map(v=>`<th style="background:${vcol(v)};color:#fff">${v}</th>`).join('')}<th>C<br>繰上</th><th>S<br>和</th><th>十進</th></tr>`
     +combos(c.inputs.length).map(row=>{
       const a=sim(c,stOf(c,row)).act, isCur=c.inputs.every((v,i)=>!!state[v]===!!row[i]);
-      return `<tr class="${isCur?'cur':''}">${row.map(x=>`<td>${x}</td>`).join('')}<td>${a.C?'1 💡':'0'}</td><td>${a.S?'1 💡':'0'}</td><td>${row.reduce((s,x)=>s+x,0)}</td></tr>`;
+      return `<tr class="${isCur?'cur':''}">${row.map((x,i)=>`<td style="color:${vcol(c.inputs[i])};font-weight:bold">${x}</td>`).join('')}<td>${a.C?'1':'0'}</td><td>${a.S?'1':'0'}</td><td>${row.reduce((s,x)=>s+x,0)}</td></tr>`;
     }).join('')+`</table>`;
   $('expr').innerHTML=c.expr;
   $('desc').innerHTML=c.desc;
