@@ -17,14 +17,14 @@
 :root{--bg:#f4f6fb;--panel:#fff;--panel2:#eef1f7;--line:#d6dce8;--text:#1a2030;--muted:#5d6b82;--accent:#2f7fd9;--yellow:#ffd24a;--green:#4ade80;--red:#ff6b6b;--purple:#c084fc;--ink:#06122a}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Meiryo,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
-header{padding:14px 24px 6px}
-h1{font-size:20px;color:var(--accent)}
+header{padding:14px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:17px;font-weight:700;letter-spacing:.02em}
 header p{font-size:13px;color:var(--muted)}
-.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hd{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .hd .btns{margin-left:auto;display:flex;gap:8px}
 .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
 .note-btn:hover{border-color:var(--accent);background:var(--panel)}
-.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 24px;background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:16px 24px 0;max-width:1148px;margin:0 auto}
 .controls .grp{display:flex;align-items:center;gap:8px;font-size:13px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg label{padding:5px 14px;cursor:pointer;font-size:13px;background:var(--panel2);color:var(--muted)}
@@ -35,12 +35,15 @@ button{font:inherit;font-size:13px;padding:6px 14px;border-radius:6px;border:1px
 button.pri{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
 button:hover{filter:brightness(.96)}
 .src{font-size:12px;color:var(--muted)}
-.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;padding:16px 24px 24px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;padding:16px 24px 24px;align-items:start;max-width:1148px;margin:0 auto}
 @media(max-width:900px){.layout{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:14px}
-.card h2{font-size:13px;color:var(--accent);margin-bottom:8px;letter-spacing:.04em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px;letter-spacing:.06em}
+details.more{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+details.more[open]>summary{margin-bottom:10px}
+.sec{font-size:12px;font-weight:700;color:var(--muted);margin:14px 0 6px}
 .chat{display:flex;flex-direction:column;height:560px;padding:0}
-.log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f7f9fc;border-radius:8px 8px 0 0}
+.log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f7f9fc;border-radius:14px 14px 0 0}
 .msg{max-width:84%;padding:8px 12px;border-radius:12px;font-size:14px;white-space:pre-wrap;word-break:break-word}
 .msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line)}
 .msg.me{align-self:flex-end;background:#dbeafe;border:1px solid #b9d4f6}
@@ -48,7 +51,7 @@ button:hover{filter:brightness(.96)}
 .msg .tag{display:inline-block;font-size:11px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 8px;margin-top:4px;color:var(--muted)}
 mark.kw{background:var(--yellow);color:var(--ink);border-radius:3px;padding:0 1px}
 mark.kw.cap{background:var(--green);outline:1px solid #1a8f45}
-.form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--panel);border-radius:0 0 8px 8px}
+.form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--panel);border-radius:0 0 14px 14px}
 .form input{flex:1;font:inherit;font-size:14px;padding:8px 10px;border:2px solid var(--line);border-radius:6px}
 .form input:focus{outline:none;border-color:var(--accent)}
 .hit{border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-bottom:6px;font-size:13px;background:#fff}
@@ -66,9 +69,9 @@ td.pat{font-family:Consolas,Menlo,monospace;word-break:break-all}
 tr.on td{background:#fff7d6}
 tr.bad td{background:#ffe3e3}
 .scroll{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:6px}
-details summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:700}
+details summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}
 .mem{font-size:13px;padding:2px 0}
-footer{padding:0 24px 20px;font-size:12px;color:var(--muted)}
+footer{max-width:1148px;margin:0 auto;padding:0 24px 20px;font-size:12px;color:var(--muted)}
 code{background:var(--panel2);padding:0 4px;border-radius:3px;font-family:Consolas,Menlo,monospace;font-size:12px}
 select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px}
 .score{display:inline-block;font-family:Consolas,Menlo,monospace;font-size:12px;margin-left:6px;color:var(--accent);font-weight:700}
@@ -86,7 +89,7 @@ select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);
 <header>
   <div class="hd"><h1>イライザ（ELIZA）型対話システム</h1>
     <span class="btns"><a class="note-btn" href="https://note.com/kkuramitsu/n/n71cbd89723b9" target="_blank" rel="noopener">📝 講義ノート</a><a class="note-btn" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">📚 一覧</a></span></div>
-  <p>1966年に作られた世界初のチャットボットのしくみ。入力に<b>台本の合言葉</b>が入っていたら、決めておいた返事を返すだけです。<b>どの言葉に反応したか</b>は黄色で分かります。</p>
+  <p style="margin-top:2px">1966年生まれの世界初のチャットボット。入力に<b>台本の合言葉</b>が入っていれば、決めた返事を返すだけ。反応した言葉は黄色で示します。</p>
 </header>
 <div class="controls">
   <div class="grp">言葉の探し方
@@ -121,32 +124,9 @@ select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);
       <div id="hits" class="muted">まだ入力がありません。話しかけると、どの言葉に反応したかを黄色で示します。</div>
       <div class="legend"><span><mark class="kw">　</mark> 反応した言葉</span></div>
     </div>
-    <div class="card">
-      <details>
-        <summary>記憶（「記憶」列）</summary>
-        <div id="mem" class="muted" style="margin-top:6px">なし。どの規則にもマッチしないとき、ここに溜めた話題を持ち出します。</div>
-      </details>
-    </div>
-    <div class="card">
-      <details>
-        <summary>台本を入れ替える（CSV）</summary>
-        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button class="pri" id="upBtn">CSV をアップロード</button>
-          <input type="file" id="file" accept=".csv,.txt,text/csv" hidden>
-          <button id="dlBtn">台本をダウンロード</button>
-          <button id="defBtn">標準の台本に戻す</button>
-          <span class="src" id="src"></span>
-        </div>
-      </details>
-    </div>
-    <div class="card">
-      <details>
-        <summary>台本をのぞく（<span id="nrules"></span>）</summary>
-        <div class="scroll" style="margin-top:8px"><table id="tbl"></table></div>
-      </details>
-    </div>
-    <div class="card">
-      <h2>しくみ（3ステップ）</h2>
+    <details class="more">
+      <summary>しくみ・台本・記憶</summary>
+      <div class="sec" style="margin-top:0">しくみ（3ステップ）</div>
       <div class="steps">
         <div><b class="n">1</b>入力に当てはまる話題を集める</div>
         <div><b class="n">2</b><b>優先度</b>がいちばん高い話題を選ぶ</div>
@@ -158,7 +138,21 @@ select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);
         <b>類似度</b>：入力と各規則（キーワード・パターン中の語・例文をまとめたもの）を<b>文字 n-gram の TF-IDF ベクトル</b>にして、コサイン類似度が最大でしきい値以上の規則を採用（優先度は使わない）。入力と共通の n-gram を着色。<b>表記が似ていれば拾えるが、言い換えは拾えない</b>。<br><b>埋め込み</b>：Transformers.js で日本語の埋め込みモデル <code>Ruri v3 (30m)</code> をブラウザ内で動かし、入力と各規則の<b>例文</b>を意味ベクトルにしてコサイン類似度が最大の規則を採用。<b>言い換えも拾える</b>が、どの文字が効いたかは示せない（着色なし）。<br><b>正規表現</b>：台本の「正規表現」列をそのまま使う。<code>([^、。はがもを]+)(?:が|は)好き</code> のように丸括弧で「何が好きか」を取り出して応答に差し込める。
       </div>
       </details>
-    </div>
+      <div class="sec">記憶（「記憶」列）</div>
+      <div id="mem" class="muted">なし。どの規則にもマッチしないとき、ここに溜めた話題を持ち出します。</div>
+      <div class="sec">台本を入れ替える（CSV）</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="pri" id="upBtn">CSV をアップロード</button>
+        <input type="file" id="file" accept=".csv,.txt,text/csv" hidden>
+        <button id="dlBtn">台本をダウンロード</button>
+        <button id="defBtn">標準の台本に戻す</button>
+        <span class="src" id="src"></span>
+      </div>
+      <details style="margin-top:12px">
+        <summary>台本をのぞく（<span id="nrules"></span>）</summary>
+        <div class="scroll" style="margin-top:8px"><table id="tbl"></table></div>
+      </details>
+    </details>
   </div>
 </div>
 <footer>CSV の列：分類, 優先度, キーワード, 正規表現, 応答（ヘッダー行の列名で認識。正規表現が空の行は「該当なし」の応答。旧形式の ID/パターン/応答1〜4/記憶 の列にも対応。例文1〜3 があると、類似度・埋め込みに使う）。</footer>

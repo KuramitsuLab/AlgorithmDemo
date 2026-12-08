@@ -23,39 +23,38 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;
          background:var(--bg); color:var(--text); line-height:1.5; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line);
-           display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:20px 24px 60px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
 
-  .intro { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:14px 18px; margin-bottom:18px; font-size:14px; }
+  .intro { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:14px 18px; margin-bottom:16px; font-size:14px; }
   .intro blockquote { margin:8px 0; padding:8px 14px; background:var(--panel2);
     border-left:4px solid var(--accent); border-radius:6px; font-size:13.5px; }
   .intro b.w { color:var(--target); }
 
-  .controls { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;
-    background:var(--panel); border:1px solid var(--line); border-radius:12px;
-    padding:16px; margin-bottom:18px; }
-  .field { display:flex; flex-direction:column; gap:5px; }
-  .field label { font-size:11px; color:var(--muted); letter-spacing:.04em; }
+  .controls { display:flex; gap:12px 18px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .field label { font-size:12px; color:var(--muted); white-space:nowrap; }
   select, button, input { font-family:inherit; }
   select, input[type=text] { background:var(--panel2); color:var(--text);
-    border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
+    border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:14px; }
   input[type=text] { width:150px; }
+  input[type=range] { accent-color:var(--accent); }
   button { background:var(--panel2); color:var(--text); border:1px solid var(--line);
     border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer; }
   button:hover { background:#e4eaf5; border-color:var(--accent); }
   button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
   button.primary:hover { background:#1f6bc4; }
-  .chk { display:flex; align-items:center; gap:6px; font-size:13px; padding-bottom:8px; }
+  .chk { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); }
   .val { font-weight:700; color:var(--accent); }
 
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; margin-bottom:18px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; margin-bottom:18px; }
   @media (max-width:900px){ .grid { grid-template-columns:1fr; } }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
-  .card h3 { margin:0 0 4px; font-size:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; min-width:0; }
+  .card h3 { margin:0 0 6px; font-size:12px; color:var(--muted); font-weight:600; letter-spacing:.06em; }
   .card .note { font-size:12px; color:var(--muted); margin:0 0 10px; }
 
   .row { display:flex; align-items:center; gap:8px; padding:3px 6px; border-radius:6px;
@@ -77,7 +76,7 @@
     border-radius:8px; }
   .verdict b { color:var(--accent); }
 
-  canvas { background:#f7f9fc; border-radius:8px; width:100%; height:auto; display:block; cursor:pointer; }
+  canvas { background:#f7f9fc; border-radius:10px; width:100%; height:auto; display:block; cursor:pointer; }
   .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
   .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
 
@@ -102,10 +101,13 @@
   .field.big { min-width:260px; }
   .field.big label { font-size:13px; color:var(--text); }
   details.adv { flex-basis:100%; }
-  details.adv summary, details.fold summary { cursor:pointer; color:var(--accent); font-size:13px; font-weight:600; }
-  details.fold summary { font-size:14px; }
+  details.adv summary, details.fold summary { cursor:pointer; color:var(--muted); font-size:13px; font-weight:600; }
+  details.fold summary { font-size:13px; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-bottom:16px; }
+  details.more summary { cursor:pointer; font-size:13px; color:var(--muted); font-weight:600; }
+  details.more[open] summary { margin-bottom:10px; }
   details.fold[open] summary { margin-bottom:8px; }
-  .advbody { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-end; margin-top:10px; }
+  .advbody { display:flex; gap:12px 18px; flex-wrap:wrap; align-items:center; margin-top:10px; }
 .note-btns{margin-left:auto;display:flex;gap:8px}
 .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
 .note-btn:hover{border-color:var(--accent);background:var(--panel)}
@@ -124,13 +126,16 @@
 <div class="intro">
   <b class="w">「モフリン」</b>は私が作ったことばです。何のことだと思いますか？
   <blockquote id="introQuote"></blockquote>
-  辞書がなくても、「飲む」「お湯を注ぐ」「茶葉」「ケーキと一緒に」から、<b>紅茶のような飲み物</b>だと見当がつきますね。
   <b>言葉の意味は、周りに出てくる言葉でわかる</b>——コンピュータも同じ方法で意味を推測できます。
-  <ol class="steps">
-    <li><b>数える</b>：モフリンの近くに、どんな言葉が何回出たかを数える</li>
-    <li><b>比べる</b>：ほかの言葉の「数え方」と、どれだけ似ているかを調べる</li>
-    <li><b>推測する</b>：いちばん似ている言葉が、意味も近いと考える</li>
-  </ol>
+  <details class="fold" style="margin-top:8px">
+    <summary>しくみ（3ステップ）</summary>
+    <p class="note" style="margin:6px 0 0">辞書がなくても、「飲む」「お湯を注ぐ」「茶葉」「ケーキと一緒に」から、紅茶のような飲み物だと見当がつきますね。</p>
+    <ol class="steps">
+      <li><b>数える</b>：モフリンの近くに、どんな言葉が何回出たかを数える</li>
+      <li><b>比べる</b>：ほかの言葉の「数え方」と、どれだけ似ているかを調べる</li>
+      <li><b>推測する</b>：いちばん似ている言葉が、意味も近いと考える</li>
+    </ol>
+  </details>
 </div>
 
 <div class="controls">
@@ -155,10 +160,9 @@
 <div class="grid">
   <div class="card full">
     <h3>① モフリンに似ている言葉ランキング</h3>
-    <p class="note">棒が長いほど「周りの言葉が似ている」（0〜1）。緑が上位5つ。</p>
     <div class="verdict" id="verdict"></div>
     <div id="rank"></div>
-    <p class="note" style="margin-top:8px">行をクリックすると、下の②でその言葉との共通点が見られます。</p>
+    <p class="note" style="margin-top:8px">棒が長いほど似ている（0〜1）。行をクリックすると②で共通点が見られます。</p>
   </div>
   <div class="card">
     <h3>② どうして似ている？</h3>
@@ -167,7 +171,7 @@
   </div>
   <div class="card">
     <h3>③ 言葉の地図</h3>
-    <p class="note">似た言葉ほど近くに並びます。点をクリックすると、その言葉を調べられます。</p>
+    <p class="note">似た言葉ほど近くに並びます。点をクリックで調べられます。</p>
     <canvas id="map" width="640" height="460"></canvas>
     <div class="legend"><span><i style="background:#ff6b6b"></i>調べる言葉</span>
       <span><i style="background:#4ade80"></i>似ている上位5</span>
@@ -197,10 +201,13 @@
   </details>
 </div>
 
-<p class="note" style="color:var(--muted);font-size:12px">
-  ※ 学習用のごく小さな文章データです。実際のAIは、何億〜何兆語もの文章で同じことをしています。
+<details class="more">
+  <summary>この教材について</summary>
+  <p class="note" style="margin:0">
+  学習用のごく小さな文章データです。実際のAIは、何億〜何兆語もの文章で同じことをしています。
   この「周りの言葉の数え方」を圧縮したものが、word2vec などの「埋め込み表現」です。
-</p>
+  </p>
+</details>
 </div>
 
 <script>

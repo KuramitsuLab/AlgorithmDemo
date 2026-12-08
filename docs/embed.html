@@ -18,17 +18,17 @@
   :root { --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8; --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9; --compare:#ffd24a; --target:#ff6b6b; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
-  header { padding:16px 24px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
   header .sub { color:var(--muted); font-size:13px; }
-  .wrap { max-width:980px; margin:0 auto; padding:20px 24px 60px; }
-  .intro { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:18px; font-size:14.5px; }
-  .intro h2 { margin:0 0 6px; font-size:16px; }
-  .step { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:18px; min-width:0; }
-  .step h3 { margin:0 0 6px; font-size:16px; display:flex; align-items:center; gap:10px; }
-  .step h3 i { font-style:normal; background:var(--accent); color:#fff; border-radius:50%; width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; flex:none; }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
+  .intro { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; font-size:14px; }
+  .intro h2 { margin:0 0 6px; font-size:15px; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; min-width:0; }
+  .step h3 { margin:0 0 6px; font-size:14.5px; display:flex; align-items:center; gap:10px; }
+  .step h3 i { font-style:normal; background:var(--accent); color:#fff; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; flex:none; }
   .lead { font-size:14px; margin:0 0 12px; }
-  .point { background:#fff8e1; border-left:4px solid var(--compare); border-radius:6px; padding:8px 12px; font-size:13.5px; margin:10px 0 0; }
+  .point { background:#fff8e1; border-left:3px solid var(--compare); border-radius:6px; padding:6px 12px; font-size:13px; margin:10px 0 0; }
   .help { font-size:12.5px; color:var(--muted); }
   select, button, input, textarea { font-family:inherit; }
   select, input[type=text], textarea { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px; }
@@ -39,9 +39,11 @@
   button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; font-size:15px; padding:11px 20px; }
   button.primary:hover:not(:disabled) { background:#1f6bc4; }
   #st { font-size:13px; color:var(--muted); margin-left:12px; }
-  canvas { max-width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:8px; background:#f7f9fc; }
+  canvas { max-width:100%; height:auto; display:block; border-radius:10px; background:#f7f9fc; }
   details { margin-top:10px; font-size:13px; }
-  details summary { cursor:pointer; color:var(--accent); }
+  details summary { cursor:pointer; color:var(--muted); font-weight:600; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-top:0; }
+  details.more[open] summary { margin-bottom:10px; }
   details > div { padding:8px 4px 0; }
   .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
   .chips button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
@@ -80,27 +82,27 @@
 <div class="wrap">
   <div class="intro">
     <h2>文を「地図の上の点」にしてみよう</h2>
-    コンピュータは文字の意味を直接は理解できません。そこで、<b>文を数のならび（ベクトル）に変えて、意味が近い文ほど近くに置く</b>という工夫をします。これを<b>埋め込み（embedding）</b>と呼び、ChatGPT のような AI や検索サービスの土台になっています。<br>
-    このページでは、日本語向けのAIモデル <b>Ruri v3</b> を使って、いろいろな文を数にしてみて、「似ている」とはどういうことかを調べます。
+    <b>文を数のならび（ベクトル）に変えて、意味が近い文ほど近くに置く</b>。これを<b>埋め込み（embedding）</b>と呼び、ChatGPT のような AI や検索の土台です。
+    日本語モデル <b>Ruri v3</b> で、「似ている」とはどういうことかを調べます。
     <div style="margin-top:12px"><button id="loadBtn" class="primary">▶ はじめる（AIモデルを読み込む）</button><span id="st">初回だけ数十MBのデータを取得します（文は外部に送られません）</span></div>
   </div>
 
   <div class="step">
     <h3><i>1</i>文を用意する</h3>
-    <p class="lead">調べる文のセットを選びます。それぞれの文には、仲間分け（グループ）がついています。</p>
+    <p class="lead">調べる文のセットを選びます。文にはグループ（仲間分け）がついています。</p>
     <div class="chips" id="chips">
       <button data-p="topics" class="on">5つの話題</button>
       <button data-p="para">言い換えと否定</button>
       <button data-p="poly">同じ言葉・ちがう意味</button>
     </div>
     <div class="help" id="presetNote"></div>
-    <div style="margin-top:6px">
+    <details style="margin-top:6px"><summary>文を書き換える</summary><div style="padding:6px 0 0">
       <p class="help" style="margin-top:0">文は自由に書き換えられます。1行に1文、<code>グループ名|文</code> の形で書くと色分けされます。書き換えたら下のボタンを押してください。</p>
       <textarea id="txt" spellcheck="false"></textarea>
       <div style="margin-top:8px"><button id="goBtn" disabled>この文たちで調べ直す</button></div>
       <p class="help">Ruri v3 は用途ごとに文の頭に「合言葉」（接頭辞）をつけて使い分けられます。ふつうは「なし」で大丈夫です。
         <select id="prefix"><option value="">なし</option><option value="文章: ">文章: </option><option value="トピック: ">トピック: </option><option value="検索クエリ: ">検索クエリ: </option><option value="検索文書: ">検索文書: </option></select></p>
-    </div>
+    </div></details>
   </div>
 
   <div class="step">
@@ -116,7 +118,7 @@
     </div>
     <div class="nums" id="numsA"></div>
     <div class="nums" id="numsB"></div>
-    <div class="point">💡 意味が近い文どうしは、色のパターンも似てきます。人間が決めたルールではなく、大量の文章を読んで AI が自分で見つけた「意味のものさし」です。</div>
+    <div class="point">意味が近い文どうしは、色のパターンも似てきます。大量の文章を読んで AI が自分で見つけた「意味のものさし」です。</div>
   </div>
 
   <div class="step">
@@ -145,7 +147,7 @@
     <p class="lead">256個の数は人間には想像できません。そこで<b>情報をなるべく残しながら2つの数にまで縮めて</b>、紙の上の点として描きます（<b>PCA</b>という方法）。<b>近くの点＝意味が近い文</b>です。色はグループ、点にマウスを置くと文が読めます。クリックで文A、Shift+クリックで文Bを選べます。</p>
     <canvas id="map" width="900" height="480"></canvas>
     <div class="legend" id="legend"></div>
-    <div class="point">💡 256次元を2次元に押しつぶしているので、実際には近いのに離れて見える（またはその逆）こともあります。地図は「ざっくり全体を見る道具」です。</div>
+    <div class="point">2次元に押しつぶしているので、近いのに離れて見える（またはその逆）こともあります。ざっくり全体を見る道具です。</div>
     <details><summary>くわしく：どの方向で見るか</summary><div>
       縮めるときに残す方向は「データのばらつきが大きい順」に決まります（第1・第2・第3主成分）。見る組み合わせを変えてみましょう。
       <select id="axes"><option value="0,1">第1・第2</option><option value="0,2">第1・第3</option><option value="1,2">第2・第3</option></select>
@@ -153,10 +155,10 @@
     </div></details>
   </div>
 
-  <footer class="help" style="border-top:1px solid var(--line);padding-top:12px;margin-top:8px">
+  <details class="more help"><summary>使用モデルについて</summary>
     使用モデル：<b>Ruri v3</b>（日本語の文埋め込みモデル、<b>名古屋大学</b>が開発・公開）。リリースの解説：<a href="https://zenn.dev/hpp/articles/b5132c64c40d24" target="_blank" rel="noopener">Zenn の記事</a>。
     このページではブラウザ上で動かすため、ONNX 形式に変換された <code>sirasagi62/ruri-v3-30m-ONNX</code>（30m・256次元）を <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">Transformers.js</a> 経由で使っています。
-  </footer>
+  </details>
 </div>
 <div class="tip" id="tip"></div>
 
