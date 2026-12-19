@@ -76,7 +76,13 @@
   .tip.show { display:block; }
   .tip::after { content:""; position:absolute; left:32px; bottom:-9px; width:14px; height:14px; background:#ffe9e9; border-right:2px solid var(--red); border-bottom:2px solid var(--red); transform:rotate(45deg); }
 
-  </style>
+  
+  .llmnav { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 24px; background:var(--panel2); border-bottom:1px solid var(--line); font-size:12.5px; }
+  .llmnav a { color:var(--muted); text-decoration:none; padding:3px 10px; border-radius:999px; border:1px solid transparent; }
+  .llmnav a:hover { border-color:var(--accent); color:var(--accent); }
+  .llmnav a[aria-current] { background:var(--accent); color:#fff; font-weight:600; }
+  .llmnav .all { font-weight:700; color:var(--text); margin-right:4px; }
+</style>
 </head>
 <body>
 <header>
@@ -84,6 +90,7 @@
   <span class="sub">単発の質問とチャット、そして小型モデルの限界</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a></span>
 </header>
+<nav class="llmnav"><a class="all" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">LLM 教材（一覧）</a><a href="llmtoken.html">トークナイザー</a><a href="llmembed.html">トークンの埋め込み</a><a href="llmattn.html">アテンション</a><a href="llmnext.html">次の語の予測</a><a href="llmppl.html">パープレキシティ</a><a href="llmchat.html" aria-current="page">小さな言語モデルとの会話</a></nav>
 <div class="wrap">
   <div class="intro">
     <h2>6億パラメータの AI に話しかけてみる</h2>

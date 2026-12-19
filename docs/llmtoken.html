@@ -81,6 +81,12 @@
   .note-btns{margin-left:auto;display:flex;gap:8px}
   .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
   .note-btn.soon{opacity:.5;pointer-events:none}
+
+  .llmnav { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 24px; background:var(--panel2); border-bottom:1px solid var(--line); font-size:12.5px; }
+  .llmnav a { color:var(--muted); text-decoration:none; padding:3px 10px; border-radius:999px; border:1px solid transparent; }
+  .llmnav a:hover { border-color:var(--accent); color:var(--accent); }
+  .llmnav a[aria-current] { background:var(--accent); color:#fff; font-weight:600; }
+  .llmnav .all { font-weight:700; color:var(--text); margin-right:4px; }
 </style>
 </head>
 <body>
@@ -89,6 +95,7 @@
   <span class="sub">AI は文章を、どんな「部品」に分けて読んでいるのか？</span>
   <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a></span>
 </header>
+<nav class="llmnav"><a class="all" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">LLM 教材（一覧）</a><a href="llmtoken.html" aria-current="page">トークナイザー</a><a href="llmembed.html">トークンの埋め込み</a><a href="llmattn.html">アテンション</a><a href="llmnext.html">次の語の予測</a><a href="llmppl.html">パープレキシティ</a><a href="llmchat.html">小さな言語モデルとの会話</a></nav>
 <div class="wrap">
   <div class="intro">
     <h2>AI は「文字」ではなく「トークン」で読んでいる</h2>
