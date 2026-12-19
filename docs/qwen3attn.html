@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アテンション — 言語モデルは、どの語に着目して次を決めるのか</title>
+<meta name="description" content="アテンション — 言語モデルは、どの語に着目して次を決めるのか">
+<meta property="og:type" content="website">
+<meta property="og:title" content="アテンション">
+<meta property="og:description" content="言語モデルは、どの語に着目して次を決めるのか">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/qwen3attn.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/qwen3attn.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8; --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9; --compare:#ffd24a; --red:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
+  header .sub { color:var(--muted); font-size:13px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
+  .intro { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; font-size:14px; }
+  .intro h2 { margin:0 0 6px; font-size:15px; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; min-width:0; }
+  .step h3 { margin:0 0 6px; font-size:14.5px; display:flex; align-items:center; gap:10px; }
+  .step h3 i { font-style:normal; background:var(--accent); color:#fff; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; flex:none; }
+  .lead { font-size:14px; margin:0 0 12px; }
+  .point { background:#fff8e1; border-left:3px solid var(--compare); border-radius:6px; padding:6px 12px; font-size:13px; margin:10px 0 0; }
+  .help { font-size:12.5px; color:var(--muted); }
+  select, button, input { font-family:inherit; }
+  select { font-size:13px; padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 12px; font-size:13px; cursor:pointer; }
+  button:hover { background:#e4eaf5; border-color:var(--accent); }
+  button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  details { margin-top:10px; font-size:13px; }
+  details summary { cursor:pointer; color:var(--muted); font-weight:600; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-top:0; }
+  details.more[open] summary { margin-bottom:10px; }
+  code { background:var(--panel2); padding:1px 5px; border-radius:4px; font-size:12px; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:8px 0; font-size:13px; }
+  .row .lab { color:var(--muted); font-size:12.5px; min-width:46px; }
+  .heads { display:flex; gap:4px; flex-wrap:wrap; }
+  .heads button { padding:3px 8px; font-size:12px; min-width:30px; }
+  input[type=range] { width:240px; }
+  .hints { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .hints button { background:#eaf2fd; border-color:#b9d3f3; font-size:12.5px; }
+  .hints button.sink { background:#f1eefb; border-color:#d0c4f1; }
+  .hints button.cur { outline:2px solid var(--red); }
+
+  /* 図 */
+  .diag { overflow-x:auto; padding:2px 0 6px; }
+  .diag-in { position:relative; min-width:max-content; padding:0 8px; }
+  .diag svg { display:block; width:100%; height:96px; overflow:visible; }
+  .cols { display:flex; gap:6px; align-items:flex-end; }
+  .col { width:64px; flex:none; text-align:center; }
+  .bar { height:82px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
+  .bar b { display:block; width:30px; background:var(--accent); border-radius:5px 5px 0 0; min-height:1px; }
+  .bar .pv { height:15px; font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; line-height:15px; }
+  .chip { display:block; margin-top:4px; padding:3px 2px; border-radius:8px; border:2px solid transparent; background:#eef1f7; font-size:14px; line-height:1.4; cursor:pointer; white-space:pre; overflow:hidden; text-overflow:ellipsis; }
+  .chip:hover { border-color:#9db6d8; }
+  .col.q .chip { border-color:var(--red); background:#ffe9e9; font-weight:700; }
+  .col.fut .chip { opacity:.45; }
+  .col.bos .bar b { background:#9aa7bd; }
+  .col .ix { font-size:10.5px; color:var(--muted); }
+  .summary { font-size:13.5px; margin:6px 0 0; }
+  .summary b { color:var(--accent); }
+
+  /* 地図 */
+  #mapcv { max-width:100%; height:auto; border-radius:8px; background:#f7f9fc; cursor:pointer; display:block; }
+  #maptip { font-size:12.5px; color:var(--muted); min-height:20px; margin-top:4px; }
+
+  /* 吹き出し（赤）— 操作ボタンの下、矢印は上向き、OKで消す */
+  .tipwrap { flex-basis:100%; }
+  .tip { position:relative; display:inline-flex; align-items:center; gap:12px; background:#ffe9e9; border:2px solid var(--red); color:#8a1f1f; border-radius:12px; padding:7px 12px 7px 14px; font-size:13.5px; font-weight:600; margin:12px 0 4px 24px; box-shadow:0 2px 8px rgba(255,107,107,.18); }
+  .tip::before { content:""; position:absolute; left:24px; top:-9px; width:14px; height:14px; background:#ffe9e9; border-left:2px solid var(--red); border-top:2px solid var(--red); transform:rotate(45deg); }
+  .tip button { background:var(--red); color:#fff; border-color:var(--red); padding:2px 12px; font-size:12px; font-weight:700; }
+  .tip button:hover { background:#e85a5a; }
+  .note-btns{margin-left:auto;display:flex;gap:8px}
+  .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+  .note-btn.soon{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>アテンション</h1>
+  <span class="sub">言語モデルは、どの語に着目して次を決めるのか？</span>
+  <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a></span>
+</header>
+<div class="wrap">
+  <div class="intro">
+    <h2>1つの語が、前の語のどれを「見て」いるか</h2>
+    言語モデル（Transformer）は、文を読むとき、<b>各トークンが、それより前のトークンのどれにどれだけ着目するか</b>を重み（足して100%）で決めています。これが<b>アテンション</b>（注意）です。
+    Qwen3-0.6B（28層×16ヘッド）に例文を通して取り出した<b>本物の重み</b>を、図で見ます。
+  </div>
+
+  <div class="step">
+    <h3><i>1</i>どの語を見ている？</h3>
+    <div class="row"><span class="lab">例文</span>
+      <select id="sample"></select>
+      <span class="help">赤く囲まれた語（見る側）が、前の語のどれに着目しているか。語をクリックすると見る側を変えられます。</span></div>
+    <div class="hints" id="hints"></div>
+    <div class="tipwrap" id="tipwrap"><div class="tip" id="tip">見どころのボタンを押すと、はっきり着目しているヘッドが見られます <button id="tipOk">OK</button></div></div>
+    <div class="diag"><div class="diag-in" id="diagIn"></div></div>
+    <div class="summary" id="summary"></div>
+    <div class="row"><span class="lab">層</span><input type="range" id="layer" min="1" max="28" value="1"><output id="layerV">1</output><span class="help">1＝入力に近い　28＝出力に近い</span></div>
+    <div class="row"><span class="lab">ヘッド</span><div class="heads" id="heads"></div></div>
+    <div class="row"><label><input type="checkbox" id="excl" checked> 文頭トークンへの集中を除いて見る（残りを100%に直す）</label></div>
+    <div class="point" id="point" style="display:none"></div>
+  </div>
+
+  <div class="step">
+    <h3><i>2</i>どの層・どのヘッドが着目している？（地図）</h3>
+    <p class="lead">28層×16ヘッドの全部について、見る側の語の着目のようすを色で並べました。濃いほど強く着目しています。マスをクリックすると、①がそのヘッドに切り替わります。</p>
+    <div class="row"><span class="lab">色の意味</span>
+      <select id="target"></select></div>
+    <canvas id="mapcv" width="820" height="470"></canvas>
+    <div id="maptip">マスの上にマウスを置くと、そのヘッドの着目先が出ます。</div>
+  </div>
+
+  <details class="more">
+    <summary>しくみ（アテンションとは・文頭トークン・読み取り方の注意）</summary>
+    <p class="help" style="margin-top:0">
+      各トークンは、自分の「問い」（Query）と、前の各トークンの「札」（Key）の相性を計算し、<b>softmax で足して100%になる重み</b>にします。その重みで、前の各トークンの「中身」（Value）を混ぜ合わせたものが、次の層への入力になります。
+      文章は左から右へ作られるので、<b>後ろの語は見られません</b>（図で薄く表示）。これを因果マスクと呼びます。
+      Qwen3-0.6B は <b>28層</b>あり、各層に<b>16個のヘッド</b>（それぞれ別の見方をする独立の注意）があります。16個の結果は混ぜ合わされて次へ進みます。
+    </p>
+    <p class="help">
+      <b>文頭トークン</b>：この図では、各文の先頭に特殊トークン（<code>&lt;|endoftext|&gt;</code>、「文頭」と表示）を置いています。実際には、多くのヘッドが<b>文頭に大きな重み</b>（半分以上、ときに90%以上）を置きます。特に意味のある着目先がないときの「逃げ場」として使われている、と考えられています（attention sink と呼ばれます）。そのため、初期設定では文頭への重みを除いて、残りを100%に直して表示しています。
+    </p>
+    <p class="help">
+      <b>読み取り方の注意</b>：重みが大きい語が、そのまま「答えの理由」とは限りません（注意の重みは、判断の理由の説明としては不完全だと知られています）。ヘッドの役割は、見つけやすいものとそうでないものがあり、ここで選んだ例は<b>はっきり見えるものを選んだ</b>ものです。「彼女→花子」のような照応は、実際にはもっとばらばらで、1つのヘッドにきれいには現れないこともありました。
+    </p>
+    <p class="help">
+      データは <code>scripts/make_attn_data.py</code> が <code>Qwen/Qwen3-0.6B</code>（PyTorch・float32・eager attention）に例文を通して取り出し、<code>docs/data/qwen3attn.js</code> に保存したものです。ブラウザ上では計算していないため、<b>入力できるのは用意した例文だけ</b>です（ブラウザ用の高速な実装は注意の重みを外に出さないため）。
+      関連教材：<a href="qwen3next.html">次の語の予測</a>（この注意の先で確率が決まる）、<a href="qwen3embed.html">トークンの埋め込み</a>（注意に入る前のベクトル）、<a href="qwen3token.html">トークナイザー</a>。
+    </p>
+  </details>
+</div>
+
+<script src="data/qwen3attn.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const D = window.ATTN, L = D.layers, H = D.heads;
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const vis = s => s.replace(/ /g, '␣').replace(/\n/g, '↵');
+const pct = p => p < 0.005 ? '0%' : (p * 100).toFixed(p < 0.1 ? 1 : 0) + '%';
+
+// ---- データ（sqrt 符号化 uint8 → 重み）
+const S = D.sentences.map(s => {
+  const bin = atob(s.A), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return { ...s, u };
+});
+const LUT = Float32Array.from({ length: 256 }, (_, q) => (q / 255) * (q / 255));
+let si = 0, qi = 0, layer = 0, head = 0, excl = true, tipOn = true, target = -1;   // target=-1：いちばん強い先
+const cur = () => S[si];
+const W = (s, l, h, i, j) => LUT[s.u[((l * H + h) * s.n + i) * s.n + j]];
+
+// 1つの (層, ヘッド, 見る側) の重みの行。h=-1 は全ヘッド平均。excl なら文頭を除いて100%に直す
+function rowOf(s, l, h, q, ex) {
+  const r = new Float32Array(s.n);
+  if (h < 0) { for (let hh = 0; hh < H; hh++) for (let j = 0; j <= q; j++) r[j] += W(s, l, hh, q, j) / H; }
+  else for (let j = 0; j <= q; j++) r[j] = W(s, l, h, q, j);
+  const bos = r[0];
+  if (ex) {
+    const rest = 1 - bos;
+    if (rest < 0.03) { r.fill(0); }   // ほぼ全部が文頭：残りは量子化誤差で意味がないので 0
+    else { r[0] = 0; for (let j = 1; j <= q; j++) r[j] /= rest; }
+  }
+  return { r, bos };
+}
+
+// ---- 見どころ（見る側＝初期位置のとき、着目先に強く向くヘッドを自動で探す）
+function hintsOf(s) {
+  const q = s.q, list = [];
+  const cand = [];
+  for (let l = 0; l < L; l++) for (let h = 0; h < H; h++) {
+    const { r } = rowOf(s, l, h, q, true), sh = s.targets.reduce((a, j) => a + r[j], 0);
+    cand.push({ l, h, sh });
+  }
+  cand.sort((a, b) => b.sh - a.sh);
+  const used = new Set();
+  for (const c of cand) { if (list.length >= 3 || c.sh < 0.5) break; if (used.has(c.l)) continue; used.add(c.l); list.push({ ...c, kind: 't' }); }
+  let best = null; for (let l = 8; l < L; l++) for (let h = 0; h < H; h++) { const b = W(s, l, h, q, 0); if (!best || b > best.b) best = { l, h, b }; }
+  if (best) list.push({ l: best.l, h: best.h, b: best.b, kind: 's' });
+  return list.sort((a, b) => (a.kind === 's') - (b.kind === 's') || a.l - b.l);
+}
+let HINTS = [];
+
+// ---- 図
+function renderDiagram() {
+  const s = cur(), { r, bos } = rowOf(s, layer, head, qi, excl);
+  const cols = s.tokens.map((t, j) => {
+    const fut = j > qi, w = r[j], bar = fut ? 0 : Math.round(w * 56);
+    return '<div class="col' + (j === qi ? ' q' : '') + (fut ? ' fut' : '') + (j === 0 ? ' bos' : '') + '" data-j="' + j + '"><div class="bar">' +
+      '<span class="pv">' + (fut || (excl && j === 0) || w < 0.005 ? '' : pct(w)) + '</span><b style="height:' + bar + 'px"></b></div><span class="chip" title="位置 ' + j + '">' + esc(vis(t)) + '</span></div>';
+  }).join('');
+  $('diagIn').innerHTML = '<svg id="arcs"></svg><div class="cols" id="cols">' + cols + '</div>';
+  $('cols').querySelectorAll('.col').forEach(el => { const j = +el.dataset.j; if (j > 0) el.onclick = () => { qi = j; refresh(); }; });
+  drawArcs(r);
+  const order = Array.from(r.keys()).filter(j => j <= qi && !(excl && j === 0)).sort((a, b) => r[b] - r[a]).slice(0, 3).filter(j => r[j] >= 0.005);
+  const who = '「' + esc(s.tokens[qi]) + '」';
+  const pos = 'ヘッド' + (head < 0 ? '全体の平均' : (head + 1));
+  $('summary').innerHTML = '第' + (layer + 1) + '層・' + pos + '：' + who + ' が文頭に向ける重みは <b>' + pct(bos) + '</b>。' +
+    (order.length ? (excl ? '文頭を除くと、' : '') + 'いちばん着目しているのは ' + order.map(j => '「' + esc(s.tokens[j]) + '」<b>' + pct(r[j]) + '</b>').join('、') + '。' : '文頭を除くと、ほとんど何にも着目していません（ほぼ全部が文頭）。');
+}
+function drawArcs(r) {
+  const svg = $('arcs'), host = $('diagIn'), cols = Array.from($('cols').children);
+  const W0 = host.scrollWidth; svg.setAttribute('viewBox', '0 0 ' + W0 + ' 96');
+  const xs = cols.map(c => c.offsetLeft + c.offsetWidth / 2), y0 = 94;
+  let h = '';
+  for (let j = 0; j < qi; j++) {
+    if (excl && j === 0) continue;
+    const w = r[j]; if (w < 0.01) continue;
+    const x1 = xs[j], x2 = xs[qi], dy = Math.min(90, 26 + Math.abs(x2 - x1) * 0.28);
+    h += '<path d="M' + x1 + ' ' + y0 + ' Q' + ((x1 + x2) / 2) + ' ' + (y0 - dy * 1.9) + ' ' + x2 + ' ' + y0 + '" fill="none" stroke="#2f7fd9" stroke-opacity="' + (0.25 + 0.75 * w).toFixed(2) + '" stroke-width="' + (1 + w * 9).toFixed(1) + '" stroke-linecap="round"/>';
+  }
+  svg.innerHTML = h;
+}
+
+// ---- 地図
+const MX = 44, MY = 16, CW = 38, CH = 15;
+function mapValue(s, l, h) {
+  const { r } = rowOf(s, l, h, qi, true);
+  if (target >= 0) return r[target] || 0;
+  let m = 0; for (let j = 1; j <= qi; j++) if (r[j] > m) m = r[j];
+  return m;
+}
+function renderMap() {
+  const s = cur(), cv = $('mapcv'), c = cv.getContext('2d');
+  c.clearRect(0, 0, cv.width, cv.height); c.font = '11px -apple-system,"Hiragino Sans",sans-serif'; c.textBaseline = 'middle';
+  for (let l = 0; l < L; l++) for (let h = 0; h < H; h++) {
+    const v = mapValue(s, l, h), k = Math.min(1, v);
+    c.fillStyle = 'rgb(' + Math.round(255 - k * (255 - 47)) + ',' + Math.round(255 - k * (255 - 127)) + ',' + Math.round(255 - k * (255 - 217)) + ')';
+    c.fillRect(MX + h * CW, MY + l * CH, CW - 1, CH - 1);
+  }
+  c.fillStyle = '#5d6b82'; c.textAlign = 'right';
+  for (let l = 0; l < L; l += 3) c.fillText('第' + (l + 1) + '層', MX - 4, MY + l * CH + CH / 2);
+  c.textAlign = 'center'; for (let h = 0; h < H; h++) c.fillText(String(h + 1), MX + h * CW + CW / 2, 8);
+  c.textAlign = 'left'; c.fillText('ヘッド →', MX + H * CW + 8, 8);
+  if (head >= 0) { c.strokeStyle = '#ff6b6b'; c.lineWidth = 2; c.strokeRect(MX + head * CW, MY + layer * CH, CW - 1, CH - 1); }
+  // 目盛り（濃さ）
+  c.fillStyle = '#5d6b82'; c.fillText('濃い＝強く着目', MX + H * CW + 8, 40);
+  c.fillText('（文頭を除いた', MX + H * CW + 8, 58); c.fillText(' 重みで比較）', MX + H * CW + 8, 72);
+}
+function cellAt(e) {
+  const cv = $('mapcv'), b = cv.getBoundingClientRect(), x = (e.clientX - b.left) * cv.width / b.width, y = (e.clientY - b.top) * cv.height / b.height;
+  const h = Math.floor((x - MX) / CW), l = Math.floor((y - MY) / CH);
+  return h >= 0 && h < H && l >= 0 && l < L ? { l, h } : null;
+}
+$('mapcv').onmousemove = e => {
+  const c = cellAt(e); if (!c) { $('maptip').textContent = 'マスの上にマウスを置くと、そのヘッドの着目先が出ます。'; return; }
+  const s = cur(), { r, bos } = rowOf(s, c.l, c.h, qi, true), raw = W(s, c.l, c.h, qi, 0);
+  const top = Array.from(r.keys()).filter(j => j >= 1 && j <= qi).sort((a, b) => r[b] - r[a]).slice(0, 2).filter(j => r[j] >= 0.01);
+  $('maptip').innerHTML = '第' + (c.l + 1) + '層・ヘッド' + (c.h + 1) + '：文頭に ' + pct(raw) + '　' + (top.length ? '文頭を除くと ' + top.map(j => '「' + esc(s.tokens[j]) + '」' + pct(r[j])).join('、') : '（ほぼ全部が文頭）');
+};
+$('mapcv').onclick = e => { const c = cellAt(e); if (c) { layer = c.l; head = c.h; refresh(); $('diagIn').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
+
+// ---- 操作
+function renderHeads() {
+  $('heads').innerHTML = '<button data-h="-1" class="' + (head < 0 ? 'on' : '') + '">全体の平均</button>' + Array.from({ length: H }, (_, h) => '<button data-h="' + h + '" class="' + (h === head ? 'on' : '') + '">' + (h + 1) + '</button>').join('');
+  $('heads').querySelectorAll('button').forEach(b => b.onclick = () => { head = +b.dataset.h; refresh(); });
+}
+function renderHints() {
+  const s = cur(), nm = esc(s.targetName);
+  $('hints').innerHTML = '<span class="help">見どころ：</span>' + HINTS.map((h, k) => {
+    const isCur = h.l === layer && h.h === head && qi === s.q;
+    return '<button class="' + (h.kind === 's' ? 'sink ' : '') + (isCur ? 'cur' : '') + '" data-k="' + k + '">第' + (h.l + 1) + '層・ヘッド' + (h.h + 1) + '：' + (h.kind === 's' ? '文頭に ' + pct(h.b) + ' 集中' : '「' + nm + '」へ ' + pct(h.sh)) + '</button>';
+  }).join('');
+  $('hints').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const h = HINTS[+b.dataset.k]; qi = s.q; layer = h.l; head = h.h; excl = h.kind !== 's'; $('excl').checked = excl; refresh();
+  });
+}
+function renderTargets() {
+  const s = cur(); let h = '<option value="-1">いちばん強く着目している先（濃さ＝その強さ）</option>';
+  for (let j = 1; j <= qi; j++) h += '<option value="' + j + '">「' + esc(vis(s.tokens[j])) + '」への着目の強さ</option>';
+  $('target').innerHTML = h; $('target').value = String(target >= 0 && target <= qi ? target : -1); if (+$('target').value !== target) target = -1;
+}
+const NOTES = {
+  cap: '最後の「は」（フランスの首都は…）は、ヘッドによって「フランス」や「首都」に集中します。次に来る語（パリ）を決める手がかりを、文の中から探しています。',
+  neko: '「猫は」をくり返した最後の「は」が、前の「猫は」の次にあった「魚」に着目するヘッドがあります。同じ並びを見つけて、その続きを手がかりにしているように見えます。',
+  animal: '代名詞「it」は、「animal」を指しています。この「it」から「animal」に強く着目するヘッドが見つかります（ほかのヘッドは別の語を見ています）。',
+  calc: '「=」は、足し算の中の数字（2）や「+」に着目するヘッドがあります。ただし、モデルが計算しているわけではありません（qwen3next 参照）。',
+};
+function refresh() {
+  $('layer').value = layer + 1; $('layerV').textContent = layer + 1;
+  renderHeads(); renderHints(); renderTargets(); renderDiagram(); renderMap();
+  const p = $('point'); p.style.display = 'block'; p.textContent = NOTES[cur().id] || '';
+}
+function setSentence(k) {
+  si = k; const s = cur(); qi = s.q; HINTS = hintsOf(s); target = -1;
+  const h = HINTS.filter(x => x.kind === 't').sort((a, b) => b.sh - a.sh)[0] || HINTS[0]; layer = h ? h.l : 0; head = h ? h.h : 0; excl = true; $('excl').checked = true; refresh();
+}
+$('sample').innerHTML = S.map((s, k) => '<option value="' + k + '">' + esc(s.label) + '</option>').join('');
+$('sample').onchange = () => setSentence(+$('sample').value);
+$('layer').oninput = () => { layer = +$('layer').value - 1; refresh(); };
+$('excl').onchange = () => { excl = $('excl').checked; refresh(); };
+$('target').onchange = () => { target = +$('target').value; renderMap(); };
+$('tipOk').onclick = () => { tipOn = false; $('tipwrap').style.display = 'none'; };
+window.addEventListener('resize', () => { if (S.length) drawArcs(rowOf(cur(), layer, head, qi, excl).r); });
+setSentence(0);
+</script>
+</body>
+</html>

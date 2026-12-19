@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>次の語の予測 — 言語モデルは「次の1語」を確率で選んで文章を作る</title>
+<meta name="description" content="次の語の予測 — 言語モデルは「次の1語」を確率で選んで文章を作る">
+<meta property="og:type" content="website">
+<meta property="og:title" content="次の語の予測">
+<meta property="og:description" content="言語モデルは「次の1語」を確率で選んで文章を作る">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/qwen3next.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/qwen3next.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8; --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9; --compare:#ffd24a; --red:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
+  header .sub { color:var(--muted); font-size:13px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
+  .intro { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; font-size:14px; }
+  .intro h2 { margin:0 0 6px; font-size:15px; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; min-width:0; }
+  .step h3 { margin:0 0 6px; font-size:14.5px; display:flex; align-items:center; gap:10px; }
+  .step h3 i { font-style:normal; background:var(--accent); color:#fff; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; flex:none; }
+  .lead { font-size:14px; margin:0 0 12px; }
+  .point { background:#fff8e1; border-left:3px solid var(--compare); border-radius:6px; padding:6px 12px; font-size:13px; margin:10px 0 0; }
+  .help { font-size:12.5px; color:var(--muted); }
+  select, button, input, textarea { font-family:inherit; }
+  textarea { width:100%; font-size:15px; line-height:1.6; resize:vertical; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  select { font-size:13px; padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer; }
+  button:hover:not(:disabled) { background:#e4eaf5; border-color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; font-size:15px; padding:11px 20px; }
+  button.primary:hover:not(:disabled) { background:#1f6bc4; }
+  #st { font-size:13px; color:var(--muted); margin-left:12px; }
+  details { margin-top:10px; font-size:13px; }
+  details summary { cursor:pointer; color:var(--muted); font-weight:600; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-top:0; }
+  details.more[open] summary { margin-bottom:10px; }
+  details.opt { margin:10px 0 0; }
+  details.opt .row { display:flex; align-items:center; gap:10px; margin:6px 0; font-size:13px; flex-wrap:wrap; }
+  details.opt .row label { width:150px; color:var(--muted); }
+  details.opt .row output { width:44px; font-variant-numeric:tabular-nums; }
+  code { background:var(--panel2); padding:1px 5px; border-radius:4px; font-size:12px; }
+
+  /* 文章 */
+  .text { font-size:20px; line-height:2; background:#f7f9fc; border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-height:64px; white-space:pre-wrap; word-break:break-all; }
+  .text .gen { background:#dbe9fb; border-radius:5px; padding:1px 1px; margin:0 1px; }
+  .text .gen:nth-child(even) { background:#e3d4f7; }
+  .text .cur { display:inline-block; width:2px; height:1.2em; background:var(--text); vertical-align:-3px; margin-left:2px; animation:bl 1s steps(2) infinite; }
+  @keyframes bl { 50% { opacity:0; } }
+  .stats { display:flex; gap:26px; flex-wrap:wrap; margin:10px 0 2px; }
+  .stats div { font-size:12px; color:var(--muted); }
+  .stats b { display:block; font-size:22px; color:var(--text); font-variant-numeric:tabular-nums; line-height:1.2; }
+  .picks { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; font-size:12.5px; }
+  .picks span { background:var(--panel2); border-radius:12px; padding:1px 10px; white-space:pre; }
+  .picks span b { color:var(--accent); font-weight:600; margin-left:4px; font-variant-numeric:tabular-nums; }
+
+  /* 吹き出し（赤）— 盤の上、矢印は下向き */
+  .tip { display:none; position:relative; background:#ffe9e9; border:2px solid var(--red); color:#8a1f1f; border-radius:12px; padding:7px 14px; font-size:14px; font-weight:600; margin:0 0 14px; box-shadow:0 2px 8px rgba(255,107,107,.18); width:fit-content; max-width:100%; }
+  .tip.show { display:block; }
+  .tip::after { content:""; position:absolute; left:32px; bottom:-9px; width:14px; height:14px; background:#ffe9e9; border-right:2px solid var(--red); border-bottom:2px solid var(--red); transform:rotate(45deg); }
+
+  /* 候補 */
+  .cand { display:grid; grid-template-columns:26px 150px 1fr 58px; gap:10px; align-items:center; padding:4px 8px; border-radius:8px; cursor:pointer; border:1px solid transparent; }
+  .cand:hover { background:#eaf2fd; border-color:var(--accent); }
+  .cand .rk { color:var(--muted); font-size:12px; text-align:right; }
+  .cand .nm { font-size:16px; white-space:pre; overflow:hidden; text-overflow:ellipsis; }
+  .cand .tr { background:var(--panel2); height:16px; border-radius:8px; position:relative; }
+  .cand .tr b { position:absolute; left:0; top:0; bottom:0; border-radius:8px; background:var(--accent); }
+  .cand .pv { text-align:right; font-variant-numeric:tabular-nums; font-size:14px; }
+  .cand.other { cursor:default; color:var(--muted); }
+  .cand.other:hover { background:none; border-color:transparent; }
+  .cover { height:12px; border-radius:6px; background:#c9d2e3; overflow:hidden; }
+  .cover span { display:block; height:100%; background:var(--accent); }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:center; }
+  .note-btns{margin-left:auto;display:flex;gap:8px}
+  .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+  .note-btn.soon{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>次の語の予測</h1>
+  <span class="sub">言語モデルは、「次の1語」を確率で選んで文章を作る</span>
+  <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a></span>
+</header>
+<div class="wrap">
+  <div class="intro">
+    <h2>候補を選んでいくと、文章ができあがる</h2>
+    ChatGPT のような AI は、文章の続きとして<b>次に来るトークン（語の部品）の確率を全部の候補について計算</b>し、その中から<b>1つを選んで</b>文の末尾に足します。そして足した文をもう一度読み直して、また次を選ぶ。これを<b>くり返す（自己回帰）</b>だけで文章を作っています。
+    小型モデル <b>Qwen3-0.6B</b> をブラウザの中で動かして、この1語ずつの選択を自分の手でやってみます。
+    <div style="margin-top:12px"><button id="loadBtn" class="primary">▶ はじめる（AIモデルを読み込む）</button><span id="st">初回だけ約600MBのデータを取得します（文は外部に送られません）</span></div>
+  </div>
+
+  <div class="step">
+    <h3><i>1</i>書き出しを決める</h3>
+    <div class="chips">
+      <span class="help">サンプル：</span>
+      <select id="sample">
+        <option value="snow">雪がとけると、</option>
+        <option value="mukashi">むかしむかし、あるところに</option>
+        <option value="en">The weather today is</option>
+        <option value="calc">1+1=</option>
+        <option value="custom">（自分で入力）</option>
+      </select>
+      <button id="startBtn" disabled>この書き出しで始める</button>
+    </div>
+    <textarea id="prompt" spellcheck="false" style="height:52px"></textarea>
+  </div>
+
+  <div class="step">
+    <h3><i>2</i>次の語を選ぶ</h3>
+    <div class="text" id="text"><span class="help">モデルを読み込むと始まります。</span></div>
+    <div class="stats" id="stats"></div>
+    <div class="picks" id="picks"></div>
+    <div style="height:14px"></div>
+    <div class="tip" id="tip">次に来る語を、下の候補からクリックして選んでください</div>
+    <div id="cands"><div class="help">候補がここに出ます。棒の長さと数字が、モデルの付けた確率です。</div></div>
+    <div class="btns">
+      <button id="greedyBtn" disabled>いちばん確率の高い語を選ぶ（貪欲）</button>
+      <button id="drawBtn" disabled>くじ引きで選ぶ</button>
+      <button id="draw5Btn" disabled>くじ引きで5語すすめる</button>
+      <button id="undoBtn" disabled>1語戻す</button>
+      <button id="resetBtn" disabled>最初から</button>
+    </div>
+    <details class="opt"><summary>詳細設定</summary>
+      <div class="row"><label for="temp">温度（ばらつき）</label><input type="range" id="temp" min="0.2" max="2" step="0.1" value="1"><output id="tempV">1.0</output><span class="help">小さいと上位に集中、大きいと平らになる</span></div>
+      <div class="row"><label for="topn">表示する候補の数</label><input type="range" id="topn" min="5" max="20" step="1" value="10"><output id="topnV">10</output></div>
+      <div class="row"><label for="topp">くじ引きの範囲（top-p）</label><input type="range" id="topp" min="0.5" max="1" step="0.05" value="0.9"><output id="toppV">0.90</output><span class="help">確率の高い順に、合計がこの値になるまでの語だけから引く</span></div>
+    </details>
+    <div class="point" id="point" style="display:none"></div>
+  </div>
+
+  <details class="more">
+    <summary>しくみ（確率の出し方・貪欲とくじ引き・温度）</summary>
+    <p class="help" style="margin-top:0">
+      モデルは文を読み終えた位置で、語彙の全トークン（約15万個）に点数（ロジット）をつけます。これを <b>softmax</b>（<code>p ∝ exp(点数 ÷ 温度)</code>）で、足して1になる確率に直したものが、棒グラフの数字です。
+      「その他」は、表示していない残りの語の確率の合計です。
+    </p>
+    <p class="help">
+      <b>貪欲</b>は毎回いちばん確率の高い語を選びます。いつも同じ文になり、同じ言い回しを<b>くり返す</b>ことがよくあります（「雪がとけると、」から貪欲に進めてみてください）。
+      <b>くじ引き</b>は、確率に比例して選びます。毎回ちがう文になりますが、確率が低い語を引くと流れが変わります。<b>温度</b>を下げると貪欲に近づき、上げると珍しい語も出やすくなります。<b>top-p</b>は、あまりにも確率の低い語を最初から外すためのものです。
+      選んだ語の確率を<b>すべて掛けた</b>ものが、この文章をモデルが生み出す確率で、平均した「びっくり度」から求めたのが<a href="qwen3ppl.html">パープレキシティ</a>です。
+    </p>
+    <p class="help">
+      このページでは、文の終わりを表す特殊トークンと、1文字がバイトの断片に割れるトークンは候補から外しています（そのため、確率は残りの候補の中で足して1になるよう計算し直しています）。
+      毎回、書き出しから全部を読み直すので、本当のサービスのような高速化（過去の計算の再利用）はしていません。
+      モデルは <code>onnx-community/Qwen3-0.6B-ONNX</code>（WebGPU が使えれば q4f16、なければ CPU 上で q8）です。対話用に追加学習されたモデルなので、続きの出方は「ふつうの文章の続き」とは少し違います。
+      6億パラメータの小型モデルなので、話の筋が通らなくなることもよくあります。
+    </p>
+    <p class="help">関連教材：<a href="markov.html">マルコフ連鎖</a>（文字の並びを数えて同じ生成をする）、<a href="beam.html">ビームサーチ</a>（貪欲の欠点を探索で補う）、<a href="qwen3token.html">トークナイザー</a>。</p>
+  </details>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const MODEL = 'onnx-community/Qwen3-0.6B-ONNX', LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+const BOS = 151643, SPECIAL_FROM = 151643;
+const PROMPTS = { snow: '雪がとけると、', mukashi: 'むかしむかし、あるところに', en: 'The weather today is', calc: '1+1=' };
+const NOTES = {
+  snow: '確率がかなり平らです。いちばん高い「その」でも数%で、表示した候補を全部足しても1割ほどしかありません。何が来てもおかしくない、ということです。「いちばん高い語」を選び続けるとどうなるかも試してみてください。',
+  mukashi: '上位には「、」や改行など、文の区切りが並びます。昔話の定番の出だしでも、次の1語は1つに決まりません。',
+  en: '英語は、候補が少し絞られます。「very」「a」のように、文法的に自然な語が上位に並びます。',
+  calc: '「1+1=」の次は、答えの「2」ではなく「1」が高い確率で出ます。モデルは計算ではなく、文字の並びの続きを予測しているからです。',
+};
+let tok = null, V = null, model = null, NV = 0, valid = null, TT = null;
+let loading = false, busy = false, ctx = [], path = [], steps = [], promptText = '';
+const decCache = new Map();
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const vis = s => s.replace(/ /g, '␣').replace(/\n/g, '↵').replace(/\t/g, '⇥');
+const pct = p => p >= 0.1 ? (p * 100).toFixed(1) + '%' : p >= 0.001 ? (p * 100).toFixed(2) + '%' : p < 1e-6 ? '<0.0001%' : (p * 100).toFixed(4) + '%';
+function st(m) { $('st').textContent = m; }
+
+// GPT-2 方式のバイト↔文字表（語彙の文字列を元のバイトに戻し、1文字として完結するトークンだけを候補にする）
+const U2B = (() => {
+  const bs = [], cp = [];
+  for (let i = 33; i <= 126; i++) bs.push(i);
+  for (let i = 161; i <= 172; i++) bs.push(i);
+  for (let i = 174; i <= 255; i++) bs.push(i);
+  bs.forEach(b => cp.push(b));
+  let n = 0; for (let b = 0; b < 256; b++) if (!bs.includes(b)) { bs.push(b); cp.push(256 + n++); }
+  const m = new Map(); bs.forEach((b, i) => m.set(String.fromCharCode(cp[i]), b)); return m;
+})();
+const strict = new TextDecoder('utf-8', { fatal: true });
+function wholeToken(s) {
+  const o = [];
+  for (const ch of s) { if (!U2B.has(ch)) return true; o.push(U2B.get(ch)); }
+  try { strict.decode(Uint8Array.from(o)); return true; } catch (e) { return false; }
+}
+function dec1(id) { let t = decCache.get(id); if (t === undefined) { t = tok.decode([id]); decCache.set(id, t); } return t; }
+
+function h2f(h) {
+  const s = (h & 0x8000) ? -1 : 1, e = (h >> 10) & 0x1f, f = h & 0x3ff;
+  if (e === 0) return s * Math.pow(2, -14) * (f / 1024);
+  if (e === 31) return f ? NaN : s * Infinity;
+  return s * Math.pow(2, e - 15) * (1 + f / 1024);
+}
+
+async function loadModel() {
+  if (loading || model) return; loading = true; $('loadBtn').disabled = true;
+  try {
+    st('ライブラリを読み込み中…');
+    TT = await import(LIB);
+    let device = 'wasm', dtype = 'q8';
+    try { if (navigator.gpu) { const ad = await navigator.gpu.requestAdapter(); if (ad && ad.features.has('shader-f16')) { device = 'webgpu'; dtype = 'q4f16'; } } } catch (e) { }
+    const files = {};
+    const progress = p => {
+      if (p.status === 'progress' && p.file) {
+        files[p.file] = [p.loaded || 0, p.total || 0]; let l = 0, t = 0; for (const v of Object.values(files)) { l += v[0]; t += v[1]; }
+        st('モデルを取得中… ' + (t ? Math.round(l / t * 100) : 0) + '%（' + Math.round(l / 1e6) + ' / ' + Math.round(t / 1e6) + ' MB）');
+      }
+    };
+    tok = await TT.AutoTokenizer.from_pretrained(MODEL);
+    V = tok.model.vocab; NV = V.length;
+    const mk = (d, t) => TT.AutoModelForCausalLM.from_pretrained(MODEL, { device: d, dtype: t, progress_callback: progress });
+    try { model = await mk(device, dtype); }
+    catch (e) { if (device === 'webgpu') { device = 'wasm'; dtype = 'q8'; model = await mk(device, dtype); } else throw e; }
+    st('候補を整理中…');
+    valid = new Uint8Array(NV); for (let id = 0; id < SPECIAL_FROM; id++) valid[id] = wholeToken(V[id]) ? 1 : 0;
+    $('loadBtn').textContent = '読み込み済み ✓'; st('準備完了（' + (device === 'webgpu' ? 'WebGPU' : 'CPU') + ' で実行）');
+    ['startBtn', 'greedyBtn', 'drawBtn', 'draw5Btn', 'resetBtn'].forEach(i => $(i).disabled = false);
+    await start();
+  } catch (e) {
+    model = null; $('loadBtn').disabled = false; st('読み込みに失敗：' + (e.message || e) + '（ネット接続を確認してください）');
+  }
+  loading = false;
+}
+
+// 文脈を読んで、最後の位置の「次の語」のロジットを返す（語彙の数だけ）
+async function nextLogits(ids) {
+  const inp = [BOS, ...ids], n = inp.length;
+  const out = await model({ input_ids: new TT.Tensor('int64', BigInt64Array.from(inp.map(BigInt)), [1, n]), attention_mask: new TT.Tensor('int64', new BigInt64Array(n).fill(1n), [1, n]) });
+  const lg = out.logits, Vv = lg.dims[2], row = lg.data.subarray((n - 1) * Vv, (n - 1) * Vv + NV);
+  const r = row instanceof Uint16Array ? Float32Array.from(row, h2f) : Float32Array.from(row);
+  try { lg.dispose && lg.dispose(); } catch (e) { }
+  return r;
+}
+
+// 温度つきの確率（候補に使えるトークンの中で正規化）
+function probsOf(logits, T) {
+  let mx = -Infinity; for (let i = 0; i < SPECIAL_FROM; i++) if (valid[i] && logits[i] > mx) mx = logits[i];
+  const p = new Float32Array(NV); let sum = 0;
+  for (let i = 0; i < SPECIAL_FROM; i++) if (valid[i]) { const e = Math.exp((logits[i] - mx) / T); p[i] = e; sum += e; }
+  for (let i = 0; i < SPECIAL_FROM; i++) p[i] /= sum;
+  return p;
+}
+function topIds(p, k) {
+  const top = [];
+  for (let i = 0; i < SPECIAL_FROM; i++) {
+    const x = p[i]; if (x <= 0) continue;
+    if (top.length < k || x > p[top[top.length - 1]]) {
+      let j = top.length; while (j > 0 && p[top[j - 1]] < x) j--;
+      top.splice(j, 0, i); if (top.length > k) top.pop();
+    }
+  }
+  return top;
+}
+const curStep = () => steps[path.length];
+const temp = () => +$('temp').value;
+function candList() {   // 差し替え可能：表示する候補 [{id, t, p}] と「その他」
+  const p = probsOf(curStep().logits, temp()), ids = topIds(p, +$('topn').value);
+  const list = ids.map(id => ({ id, t: dec1(id), p: p[id] }));
+  return { list, other: Math.max(0, 1 - list.reduce((s, c) => s + c.p, 0)), p };
+}
+
+async function start() {
+  if (!model || busy) return;
+  promptText = $('prompt').value.replace(/\r/g, '').slice(0, 200);
+  if (!promptText) { st('書き出しを入れてください'); return; }
+  busy = true; setBtns(); st('読み込み中…');
+  try {
+    ctx = Array.from(tok.encode(promptText)); path = [];
+    steps = [{ logits: await nextLogits(ctx) }]; st('候補をクリックして選んでください');
+    const k = $('sample').value; if (NOTES[k]) { const pt = $('point'); pt.style.display = 'block'; pt.textContent = NOTES[k]; }
+  } catch (e) { st('エラー：' + (e.message || e)); }
+  busy = false; setBtns(); render();
+}
+async function choose(id, p) {
+  if (busy) return; busy = true; setBtns();
+  path.push({ id, t: dec1(id), p });
+  try { steps.push({ logits: await nextLogits([...ctx, ...path.map(x => x.id)]) }); }
+  catch (e) { path.pop(); st('エラー：' + (e.message || e)); }
+  busy = false; setBtns(); render();
+}
+function draw() {   // 確率に比例した「くじ引き」（top-p の範囲内）
+  const p = probsOf(curStep().logits, temp()), ids = [];
+  for (let i = 0; i < SPECIAL_FROM; i++) if (p[i] > 1e-7) ids.push(i);
+  ids.sort((a, b) => p[b] - p[a]);
+  const lim = +$('topp').value; let cum = 0, cut = ids.length;
+  for (let k = 0; k < ids.length; k++) { cum += p[ids[k]]; if (cum >= lim) { cut = k + 1; break; } }
+  const use = ids.slice(0, cut); let r = Math.random() * use.reduce((s, i) => s + p[i], 0);
+  for (const i of use) { r -= p[i]; if (r <= 0) return { id: i, p: p[i] }; }
+  return { id: use[use.length - 1], p: p[use[use.length - 1]] };
+}
+const greedy = () => { const p = probsOf(curStep().logits, temp()), id = topIds(p, 1)[0]; return { id, p: p[id] }; };
+function setBtns() {
+  const on = !!model && !busy;
+  $('greedyBtn').disabled = $('drawBtn').disabled = $('draw5Btn').disabled = !on;
+  $('undoBtn').disabled = !on || !path.length; $('resetBtn').disabled = !on; $('startBtn').disabled = !on;
+}
+
+function render() {
+  const cur = steps.length ? curStep() : null;
+  $('tip').classList.toggle('show', !!cur && !busy && model && path.length < 3);
+  if (!cur) return;
+  const gen = path.map(x => '<span class="gen" title="確率 ' + pct(x.p) + '">' + esc(x.t) + '</span>').join('');
+  $('text').innerHTML = esc(promptText) + gen + '<span class="cur"></span>';
+  const bits = path.reduce((s, x) => s - Math.log2(x.p), 0), n = path.length;
+  $('stats').innerHTML = n ? '<div><b>' + n + '</b>語を選んだ</div><div><b>' + bits.toFixed(1) + '</b>びっくり度の合計（ビット）</div><div><b>1／' + (bits < 40 ? Math.round(Math.pow(2, bits)).toLocaleString() : '2^' + bits.toFixed(0)) + '</b>この続きになる確率</div><div><b>' + Math.pow(2, bits / n).toFixed(1) + '</b>パープレキシティ</div>' : '';
+  $('picks').innerHTML = path.map(x => '<span>' + esc(vis(x.t)) + '<b>' + pct(x.p) + '</b></span>').join('');
+  const { list, other } = candList(), mx = Math.max(...list.map(c => c.p), 1e-9), shown = 1 - other;
+  $('cands').innerHTML = '<div class="cover" title="棒グラフに表示した候補の合計と、残り全部"><span style="width:' + (shown * 100) + '%"></span></div><div class="help" style="margin:2px 0 8px">全体の確率のうち、表示した候補が <b>' + pct(shown) + '</b>、その他が ' + pct(other) + '（下の棒は、いちばん上の候補を 100% とした長さ）</div>' + list.map((c, k) =>
+    '<div class="cand" data-i="' + k + '"><span class="rk">' + (k + 1) + '</span><span class="nm">' + esc(vis(c.t)) + '</span><span class="tr"><b style="width:' + Math.max(0.5, c.p / mx * 100) + '%"></b></span><span class="pv">' + pct(c.p) + '</span></div>').join('') +
+    '<div class="cand other"><span class="rk"></span><span class="nm">その他（残り全部）</span><span class="tr"></span><span class="pv">' + pct(other) + '</span></div>';
+  $('cands').querySelectorAll('.cand[data-i]').forEach(el => el.onclick = () => { const c = list[+el.dataset.i]; choose(c.id, c.p); });
+  $('undoBtn').disabled = busy || !path.length;
+}
+
+// ---- 操作
+$('loadBtn').onclick = () => loadModel();
+$('startBtn').onclick = () => start();
+$('resetBtn').onclick = () => start();
+$('undoBtn').onclick = () => { if (busy || !path.length) return; path.pop(); steps.pop(); render(); setBtns(); };
+$('greedyBtn').onclick = () => { const c = greedy(); choose(c.id, c.p); };
+$('drawBtn').onclick = () => { const c = draw(); choose(c.id, c.p); };
+$('draw5Btn').onclick = async () => { for (let k = 0; k < 5; k++) { const c = draw(); await choose(c.id, c.p); } };
+['temp', 'topn', 'topp'].forEach(id => $(id).addEventListener('input', () => {
+  $(id + 'V').textContent = id === 'topn' ? $(id).value : (+$(id).value).toFixed(id === 'temp' ? 1 : 2); if (steps.length) render();
+}));
+function setSample(k) {
+  $('sample').value = k; $('prompt').value = PROMPTS[k];
+  const p = $('point'); p.style.display = 'block'; p.textContent = NOTES[k];
+}
+$('sample').onchange = () => { const v = $('sample').value; if (v !== 'custom') { setSample(v); if (model) start(); } else $('point').style.display = 'none'; };
+$('prompt').addEventListener('input', () => { $('sample').value = 'custom'; $('point').style.display = 'none'; });
+$('prompt').value = PROMPTS.snow;
+</script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>トークンの埋め込み — トークンは 1024 個の数のならびになる</title>
+<meta name="description" content="トークンの埋め込み — トークンは 1024 個の数のならびになる">
+<meta property="og:type" content="website">
+<meta property="og:title" content="トークンの埋め込み">
+<meta property="og:description" content="トークンは 1024 個の数のならびになる">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/qwen3embed.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/qwen3embed.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8; --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9; --compare:#ffd24a; --red:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
+  header .sub { color:var(--muted); font-size:13px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
+  .intro { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; font-size:14px; }
+  .intro h2 { margin:0 0 6px; font-size:15px; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; min-width:0; }
+  .step h3 { margin:0 0 6px; font-size:14.5px; display:flex; align-items:center; gap:10px; }
+  .step h3 i { font-style:normal; background:var(--accent); color:#fff; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; flex:none; }
+  .lead { font-size:14px; margin:0 0 12px; }
+  .point { background:#fff8e1; border-left:3px solid var(--compare); border-radius:6px; padding:6px 12px; font-size:13px; margin:10px 0 0; }
+  .help { font-size:12.5px; color:var(--muted); }
+  select, button, input, textarea { font-family:inherit; }
+  textarea { width:100%; font-size:14.5px; line-height:1.6; resize:vertical; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  select { font-size:13px; padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer; }
+  button:hover:not(:disabled) { background:#e4eaf5; border-color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; font-size:15px; padding:11px 20px; }
+  button.primary:hover:not(:disabled) { background:#1f6bc4; }
+  #st { font-size:13px; color:var(--muted); margin-left:12px; }
+  details { margin-top:10px; font-size:13px; }
+  details summary { cursor:pointer; color:var(--muted); font-weight:600; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-top:0; }
+  details.more[open] summary { margin-bottom:10px; }
+  code { background:var(--panel2); padding:1px 5px; border-radius:4px; font-size:12px; }
+
+  /* トークンカード */
+  .cards { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .card { width:92px; border:2px solid var(--line); border-radius:12px; padding:6px 4px 6px; text-align:center; cursor:pointer; background:#fff; }
+  .card:hover { border-color:#9db6d8; }
+  .card.sel { border-color:var(--red); }
+  .card .tkc { display:inline-block; max-width:84px; overflow:hidden; text-overflow:ellipsis; white-space:pre; border-radius:6px; padding:0 5px; font-size:14px; line-height:1.6; }
+  .card .id { font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; margin:1px 0 3px; }
+  .card canvas { width:64px; height:64px; image-rendering:pixelated; display:block; margin:0 auto; background:#f1f3f8; border-radius:4px; }
+  .arrow { font-size:12px; color:var(--muted); margin:8px 0 0; }
+  .c0 { background:#cfe3fb; } .c1 { background:#e3d4f7; } .c2 { background:#c5ece8; } .c3 { background:#f3e3c9; } .c4 { background:#f9d3e2; } .c5 { background:#dcebbf; }
+  .part { border:1px dashed #5d6b82; }
+
+  /* 拡大 */
+  .two { display:grid; grid-template-columns:272px 1fr; gap:18px; align-items:start; }
+  @media (max-width:760px){ .two { grid-template-columns:1fr; } }
+  #big { width:256px; height:256px; image-rendering:pixelated; border-radius:8px; background:#f1f3f8; display:block; }
+  .nums { font-family:Consolas,Menlo,monospace; font-size:12px; background:var(--panel2); border-radius:8px; padding:8px 10px; word-break:break-all; margin-top:8px; }
+  .kv { display:flex; flex-wrap:wrap; gap:6px 26px; margin:4px 0 6px; }
+  .kv div { font-size:12px; color:var(--muted); }
+  .kv b { display:block; font-size:22px; color:var(--text); font-variant-numeric:tabular-nums; line-height:1.2; }
+  .scale { display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted); margin-top:6px; }
+  .scale i { display:inline-block; width:150px; height:10px; border-radius:5px; background:linear-gradient(90deg,#2277cc,#fff,#dd3333); border:1px solid var(--line); }
+
+  /* 類似度 */
+  .rk { display:grid; grid-template-columns:90px 1fr 48px; gap:8px; align-items:center; font-size:13px; margin:3px 0; }
+  .rk .tr { background:var(--panel2); height:12px; border-radius:6px; position:relative; }
+  .rk .tr b { position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:var(--accent); }
+  .rk .nm { white-space:pre; overflow:hidden; text-overflow:ellipsis; }
+  .rk .v { text-align:right; font-variant-numeric:tabular-nums; }
+  .mx { overflow:auto; max-width:100%; }
+  .mx table { border-collapse:collapse; font-size:10px; }
+  .mx th { font-weight:400; font-size:11px; padding:1px 3px; white-space:pre; max-width:60px; overflow:hidden; text-overflow:ellipsis; text-align:right; }
+  .mx th.top { writing-mode:vertical-rl; text-align:left; max-height:64px; }
+  .mx td { width:24px; height:22px; text-align:center; border:1px solid #fff; color:#1a2030; font-variant-numeric:tabular-nums; }
+  .mx td.me { outline:2px solid var(--red); outline-offset:-2px; }
+
+  /* 地図 */
+  #mapcv { max-width:100%; height:auto; border-radius:10px; background:#f7f9fc; display:block; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12.5px; margin-top:8px; }
+  .legend span i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+  .note-btns{margin-left:auto;display:flex;gap:8px}
+  .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+  .note-btn.soon{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>トークンの埋め込み</h1>
+  <span class="sub">トークン番号（ID）は、どうやって「数のならび」になるのか？</span>
+  <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a></span>
+</header>
+<div class="wrap">
+  <div class="intro">
+    <h2>ID から「語彙表の1行」を引く</h2>
+    言語モデルは、トークンの番号（ID）をそのまま計算に使うのではなく、まず<b>埋め込み表</b>（行＝トークン、列＝1024個の数）から<b>その ID の行を取り出して</b>使います。この1行が<b>トークンの埋め込みベクトル</b>です。
+    ここでは Qwen3 の埋め込み表（約15万行）から、必要な行だけをネットワーク越しに取り出して見ます。モデル本体は動かしません。
+    <div style="margin-top:12px"><button id="loadBtn" class="primary">▶ はじめる（トークナイザーと表の目次を読み込む）</button><span id="st">約9MB ＋ 数十KB（文を入れるたびに、トークン1つあたり約2KB）</span></div>
+  </div>
+
+  <div class="step">
+    <h3><i>1</i>文 → トークン → ID → ベクトル</h3>
+    <p class="lead">文を入れると、トークンに分かれ、それぞれの ID の行が引かれます。下の四角い模様が<b>各トークンの 1024 個の数</b>（32×32 に並べた色）です。クリックすると②で拡大します。</p>
+    <div style="margin-bottom:8px"><span class="help">サンプル：</span>
+      <select id="sample">
+        <option value="ja">日本語</option>
+        <option value="same">同じ語がくり返す</option>
+        <option value="en">英語</option>
+        <option value="cross">猫と cat と dog</option>
+        <option value="custom">（自分で入力）</option>
+      </select></div>
+    <textarea id="txt" spellcheck="false" style="height:64px"></textarea>
+    <div class="cards" id="cards"><span class="help">はじめると、ここにトークンごとのカードが並びます。</span></div>
+    <div class="arrow">各カード：上＝トークン　中＝ID　下＝その ID の埋め込みベクトル（赤＝プラス、青＝マイナス、白＝0付近）</div>
+    <div class="point" id="point1" style="display:none"></div>
+  </div>
+
+  <div class="step">
+    <h3><i>2</i>1つのトークンを拡大する</h3>
+    <div class="two">
+      <div><canvas id="big" width="32" height="32"></canvas>
+        <div class="scale">−0.08 <i></i> +0.08</div></div>
+      <div id="detail"><div class="help">①のカードを選んでください。</div></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3><i>3</i>どのトークンが似ている？（コサイン類似度）</h3>
+    <p class="lead">2つのベクトルが<b>同じ向きなら 1</b>、無関係なら 0 に近くなります。①で選んだトークンに近い順に、この文の中で比べます。</p>
+    <div class="two" style="grid-template-columns:minmax(220px,300px) 1fr">
+      <div id="rank"></div>
+      <div class="mx" id="mx"></div>
+    </div>
+    <div class="point" id="point3" style="display:none"></div>
+  </div>
+
+  <div class="step">
+    <h3><i>4</i>意味の近い語は近くに並ぶ？（2次元の地図）</h3>
+    <p class="lead">グループごとに語を並べ、1024 次元を主成分分析（PCA）で 2 次元に落としました。書き換えると作り直します（<code>グループ名|語 語 語</code>）。1トークンになる語だけが対象です。</p>
+    <textarea id="grp" spellcheck="false" style="height:118px"></textarea>
+    <div style="margin:8px 0"><button id="mapBtn" disabled>この語たちで地図を作る</button><span class="help" id="mapSt" style="margin-left:10px"></span></div>
+    <canvas id="mapcv" width="900" height="420"></canvas>
+    <div class="legend" id="legend"></div>
+    <div class="point" id="point4" style="display:none"></div>
+  </div>
+
+  <details class="more">
+    <summary>しくみ（埋め込み表と、このページの仕組み）</summary>
+    <p class="help" style="margin-top:0">
+      埋め込み表は<b>学習で作られたパラメータ</b>で、Qwen3-Embedding-0.6B では 151,669 行 × 1024 列（約3.1億個の数、BF16 で約311MB）です。トークナイザーが決めた ID の行を取り出すだけの<b>表引き</b>なので、<b>同じ ID なら、文脈が違っても必ず同じベクトル</b>です（①で同じ語をくり返すと、模様がまったく同じになります）。
+      「文脈に応じて意味が変わる」のは、この後の Transformer の層（28層）の仕事です。ここで見ているのは、層を通る前の、いちばん最初のベクトルです。
+    </p>
+    <p class="help">
+      <b>表の取り出し方</b>：モデル全体（1.2GB）は読みません。<code>model.safetensors</code> のヘッダー（目次）から <code>embed_tokens.weight</code> の位置を調べ、HTTP の Range 指定で、必要な行（1行＝1024×2バイト＝2KB）だけを取り出しています。<br>
+      重みは Hugging Face の <code>Qwen/Qwen3-Embedding-0.6B</code>、トークナイザーは <code>onnx-community/Qwen3-Embedding-0.6B-ONNX</code>（語彙は Qwen3 と共通）です。Embedding 用に追加学習されたモデルなので、ふつうの Qwen3 とは表の値が少し違います。
+      Embedding 用のトークナイザーは、文の最後に特殊トークンを足しますが、このページでは外して表示しています。<br>
+      ベクトルは、1つの語の意味ではなく<b>「この ID の使われ方」の最初の手がかり</b>です。④のように意味の近さがうっすら現れますが、きれいに分かれるとは限りません。
+    </p>
+  </details>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const TOK_MODEL = 'onnx-community/Qwen3-Embedding-0.6B-ONNX', LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+const ST_URL = 'https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/main/model.safetensors';
+const SPECIAL_FROM = 151643, MAXTOK = 24, RANGE = 0.08;
+const PRESETS = {
+  ja: '今日は天気がいいので、公園へ散歩に行きました。',
+  same: '猫は猫であり、猫を見る猫も猫だ。',
+  en: 'The cat sat on the mat, and the dog sat on the log.',
+  cross: '猫 cat dog',
+};
+const NOTES = {
+  ja: 'トークンごとに模様が違います。③で見ると、ほとんどの組は 0 に近く、「へ」と「に行」、「、」と「。」のように、働きの近い一部だけが少し似ています。',
+  same: '「猫」が何度出ても、ID も模様もまったく同じです。表引きなので、前後の文脈は関係ありません。',
+  en: '同じ語（the、sat、on）は、くり返しても同じ模様です。',
+  cross: '「猫」と「cat」は別のトークンなので別のベクトルですが、③で見ると類似度は約 0.6 と近く、「cat」と「dog」（約 0.4）より近くなっています。言語をまたいで、意味が近いものが近づいています。',
+};
+const MAPDEF = '動物|cat dog horse bird fish cow\n果物|apple banana orange grape lemon\n国|Japan France China Germany Brazil\n数|one two three four five\n日本語の動物|猫 犬 馬 鳥 魚';
+const GCOL = ['#2f7fd9', '#9b5de5', '#14a39a', '#b5651d', '#e0559b', '#5d6b82'];
+let tok = null, V = null, ready = false, loading = false, E = null, preset = 'ja';
+let items = [], sel = -1, seq = 0;
+const rowCache = new Map();
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const vis = s => s.replace(/ /g, '␣').replace(/\n/g, '↵').replace(/\t/g, '⇥');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function st(m) { $('st').textContent = m; }
+
+// ---- GPT-2 方式のバイト↔文字表（語彙の文字列を元のバイトへ戻す）
+const U2B = (() => {
+  const bs = [], cp = [];
+  for (let i = 33; i <= 126; i++) bs.push(i);
+  for (let i = 161; i <= 172; i++) bs.push(i);
+  for (let i = 174; i <= 255; i++) bs.push(i);
+  bs.forEach(b => cp.push(b));
+  let n = 0; for (let b = 0; b < 256; b++) if (!bs.includes(b)) { bs.push(b); cp.push(256 + n++); }
+  const m = new Map(); bs.forEach((b, i) => m.set(String.fromCharCode(cp[i]), b)); return m;
+})();
+const rawBytes = s => { const o = []; for (const ch of s) { if (!U2B.has(ch)) return Array.from(new TextEncoder().encode(s)); o.push(U2B.get(ch)); } return o; };
+const strict = new TextDecoder('utf-8', { fatal: true }), loose = new TextDecoder('utf-8');
+const okBytes = b => { try { strict.decode(Uint8Array.from(b)); return true; } catch (e) { return false; } };
+
+function tokenize(text) {
+  return Array.from(tok.encode(text, { add_special_tokens: false })).map(id => {
+    const bytes = rawBytes(V[id]), whole = okBytes(bytes);
+    const txt = loose.decode(Uint8Array.from(bytes)).replace(/\uFFFD+/g, '▯');
+    return { id, bytes, whole, txt, sp: id >= SPECIAL_FROM };
+  });
+}
+
+// ---- safetensors から必要な行だけ Range で取る
+async function rng(a, b) {
+  for (let t = 0; ; t++) {
+    try {
+      const r = await fetch(ST_URL, { headers: { Range: 'bytes=' + a + '-' + b } });
+      if (r.status !== 206) { try { r.body && r.body.cancel(); } catch (e) { } throw new Error(r.status === 200 ? 'サーバーが範囲指定に対応していません' : 'HTTP ' + r.status); }
+      const buf = await r.arrayBuffer();
+      if (buf.byteLength !== b - a + 1) throw new Error('取得サイズが違います');
+      return new Uint8Array(buf);
+    } catch (e) { if (t >= 2 || /対応していません/.test(e.message)) throw e; await sleep(500 * (t + 1)); }
+  }
+}
+async function loadHeader() {
+  const h = await rng(0, 65535);
+  const hl = Number(new DataView(h.buffer, h.byteOffset).getBigUint64(0, true));
+  if (hl > 65528) throw new Error('ヘッダーが想定より大きいです');
+  const hdr = JSON.parse(new TextDecoder().decode(h.slice(8, 8 + hl)));
+  const t = hdr['embed_tokens.weight'] || hdr['model.embed_tokens.weight'];
+  if (!t || t.dtype !== 'BF16') throw new Error('埋め込み表が見つかりません');
+  E = { base: 8 + hl + t.data_offsets[0], rows: t.shape[0], D: t.shape[1] };
+}
+async function getRow(id) {
+  if (rowCache.has(id)) return rowCache.get(id);
+  const D = E.D, b = await rng(E.base + id * D * 2, E.base + (id + 1) * D * 2 - 1);
+  const u = new Uint16Array(b.buffer, b.byteOffset, D), f = new Float32Array(D), u32 = new Uint32Array(f.buffer);
+  for (let i = 0; i < D; i++) u32[i] = u[i] << 16;   // BF16 → float32
+  rowCache.set(id, f); return f;
+}
+async function getRows(ids, onProg) {
+  const need = [...new Set(ids)].filter(i => !rowCache.has(i)); let done = 0, k = 0;
+  async function worker() { while (k < need.length) { const id = need[k++]; await getRow(id); done++; onProg && onProg(done, need.length); } }
+  await Promise.all(Array.from({ length: Math.min(6, need.length) }, worker));
+}
+
+const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+const norm = a => Math.sqrt(dot(a, a));
+const cosv = (a, b) => dot(a, b) / (norm(a) * norm(b));
+
+// ---- 描画
+function paint(cv, v) {
+  const c = cv.getContext('2d'), im = c.createImageData(32, 32);
+  for (let i = 0; i < 1024; i++) {
+    const t = Math.max(-1, Math.min(1, v[i] / RANGE)), k = Math.abs(t);
+    const r = t > 0 ? 255 - k * (255 - 221) : 255 - k * (255 - 34), g = t > 0 ? 255 - k * (255 - 51) : 255 - k * (255 - 119), b = t > 0 ? 255 - k * (255 - 51) : 255 - k * (255 - 204);
+    im.data[i * 4] = r; im.data[i * 4 + 1] = g; im.data[i * 4 + 2] = b; im.data[i * 4 + 3] = 255;
+  }
+  c.putImageData(im, 0, 0);
+}
+
+async function run() {
+  if (!ready) return;
+  const my = ++seq, text = $('txt').value.slice(0, 600);
+  let tk = text.trim() ? tokenize(text) : [];
+  const cut = tk.length > MAXTOK; if (cut) tk = tk.slice(0, MAXTOK);
+  if (!tk.length) { items = []; $('cards').innerHTML = '<span class="help">文を入力してください。</span>'; sel = -1; renderRest(); return; }
+  try {
+    st('ベクトルを取得中…');
+    await getRows(tk.map(t => t.id), (d, n) => { if (my === seq) st('ベクトルを取得中… ' + d + ' / ' + n + '（1つ約2KB）'); });
+  } catch (e) { st('取得に失敗：' + (e.message || e)); return; }
+  if (my !== seq) return;
+  st('準備完了（取得済みの行：' + rowCache.size + '）');
+  items = tk.map(t => ({ ...t, v: rowCache.get(t.id) }));
+  if (sel < 0 || sel >= items.length) sel = 0;
+  renderCards(cut); renderRest();
+}
+
+function renderCards(cut) {
+  const box = $('cards'); box.innerHTML = '';
+  items.forEach((t, k) => {
+    const d = document.createElement('div'); d.className = 'card' + (k === sel ? ' sel' : '');
+    d.innerHTML = '<span class="tkc c' + (k % 6) + (t.whole ? '' : ' part') + '" title="' + esc(vis(t.txt)) + '">' + esc(vis(t.txt)) + '</span><div class="id">ID ' + t.id + '</div><canvas width="32" height="32"></canvas>';
+    paint(d.querySelector('canvas'), t.v);
+    d.onclick = () => { sel = k; box.querySelectorAll('.card').forEach((x, i) => x.classList.toggle('sel', i === k)); renderRest(); };
+    box.appendChild(d);
+  });
+  if (cut) { const s = document.createElement('div'); s.className = 'help'; s.style.alignSelf = 'center'; s.textContent = '…（先頭 ' + MAXTOK + ' トークンまで）'; box.appendChild(s); }
+}
+
+function renderRest() {
+  const det = $('detail');
+  if (sel < 0 || !items[sel]) { det.innerHTML = '<div class="help">①のカードを選んでください。</div>'; $('rank').innerHTML = ''; $('mx').innerHTML = ''; return; }
+  const t = items[sel], v = t.v;
+  paint($('big'), v);
+  let mx = -1e9, mn = 1e9; for (const x of v) { if (x > mx) mx = x; if (x < mn) mn = x; }
+  det.innerHTML = '<div class="kv"><div><b>' + esc(vis(t.txt)) + '</b>トークン</div><div><b>' + t.id + '</b>ID（表の行番号）</div><div><b>' + v.length + '</b>次元（数の個数）</div><div><b>' + norm(v).toFixed(2) + '</b>長さ（ノルム）</div></div>' +
+    '<div class="help">最大 ' + mx.toFixed(3) + ' ／ 最小 ' + mn.toFixed(3) + '。32×32 の格子は、数を左上から右へ、上から下へ並べたものです。</div>' +
+    '<div class="nums">[' + Array.from(v.slice(0, 12)).map(x => x.toFixed(3)).join(', ') + ', … （残り ' + (v.length - 12) + ' 個）]</div>' +
+    '<p class="help">表の ' + t.id + ' 行目をそのまま取り出した数です。計算は何もしていません。</p>';
+  // 類似度ランキングと行列
+  const sims = items.map((o, k) => ({ k, s: cosv(v, o.v) })).filter(x => x.k !== sel).sort((a, b) => b.s - a.s);
+  $('rank').innerHTML = '<div class="help" style="margin-bottom:4px">「' + esc(vis(t.txt)) + '」に近い順</div>' + sims.slice(0, 10).map(x =>
+    '<div class="rk"><span class="nm">' + esc(vis(items[x.k].txt)) + (items[x.k].id === t.id ? '（同じID）' : '') + '</span><span class="tr"><b style="width:' + Math.max(1, x.s * 100) + '%"></b></span><span class="v">' + x.s.toFixed(2) + '</span></div>').join('');
+  const n = items.length, showNum = n <= 12;
+  let h = '<table><tr><th></th>' + items.map(o => '<th class="top">' + esc(vis(o.txt)) + '</th>').join('') + '</tr>';
+  items.forEach((a, i) => {
+    h += '<tr><th>' + esc(vis(a.txt)) + '</th>';
+    items.forEach((b, j) => {
+      const s = i === j ? 1 : cosv(a.v, b.v), k = Math.max(0, Math.min(1, s));
+      h += '<td class="' + (i === sel || j === sel ? 'me' : '') + '" style="background:rgb(' + Math.round(255 - k * (255 - 47)) + ',' + Math.round(255 - k * (255 - 127)) + ',' + Math.round(255 - k * (255 - 217)) + ');' + (k > 0.6 ? 'color:#fff' : '') + '" title="' + esc(vis(a.txt) + ' × ' + vis(b.txt)) + ' ＝ ' + s.toFixed(3) + '">' + (showNum ? s.toFixed(2).replace(/^0/, '') : '') + '</td>';
+    });
+    h += '</tr>';
+  });
+  $('mx').innerHTML = h + '</table>';
+  const same = sims.filter(x => items[x.k].id === t.id).length;
+  const p3 = $('point3'); p3.style.display = 'block';
+  p3.textContent = same ? '同じ ID（同じトークン）は類似度がちょうど 1.00 になります。' : '最も近いのは「' + vis(items[sims[0].k].txt) + '」（' + sims[0].s.toFixed(2) + '）。ほとんどの組は 0 に近く、「どれも同じくらい似ている」わけではないことがわかります。';
+}
+
+// ---- ④ PCA 地図
+function pca2(X) {
+  const n = X.length, D = X[0].length, mean = new Float32Array(D);
+  X.forEach(x => { for (let i = 0; i < D; i++) mean[i] += x[i] / n; });
+  const C = X.map(x => Float32Array.from(x, (v, i) => v - mean[i]));
+  const G = C.map(a => C.map(b => dot(a, b)));   // n×n のグラム行列
+  const out = [], vals = [];
+  for (let c = 0; c < 2; c++) {
+    let u = Array.from({ length: n }, (_, i) => Math.sin(i * 7.31 + c * 3.7) + 0.1);
+    let lam = 0;
+    for (let it = 0; it < 200; it++) {
+      const w = G.map(r => r.reduce((s, g, j) => s + g * u[j], 0));
+      lam = Math.sqrt(w.reduce((s, x) => s + x * x, 0)) || 1; u = w.map(x => x / lam);
+    }
+    out.push(u.map(x => x * Math.sqrt(lam))); vals.push(lam);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) G[i][j] -= lam * u[i] * u[j];
+  }
+  let tot = 0; for (let i = 0; i < n; i++) tot += dot(C[i], C[i]);
+  return { x: out[0], y: out[1], var: vals.map(v => v / tot) };
+}
+async function buildMap() {
+  if (!ready) return; $('mapBtn').disabled = true;
+  const groups = $('grp').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const k = l.indexOf('|'); return k > 0 ? { g: l.slice(0, k).trim(), ws: l.slice(k + 1).trim().split(/\s+/).filter(Boolean) } : null; }).filter(Boolean).slice(0, 6);
+  const pts = [], skipped = [];
+  for (const [gi, g] of groups.entries()) for (const w of g.ws.slice(0, 12)) {
+    const cands = /^[A-Za-z]+$/.test(w) ? [' ' + w, w] : [w];
+    let hit = null; for (const c of cands) { const tk = tokenize(c); if (tk.length === 1) { hit = tk[0]; break; } }
+    if (hit) pts.push({ w, gi, id: hit.id }); else skipped.push(w);
+  }
+  try {
+    $('mapSt').textContent = 'ベクトルを取得中…';
+    await getRows(pts.map(p => p.id), (d, n) => { $('mapSt').textContent = 'ベクトルを取得中… ' + d + ' / ' + n; });
+  } catch (e) { $('mapSt').textContent = '取得に失敗：' + (e.message || e); $('mapBtn').disabled = false; return; }
+  pts.forEach(p => p.v = rowCache.get(p.id));
+  $('mapBtn').disabled = false;
+  if (pts.length < 4) { $('mapSt').textContent = '4語以上（1トークンになる語）が必要です。'; return; }
+  $('mapSt').textContent = pts.length + '語' + (skipped.length ? '（複数トークンのため除外：' + skipped.join('、') + '）' : '');
+  const P = pca2(pts.map(p => p.v)); pts.forEach((p, i) => { p.x = P.x[i]; p.y = P.y[i]; });
+  drawMap(pts, groups, P.var);
+}
+function drawMap(pts, groups, va) {
+  const cv = $('mapcv'), c = cv.getContext('2d'), W = cv.width, H = cv.height, m = 40;
+  c.clearRect(0, 0, W, H);
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sx = x => m + (x - x0) / (x1 - x0 || 1) * (W - 2 * m - 40), sy = y => H - m - (y - y0) / (y1 - y0 || 1) * (H - 2 * m);
+  c.strokeStyle = '#e1e6f0'; c.lineWidth = 1; c.strokeRect(m - 14, m - 14, W - 2 * m + 14 - 26, H - 2 * m + 28);
+  c.font = '15px -apple-system,"Hiragino Sans",sans-serif'; c.textBaseline = 'middle';
+  const dots = pts.map(p => [sx(p.x), sy(p.y)]), placed = [];
+  const hit = (x, y, w) => placed.some(r => x < r[0] + r[2] && x + w > r[0] && y - 7 < r[1] + 7 && y + 7 > r[1] - 7) || dots.some(d => d[0] > x - 6 && d[0] < x + w + 6 && Math.abs(d[1] - y) < 12);
+  pts.forEach(p => {
+    const X = sx(p.x), Y = sy(p.y), col = GCOL[p.gi % GCOL.length], w = c.measureText(p.w).width;
+    c.fillStyle = col; c.beginPath(); c.arc(X, Y, 6, 0, 7); c.fill();
+    const cand = [[10, 0], [-10 - w, 0], [-w / 2, -16], [-w / 2, 16], [10, -15], [10, 15], [-10 - w, -15], [-10 - w, 15], [10, 30], [-10 - w, 30], [10, -30], [-10 - w, -30]];
+    let pick = cand.find(o => !hit(X + o[0], Y + o[1], w)) || cand[0];
+    const tx = X + pick[0], ty = Y + pick[1];
+    placed.push([tx, ty, w]); c.fillStyle = '#1a2030'; c.fillText(p.w, tx, ty);
+  });
+  c.fillStyle = '#5d6b82'; c.font = '12px sans-serif'; c.textBaseline = 'alphabetic';
+  c.fillText('第1主成分（' + (va[0] * 100).toFixed(0) + '%）→', W - 190, H - 8); c.save(); c.translate(14, 160); c.rotate(-Math.PI / 2); c.fillText('第2主成分（' + (va[1] * 100).toFixed(0) + '%）→', 0, 0); c.restore();
+  $('legend').innerHTML = groups.map((g, i) => '<span><i style="background:' + GCOL[i % GCOL.length] + '"></i>' + esc(g.g) + '</span>').join('');
+  const p4 = $('point4'); p4.style.display = 'block';
+  p4.textContent = ($('grp').value === MAPDEF ? '英語の動物と日本語の動物（猫・犬…）が近くに集まっているのが見えます。' : '') + '2つの軸で説明できるのは全体の ' + ((va[0] + va[1]) * 100).toFixed(0) + '% だけです。2次元に潰した図なので、離れて見える語が本当に遠いとは限りません。';
+}
+
+// ---- 操作
+function setPreset(k) {
+  preset = k; $('sample').value = k; $('txt').value = PRESETS[k]; sel = -1;
+  const p = $('point1'); p.style.display = ready ? 'block' : 'none'; p.textContent = NOTES[k] || ''; run();
+}
+$('sample').onchange = () => { if ($('sample').value !== 'custom') setPreset($('sample').value); else $('point1').style.display = 'none'; };
+let timer = 0;
+$('txt').addEventListener('input', () => { $('sample').value = 'custom'; $('point1').style.display = 'none'; clearTimeout(timer); timer = setTimeout(() => { sel = -1; run(); }, 400); });
+$('txt').value = PRESETS.ja; $('grp').value = MAPDEF;
+$('mapBtn').onclick = () => buildMap();
+$('loadBtn').onclick = () => loadAll();
+
+async function loadAll() {
+  if (loading || ready) return; loading = true; $('loadBtn').disabled = true;
+  try {
+    st('ライブラリを読み込み中…');
+    const { AutoTokenizer } = await import(LIB);
+    const files = {};
+    tok = await AutoTokenizer.from_pretrained(TOK_MODEL, { progress_callback: p => {
+      if (p.status === 'progress' && p.file) { files[p.file] = [p.loaded || 0, p.total || 0]; let l = 0, t = 0; for (const v of Object.values(files)) { l += v[0]; t += v[1]; } st('トークナイザーを取得中… ' + (t ? Math.round(l / t * 100) : 0) + '%'); }
+    } });
+    V = tok.model.vocab;
+    st('埋め込み表の目次を読み込み中…');
+    await loadHeader();
+    ready = true; $('loadBtn').textContent = '読み込み済み ✓'; $('mapBtn').disabled = false;
+    setPreset(preset); buildMap();
+  } catch (e) {
+    ready = false; $('loadBtn').disabled = false; st('読み込みに失敗：' + (e.message || e) + '（ネット接続を確認してください）');
+  }
+  loading = false;
+}
+</script>
+</body>
+</html>
