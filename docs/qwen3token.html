@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>トークナイザー — AI は文章をどんな「部品」に分けて読んでいるのか</title>
+<meta name="description" content="トークナイザー — AI は文章をどんな「部品」に分けて読んでいるのか">
+<meta property="og:type" content="website">
+<meta property="og:title" content="トークナイザー">
+<meta property="og:description" content="AI は文章をどんな「部品」に分けて読んでいるのか">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/qwen3token.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/qwen3token.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8; --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9; --compare:#ffd24a; --red:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
+  header .sub { color:var(--muted); font-size:13px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
+  .intro { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; font-size:14px; }
+  .intro h2 { margin:0 0 6px; font-size:15px; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; min-width:0; }
+  .step h3 { margin:0 0 6px; font-size:14.5px; display:flex; align-items:center; gap:10px; }
+  .step h3 i { font-style:normal; background:var(--accent); color:#fff; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; flex:none; }
+  .lead { font-size:14px; margin:0 0 12px; }
+  .point { background:#fff8e1; border-left:3px solid var(--compare); border-radius:6px; padding:6px 12px; font-size:13px; margin:10px 0 0; }
+  .help { font-size:12.5px; color:var(--muted); }
+  select, button, input, textarea { font-family:inherit; }
+  textarea { width:100%; height:110px; font-size:15px; line-height:1.6; resize:vertical; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer; }
+  button:hover:not(:disabled) { background:#e4eaf5; border-color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; font-size:15px; padding:11px 20px; }
+  button.primary:hover:not(:disabled) { background:#1f6bc4; }
+  #st { font-size:13px; color:var(--muted); margin-left:12px; }
+  details { margin-top:10px; font-size:13px; }
+  details summary { cursor:pointer; color:var(--muted); font-weight:600; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-top:0; }
+  details.more[open] summary { margin-bottom:10px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:center; }
+  .chips button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .chips .lab { font-size:12.5px; color:var(--muted); margin-left:6px; }
+  code { background:var(--panel2); padding:1px 5px; border-radius:4px; font-size:12px; }
+
+  /* 統計 */
+  .stats { display:flex; gap:26px; flex-wrap:wrap; margin:2px 0 10px; }
+  .stats div { font-size:12px; color:var(--muted); }
+  .stats b { display:block; font-size:24px; color:var(--text); font-variant-numeric:tabular-nums; line-height:1.2; }
+  .stats b.acc { color:var(--accent); }
+
+  /* トークン */
+  .toks { font-size:17px; line-height:2.3; white-space:pre-wrap; word-break:break-all; background:#f7f9fc; border:1px solid var(--line); border-radius:10px; padding:8px 12px; min-height:60px; }
+  .tk { display:inline-block; padding:0 5px; margin:2px 1px; border-radius:6px; white-space:pre; line-height:1.6; vertical-align:middle; cursor:default; }
+  .tk:hover { outline:2px solid var(--text); }
+  .c0 { background:#cfe3fb; } .c1 { background:#e3d4f7; } .c2 { background:#c5ece8; } .c3 { background:#f3e3c9; } .c4 { background:#f9d3e2; } .c5 { background:#dcebbf; }
+  .tk.part { border:1px dashed #5d6b82; }
+  .tk.sp { font-family:Consolas,Menlo,monospace; font-size:14px; border:1px solid #2f5d8a; }
+  .grp { display:inline-block; white-space:nowrap; background:rgba(255,255,255,.7); border-radius:8px; padding:0 1px; vertical-align:middle; }
+  .grp .tk { margin:2px 0; }
+  .eq { font-size:12px; color:var(--muted); margin:0 5px 0 3px; white-space:pre; vertical-align:middle; }
+  .hex { font-family:Consolas,Menlo,monospace; font-size:13px; }
+
+  /* 言語比べ */
+  .lang { display:grid; grid-template-columns:70px 1fr 200px; gap:6px 14px; align-items:center; padding:8px 0; border-bottom:1px solid var(--panel2); }
+  .lang:last-child { border-bottom:none; }
+  .lang .nm { font-weight:700; font-size:13.5px; }
+  .lang .toks { background:none; border:none; padding:0; min-height:0; font-size:15px; line-height:2.1; }
+  .lang .cnt { font-size:12px; color:var(--muted); }
+  .lang .cnt b { font-size:22px; color:var(--accent); font-variant-numeric:tabular-nums; margin-right:4px; }
+  .lang .bar { height:8px; background:var(--panel2); border-radius:4px; margin-top:3px; position:relative; }
+  .lang .bar i { position:absolute; left:0; top:0; bottom:0; background:var(--accent); border-radius:4px; }
+  @media (max-width:760px){ .lang { grid-template-columns:1fr; } }
+  table { border-collapse:collapse; font-size:12.5px; margin:6px 0; }
+  th, td { border:1px solid var(--line); padding:3px 9px; text-align:left; }
+  th { background:var(--panel2); }
+  .note-btns{margin-left:auto;display:flex;gap:8px}
+  .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+  .note-btn.soon{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>トークナイザー</h1>
+  <span class="sub">AI は文章を、どんな「部品」に分けて読んでいるのか？</span>
+  <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a></span>
+</header>
+<div class="wrap">
+  <div class="intro">
+    <h2>AI は「文字」ではなく「トークン」で読んでいる</h2>
+    言語モデルは、文章をそのまま読むのではなく、まず<b>トークン</b>という部品に分けて、それぞれに番号（ID）をつけて読みます。この分け方を決める道具が<b>トークナイザー</b>です。
+    ここでは <b>Qwen3</b>（アリババ）のトークナイザーで、どこで区切られるかを見ます。モデル本体は使わないので、読み込むのはトークナイザーだけです。
+    <div style="margin-top:12px"><button id="loadBtn" class="primary">▶ はじめる（トークナイザーを読み込む）</button><span id="st">初回だけ約9MBのデータを取得します（文は外部に送られません）</span></div>
+  </div>
+
+  <div class="step">
+    <h3><i>1</i>文を入れる</h3>
+    <p class="lead">例を選ぶか、自由に書き換えてください。入力するとすぐに区切りが変わります。</p>
+    <div class="chips" id="chips">
+      <button data-p="ja" class="on">日本語</button>
+      <button data-p="en">英語</button>
+      <button data-p="rare">むずかしい字・絵文字</button>
+      <button data-p="code">数字とコード</button>
+      <button data-p="chat">チャット形式</button>
+    </div>
+    <textarea id="txt" spellcheck="false"></textarea>
+  </div>
+
+  <div class="step">
+    <h3><i>2</i>どこで区切られた？</h3>
+    <p class="lead">色の違う四角が<b>1トークン</b>です（色は区切りが見やすいよう交互につけただけで、意味はありません）。四角にマウスを置くと、ID・バイト列がわかります。</p>
+    <div class="chips" id="modes"><span class="lab" style="margin:0">表示：</span>
+      <button data-m="text" class="on">文字</button><button data-m="id">トークンID</button><button data-m="hex">バイト（16進）</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="toks" id="out"><span class="help">トークナイザーを読み込むと、ここに結果が出ます。</span></div>
+    <div class="help" style="margin-top:6px">
+      <span class="tk c0" style="padding:0 5px">␣</span> ␣＝空白　↵＝改行　／　<span class="tk part c1" style="padding:0 5px">▯</span> 点線＝<b>1文字が複数トークンに割れた</b>もの（右の「＝」が元の文字）　／　<span class="tk sp c0" style="padding:0 5px">&lt;|…|&gt;</span> 枠つき＝特殊トークン
+    </div>
+    <div class="point" id="point" style="display:none"></div>
+  </div>
+
+  <div class="step">
+    <h3><i>3</i>同じ意味でも、言語で数が違う</h3>
+    <p class="lead">ほぼ同じ意味の文を4つの言語で区切りました。<b>トークンが多いほど</b>、AI が読み書きする量が増え、時間も料金（トークン単位で課金されます）も一度に扱える長さも食われます。</p>
+    <div id="langs"><div class="help">トークナイザーを読み込むと表示されます。</div></div>
+    <div class="point" id="langPoint" style="display:none"></div>
+  </div>
+
+  <details class="more">
+    <summary>しくみ（どうやって区切りが決まるのか）</summary>
+    <p class="help" style="margin-top:0">
+      Qwen3 は<b>バイト単位の BPE</b>（Byte Pair Encoding）を使います。文字をいったん UTF-8 の<b>バイト</b>（日本語の1文字は通常3バイト）に分解し、「よく並ぶ隣り合うペア」を学習データから順に1つの部品に併合していった結果が、約15万個の<b>語彙</b>です。
+      併合のしくみは <a href="bpe.html">BPE の教材</a>で動かして確かめられます。
+    </p>
+    <table>
+      <tr><th>見えること</th><th>理由</th></tr>
+      <tr><td>「今日は」「公園」のような頻出語は1トークン</td><td>学習データでよく並ぶので、何度も併合されて1つの部品になった</td></tr>
+      <tr><td>珍しい字（「髙」「𠮷」）や絵文字は何トークンにも割れる</td><td>語彙にないので、バイトの断片に戻る。<b>どんな文字でも必ず表せる</b>のがバイト単位の利点</td></tr>
+      <tr><td>数字は1桁ずつ</td><td>桁ごとに分けるよう、前処理で決めてある</td></tr>
+      <tr><td>英語は空白が語頭にくっつく（<code>␣weather</code>）</td><td>空白も文字（1バイト）として扱い、語と一緒に併合される</td></tr>
+      <tr><td><code>&lt;|im_start|&gt;</code> などは必ず1トークン</td><td>会話の区切りなどに使う<b>特殊トークン</b>（ID 151643 以降）</td></tr>
+      <tr><td>言語によってトークン数が違う（ハングルは割れやすい）</td><td>学習データに多い言語ほど併合が進み、少ないトークンで済む。語彙にない組み合わせは文字ごと・バイトごとに割れる</td></tr>
+    </table>
+    <p class="help">
+      ここで使っているのは <code>onnx-community/Qwen3-0.6B-ONNX</code> のトークナイザー（<code>tokenizer.json</code>）で、<a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">Transformers.js</a> の <code>AutoTokenizer</code> で動かしています。
+      区切りはモデルごとに違うので、別のモデルのトークナイザーでは結果が変わります。「バイト（16進）」は、語彙の文字列（GPT-2 方式の「バイト→文字」変換）を元のバイトに戻したものです。
+    </p>
+  </details>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const TOK_MODEL = 'onnx-community/Qwen3-0.6B-ONNX', TOK_LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+const SPECIAL_FROM = 151643, MAXCH = 2000;
+const PRESETS = {
+  ja: '今日は天気がいいので、公園へ散歩に行きました。\nトークナイザーは文を小さな部品に分けます。',
+  en: 'The weather is nice today, so I went for a walk in the park.\nA tokenizer splits text into small pieces.',
+  rare: '髙橋さんと𠮷野家へ行った 😀🎉 👨‍👩‍👧',
+  code: '12345 3.14159\ndef f(x):\n    return x + 1',
+  chat: '<|im_start|>user\nこんにちは<|im_end|>\n<|im_start|>assistant\n',
+};
+const NOTES = {
+  ja: '「今日は」「公園」「きました」のように、よく使う言葉は1トークンです。「天」「気が」など、語の途中で切れることもあります。',
+  en: '英語は、語がほぼそのまま1トークンになります。空白は次の語にくっついています（␣weather）。',
+  rare: '「髙」「𠮷」や絵文字は語彙にないので、UTF-8 のバイトの断片（点線）に分かれます。家族の絵文字は、3人＋つなぎ文字の組み合わせです。',
+  code: '数字は1桁ずつ、コードのインデントは空白のかたまりになります。',
+  chat: '<|im_start|> のような特殊トークンは、必ず1トークンです。AI はこれで「誰の発言か」を区切っています。',
+};
+const LANGS = [
+  ['日本語', '今日は天気がいいので、公園へ散歩に行きました。'],
+  ['English', 'The weather was nice today, so I went for a walk in the park.'],
+  ['中文', '今天天气很好，所以我去公园散步了。'],
+  ['한국어', '오늘은 날씨가 좋아서 공원에 산책하러 갔어요.'],
+];
+let tok = null, V = null, ready = false, loading = false, mode = 'text', preset = 'ja';
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const vis = s => s.replace(/ /g, '␣').replace(/\n/g, '↵').replace(/\t/g, '⇥');
+const hx = b => b.map(x => x.toString(16).padStart(2, '0')).join(' ');
+function st(m) { $('st').textContent = m; }
+
+// GPT-2 方式の「バイト↔表示用文字」対応表（語彙の文字列を元のバイトに戻すため）
+const U2B = (() => {
+  const bs = [], cp = [];
+  for (let i = 33; i <= 126; i++) bs.push(i);
+  for (let i = 161; i <= 172; i++) bs.push(i);
+  for (let i = 174; i <= 255; i++) bs.push(i);
+  const m = new Map(); bs.forEach(b => cp.push(b));
+  let n = 0; for (let b = 0; b < 256; b++) if (!bs.includes(b)) { bs.push(b); cp.push(256 + n++); }
+  bs.forEach((b, i) => m.set(String.fromCharCode(cp[i]), b));
+  return m;
+})();
+function rawBytes(s) {
+  const out = [];
+  for (const ch of s) { if (!U2B.has(ch)) return Array.from(new TextEncoder().encode(s)); out.push(U2B.get(ch)); }
+  return out;
+}
+
+// 文 → トークン列 [{id, raw, bytes, sp}]
+function tokenize(text) {
+  return Array.from(tok.encode(text)).map(id => ({ id, raw: V[id], bytes: rawBytes(V[id]), sp: id >= SPECIAL_FROM }));
+}
+
+const strict = new TextDecoder('utf-8', { fatal: true }), loose = new TextDecoder('utf-8');
+const okBytes = b => { try { strict.decode(Uint8Array.from(b)); return true; } catch (e) { return false; } };
+const dec = b => loose.decode(Uint8Array.from(b));
+
+// 1文字が複数トークン（バイトの断片）に割れたものを1グループにまとめる
+function groupTokens(tk) {
+  const gs = []; let i = 0;
+  while (i < tk.length) {
+    let j = i + 1, acc = tk[i].bytes.slice();
+    while (!okBytes(acc) && j < tk.length && j - i < 4) { acc = acc.concat(tk[j].bytes); j++; }
+    if (!okBytes(acc)) { j = i + 1; acc = tk[i].bytes.slice(); }
+    gs.push({ a: i, b: j, text: dec(acc) });
+    i = j;
+  }
+  return gs;
+}
+
+function tokHTML(tk, m) {
+  let h = '';
+  for (const g of groupTokens(tk)) {
+    const multi = g.b - g.a > 1; if (multi) h += '<span class="grp">';
+    for (let k = g.a; k < g.b; k++) {
+      const t = tk[k], whole = okBytes(t.bytes);
+      const txt = whole ? dec(t.bytes) : dec(t.bytes).replace(/\uFFFD+/g, '▯');
+      const label = m === 'id' ? String(t.id) : m === 'hex' ? hx(t.bytes) : vis(txt);
+      const tip = 'ID ' + t.id + (t.sp ? '（特殊トークン）' : '') + ' ／ ' + t.bytes.length + ' バイト：' + hx(t.bytes) + ' ／ 語彙の文字列：' + t.raw;
+      h += '<span class="tk c' + (k % 6) + (whole ? '' : ' part') + (t.sp ? ' sp' : '') + (m === 'hex' ? ' hex' : '') + '" title="' + esc(tip) + '">' + esc(label) + '</span>';
+    }
+    if (multi) h += '</span><span class="eq">＝' + esc(vis(g.text)) + '</span>';
+    if (g.text.endsWith('\n')) h += '<br>';
+  }
+  return h;
+}
+
+function render() {
+  if (!ready) return;
+  const text = $('txt').value.slice(0, MAXCH);
+  if (!text) { $('out').innerHTML = '<span class="help">文を入力してください。</span>'; $('stats').innerHTML = ''; return; }
+  const tk = tokenize(text);
+  const chars = Array.from(text).length, bytes = new TextEncoder().encode(text).length, n = tk.length;
+  $('stats').innerHTML =
+    '<div><b>' + chars + '</b>文字</div><div><b>' + bytes + '</b>バイト（UTF-8）</div><div><b class="acc">' + n + '</b>トークン</div>' +
+    '<div><b>' + (chars / n).toFixed(2) + '</b>文字 / トークン<br>大きいほど効率よく区切れている</div>';
+  $('out').innerHTML = tokHTML(tk, mode);
+}
+
+function renderLangs() {
+  if (!ready) return;
+  const rows = LANGS.map(([nm, t]) => ({ nm, t, tk: tokenize(t), chars: Array.from(t).length }));
+  const mx = Math.max(...rows.map(r => r.tk.length));
+  $('langs').innerHTML = rows.map(r =>
+    '<div class="lang"><div class="nm">' + r.nm + '</div><div class="toks">' + tokHTML(r.tk, 'text') + '</div>' +
+    '<div class="cnt"><b>' + r.tk.length + '</b>トークン（' + r.chars + '文字）<div class="bar"><i style="width:' + (r.tk.length / mx * 100) + '%"></i></div></div></div>').join('');
+  const sorted = rows.slice().sort((x, y) => x.tk.length - y.tk.length), lo = sorted[0], hi = sorted[sorted.length - 1];
+  $('langPoint').style.display = 'block';
+  $('langPoint').textContent = 'この文では、いちばん少ないのが ' + lo.nm + '（' + lo.tk.length + '）、いちばん多いのが ' + hi.nm + '（' + hi.tk.length + '）で、' + (hi.tk.length / lo.tk.length).toFixed(1) + ' 倍の差です。文字数の多さとは一致しません。';
+}
+
+function setPreset(k) {
+  preset = k; $('txt').value = PRESETS[k];
+  document.querySelectorAll('#chips button').forEach(b => b.classList.toggle('on', b.dataset.p === k));
+  render(); showNote(true);
+}
+function showNote(on) {
+  const p = $('point'); p.style.display = on && ready ? 'block' : 'none'; p.textContent = NOTES[preset] || '';
+}
+document.querySelectorAll('#chips button').forEach(b => b.onclick = () => setPreset(b.dataset.p));
+document.querySelectorAll('#modes button').forEach(b => b.onclick = () => {
+  mode = b.dataset.m; document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x === b)); render();
+});
+let timer = 0;
+$('txt').addEventListener('input', () => {
+  document.querySelectorAll('#chips button').forEach(b => b.classList.remove('on')); showNote(false);
+  clearTimeout(timer); timer = setTimeout(render, 80);
+});
+$('txt').value = PRESETS.ja;
+$('loadBtn').onclick = () => loadTokenizer();
+
+async function loadTokenizer() {
+  if (loading || ready) return; loading = true; $('loadBtn').disabled = true;
+  try {
+    st('ライブラリを読み込み中…');
+    const { AutoTokenizer } = await import(TOK_LIB);
+    const files = {};
+    tok = await AutoTokenizer.from_pretrained(TOK_MODEL, { progress_callback: p => {
+      if (p.status === 'progress' && p.file) { files[p.file] = [p.loaded || 0, p.total || 0]; let l = 0, t = 0; for (const v of Object.values(files)) { l += v[0]; t += v[1]; } st('取得中… ' + (t ? Math.round(l / t * 100) : 0) + '%（' + (l / 1e6).toFixed(1) + ' / ' + (t / 1e6).toFixed(1) + ' MB）'); }
+    } });
+    V = tok.model.vocab; ready = true;
+    $('loadBtn').textContent = '読み込み済み ✓'; st('語彙 ' + (V.length - 26).toLocaleString() + ' 個 ＋ 特殊トークン 26 個');
+    render(); renderLangs(); showNote(true);
+  } catch (e) {
+    ready = false; $('loadBtn').disabled = false; st('読み込みに失敗：' + (e.message || e) + '（ネット接続を確認してください）');
+  }
+  loading = false;
+}
+</script>
+</body>
+</html>
