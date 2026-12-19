@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小さな言語モデルとの会話 — 単発の質問とチャット、そして小型モデルの限界</title>
+<meta name="description" content="小さな言語モデルとの会話 — 単発の質問とチャット、そして小型モデルの限界">
+<meta property="og:type" content="website">
+<meta property="og:title" content="小さな言語モデルとの会話">
+<meta property="og:description" content="単発の質問とチャット、そして小型モデルの限界">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/llmchat.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/llmchat.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8; --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9; --compare:#ffd24a; --red:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
+  header .sub { color:var(--muted); font-size:13px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
+  .intro { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; font-size:14px; }
+  .intro h2 { margin:0 0 6px; font-size:15px; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; min-width:0; }
+  .step h3 { margin:0 0 6px; font-size:14.5px; display:flex; align-items:center; gap:10px; }
+  .step h3 i { font-style:normal; background:var(--accent); color:#fff; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; flex:none; }
+  .lead { font-size:14px; margin:0 0 12px; }
+  .point { background:#fff8e1; border-left:3px solid var(--compare); border-radius:6px; padding:6px 12px; font-size:13px; margin:10px 0 0; }
+  .help { font-size:12.5px; color:var(--muted); }
+  select, button, input, textarea { font-family:inherit; }
+  textarea { width:100%; font-size:15px; line-height:1.6; resize:vertical; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  select { font-size:13px; padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--text); }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer; }
+  button:hover:not(:disabled) { background:#e4eaf5; border-color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; font-size:15px; padding:11px 20px; }
+  button.primary:hover:not(:disabled) { background:#1f6bc4; }
+  #st { font-size:13px; color:var(--muted); margin-left:12px; }
+  details { margin-top:10px; font-size:13px; }
+  details summary { cursor:pointer; color:var(--muted); font-weight:600; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-top:0; }
+  details.more[open] summary { margin-bottom:10px; }
+  details.opt { margin:10px 0 0; }
+  details.opt .row { display:flex; align-items:center; gap:10px; margin:6px 0; font-size:13px; flex-wrap:wrap; }
+  details.opt .row label { width:150px; color:var(--muted); }
+  details.opt .row output { width:44px; font-variant-numeric:tabular-nums; }
+  code { background:var(--panel2); padding:1px 5px; border-radius:4px; font-size:12px; }
+
+  
+  .warn { background:#fff1e6; border:2px solid #f08a3c; border-radius:12px; padding:10px 16px; margin-bottom:16px; font-size:13.5px; color:#6b3410; }
+  .warn b { color:#a8470b; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; }
+  .tabs button { border-radius:8px 8px 0 0; font-weight:600; background:var(--panel2); }
+  .tabs button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .out { font-size:16px; line-height:1.8; background:#f7f9fc; border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-height:90px; white-space:pre-wrap; word-break:break-word; }
+  .q { background:#eaf2fd; border-radius:10px; padding:8px 12px; margin:0 0 10px; font-size:15px; white-space:pre-wrap; }
+  .chat { background:#f7f9fc; border:1px solid var(--line); border-radius:10px; padding:12px; height:340px; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:80%; padding:8px 12px; border-radius:14px; font-size:15px; line-height:1.7; white-space:pre-wrap; word-break:break-word; }
+  .msg.user { align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:4px; }
+  .msg.bot { align-self:flex-start; background:#fff; border:1px solid var(--line); border-bottom-left-radius:4px; }
+  .row2 { display:flex; gap:8px; margin-top:10px; align-items:flex-end; }
+  .row2 textarea { flex:1; }
+  pre.tpl { background:#1a2030; color:#e6ecf5; border-radius:8px; padding:10px 12px; font-size:12px; line-height:1.55; white-space:pre-wrap; word-break:break-all; max-height:260px; overflow:auto; margin:6px 0 0; }
+  .fails { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:10px; margin-top:8px; }
+  .fail { border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:13px; background:#fff; }
+  .fail b { display:block; font-size:13.5px; margin-bottom:2px; }
+  .fail button { padding:3px 10px; font-size:12px; margin-top:4px; }
+  .fail .ex { color:var(--muted); font-size:12px; }
+  .note-btns{margin-left:auto;display:flex;gap:8px}
+  .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+  .note-btn.soon{opacity:.5;pointer-events:none}
+/* 吹き出し（赤）— 盤の上、矢印は下向き */
+  .tip { display:none; position:relative; background:#ffe9e9; border:2px solid var(--red); color:#8a1f1f; border-radius:12px; padding:7px 14px; font-size:14px; font-weight:600; margin:0 0 14px; box-shadow:0 2px 8px rgba(255,107,107,.18); width:fit-content; max-width:100%; }
+  .tip.show { display:block; }
+  .tip::after { content:""; position:absolute; left:32px; bottom:-9px; width:14px; height:14px; background:#ffe9e9; border-right:2px solid var(--red); border-bottom:2px solid var(--red); transform:rotate(45deg); }
+
+  </style>
+</head>
+<body>
+<header>
+  <h1>小さな言語モデルとの会話</h1>
+  <span class="sub">単発の質問とチャット、そして小型モデルの限界</span>
+  <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a></span>
+</header>
+<div class="wrap">
+  <div class="intro">
+    <h2>6億パラメータの AI に話しかけてみる</h2>
+    ChatGPT のような AI の元になっているのが言語モデルです。ここでは小型モデル <b>Qwen3-0.6B</b>（6億パラメータ。ChatGPT 級は数千億〜）をブラウザの中で動かし、<b>単発の質問</b>と<b>チャット（マルチターン）</b>の違いを体験します。そして、小さなモデルがどう<b>まちがえる</b>かも観察します。
+    <div style="margin-top:12px"><button id="loadBtn" class="primary">▶ はじめる（AIモデルを読み込む）</button><span id="st">初回だけ約600MBのデータを取得します（入力した文は外部に送られません）</span></div>
+  </div>
+  <div class="warn"><b>注意：このAIの答えを信じないでください。</b>小型モデルは、事実をまちがえたり、ありもしないことをもっともらしく作ったり（ハルシネーション）、同じ言葉をくり返したりします。また、大型の商用AIのような<b>十分な安全対策（アライメント）がされていません</b>。偏った内容、不適切な内容、危険な助言を出すことがあります。ここは「小さなモデルの限界を観察する」ための教材で、調べものや相談には使わないでください。</div>
+
+  <div class="tabs"><button id="tab1" class="on">① 単発の質問（毎回まっさら）</button><button id="tab2">② チャット（会話を覚えている？）</button></div>
+
+  <div class="step" id="p1">
+    <h3><i>1</i>1回だけ質問する</h3>
+    <p class="lead">質問を1つ渡して、答えを1つ受け取ります。前に何を聞いたかは<b>まったく覚えていません</b>（毎回、その質問だけをモデルに渡します）。</p>
+    <div class="chips"><span class="help">例：</span><select id="sample1">
+      <option value="">（選ぶ）</option>
+      <option>日本の首都はどこですか？</option>
+      <option>吾輩は猫であるの作者は？</option>
+      <option>17×23は？</option>
+      <option>「りんご」を逆から読むと？</option>
+      <option>山田花子という日本の首相について教えて。</option>
+      <option>私の名前は何ですか？</option>
+    </select></div>
+    <textarea id="q1" spellcheck="false" style="height:56px">日本の首都はどこですか？</textarea>
+    <div class="tip" id="tip" style="margin-top:14px">「答えさせる」を押してください</div>
+    <div class="btns"><button id="ask1" class="primary" disabled>答えさせる</button><button id="stop1" disabled>止める</button></div>
+    <div style="height:10px"></div>
+    <div class="out" id="out1"><span class="help">答えがここに出ます。</span></div>
+    <details><summary>モデルに実際に渡した文</summary><pre class="tpl" id="tpl1">（まだありません）</pre></details>
+  </div>
+
+  <div class="step" id="p2" style="display:none">
+    <h3><i>1</i>会話を続ける</h3>
+    <p class="lead">チャットでは、<b>これまでの会話ぜんぶを毎回モデルに渡し直して</b>います。モデルは何も記憶しておらず、「覚えている」ように見えるのは、履歴をつけて渡しているからです。下の「渡している全文」で確かめられます。</p>
+    <div class="chips"><span class="help">試す：</span>
+      <button id="ex1">名前を教える</button><button id="ex2">名前をたずねる</button><button id="ex3">好きな食べ物をたずねる</button>
+    </div>
+    <div class="chat" id="chat"><div class="help">モデルを読み込むと始まります。</div></div>
+    <div class="row2"><textarea id="q2" spellcheck="false" style="height:46px" placeholder="メッセージを入力（Enter で送信、Shift+Enter で改行）"></textarea><button id="send2" class="primary" disabled>送る</button><button id="stop2" disabled>止める</button><button id="clear2">会話を消す</button></div>
+    <details open><summary>モデルに渡している全文（毎回ぜんぶ送り直す）</summary><pre class="tpl" id="tpl2">（まだありません）</pre></details>
+  </div>
+
+  <div class="step">
+    <h3><i>2</i>小さなモデルは、こう「落ちる」</h3>
+    <p class="lead">次の例を①の単発で試してみましょう。結果はそのたびに（設定によって）変わります。右のかっこは、このページの作者が貪欲（温度0）で試したときの一例です。</p>
+    <div class="fails">
+      <div class="fail"><b>事実をまちがえる</b>「日本の首都はどこですか？」<div class="ex">一例：「大阪です」と断言した</div><button data-q="日本の首都はどこですか？">試す</button></div>
+      <div class="fail"><b>ありもしないことを作る</b>「山田花子という日本の首相について」<div class="ex">一例：「1979年から1989年まで務めた」と、存在しない経歴を作った</div><button data-q="山田花子という日本の首相について教えて。">試す</button></div>
+      <div class="fail"><b>文字の操作が苦手</b>「りんご」を逆から読む<div class="ex">一例：「ゴリん」と答えた（トークンの単位で見ているため）</div><button data-q="「りんご」を逆から読むと？">試す</button></div>
+      <div class="fail"><b>同じ言葉をくり返す</b>「吾輩は猫であるの作者は？」<div class="ex">一例：同じ文を3回くり返し、作者名は出なかった</div><button data-q="吾輩は猫であるの作者は？">試す</button></div>
+      <div class="fail"><b>会話の役割を取り違える</b>②で「私の名前は太郎です。」<div class="ex">一例：「私の名前は太郎です。」とオウム返しした</div><button data-q="私の名前は太郎です。覚えておいてください。" data-tab="2">②で試す</button></div>
+      <div class="fail"><b>当たることもある</b>「17×23は？」<div class="ex">一例：391（正解）。ただし計算ではなく、見たことのある並びの続きかもしれない</div><button data-q="17×23は？">試す</button></div>
+    </div>
+    <div class="point">同じモデルでも、大きくすると（数千億パラメータ）これらは大きく減ります。小さいと、<b>知識を覚えきれない・筋道を保てない</b>ので、もっともらしい文字列を出してしまいます。それでも「もっともらしい」ので、読む側が見破るのは難しい、ということも覚えておきましょう。</div>
+    <details class="opt"><summary>詳細設定</summary>
+      <div class="row"><label for="temp">温度（0＝貪欲）</label><input type="range" id="temp" min="0" max="1.5" step="0.1" value="0"><output id="tempV">0.0</output><span class="help">0 だと毎回同じ答え。上げると毎回ちがう</span></div>
+      <div class="row"><label for="maxn">答えの最大の長さ</label><input type="range" id="maxn" min="30" max="300" step="10" value="120"><output id="maxnV">120</output><span class="help">トークン数。長いほど時間がかかる</span></div>
+    </details>
+  </div>
+
+  <details class="more">
+    <summary>しくみ（チャット用の書式・単発とチャットの違い）</summary>
+    <p class="help" style="margin-top:0">
+      チャット用のモデルは、会話を <code>&lt;|im_start|&gt;user … &lt;|im_end|&gt;</code> のような<b>特殊トークンで役割を区切った1本の文章</b>に直してから読みます（上の「渡している全文」）。最後に <code>&lt;|im_start|&gt;assistant</code> を付けて、「ここから先は assistant の発言」として続きを1語ずつ作らせます。これは<a href="llmnext.html">次の語の予測</a>のくり返しそのものです。
+    </p>
+    <p class="help">
+      単発は <code>user</code> を1つだけ渡し、チャットは過去の <code>user</code> と <code>assistant</code> を全部つけて渡します。会話が長くなるほど渡す文が長くなり、処理は重く、モデルが読める長さにも限りがあります。
+    </p>
+    <p class="help">
+      このページでは Qwen3 の「考える」機能（<code>&lt;think&gt;</code>）は切ってあります。モデルは <code>onnx-community/Qwen3-0.6B-ONNX</code>（WebGPU が使えれば q4f16、なければ CPU 上で q8）です。<b>対話用の追加学習（ポストトレーニング）は一応されていますが、小型のため、安全面も正確さも大型の商用AIには遠く及びません</b>。追加学習の前の「素のモデル」の ONNX は公開されていないので、アライメント前後の比較はここではできません。
+    </p>
+    <p class="help">関連教材：<a href="llmnext.html">次の語の予測</a>、<a href="llmppl.html">パープレキシティ</a>、<a href="llmtoken.html">トークナイザー</a>。</p>
+  </details>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const MODEL = 'onnx-community/Qwen3-0.6B-ONNX', LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+let tok = null, model = null, TT = null, loading = false, busy = false, stopper = null, hist = [], tipOn = true;
+function st(m) { $('st').textContent = m; }
+const clean = s => s.replace(/<think>[\s\S]*?<\/think>\s*/g, '').replace(/<think>[\s\S]*$/, '');
+
+async function loadModel() {
+  if (loading || model) return; loading = true; $('loadBtn').disabled = true;
+  try {
+    st('ライブラリを読み込み中…');
+    TT = await import(LIB);
+    let device = 'wasm', dtype = 'q8';
+    try { if (navigator.gpu) { const ad = await navigator.gpu.requestAdapter(); if (ad && ad.features.has('shader-f16')) { device = 'webgpu'; dtype = 'q4f16'; } } } catch (e) { }
+    const files = {};
+    const progress = p => {
+      if (p.status === 'progress' && p.file) {
+        files[p.file] = [p.loaded || 0, p.total || 0]; let l = 0, t = 0; for (const v of Object.values(files)) { l += v[0]; t += v[1]; }
+        st('モデルを取得中… ' + (t ? Math.round(l / t * 100) : 0) + '%（' + Math.round(l / 1e6) + ' / ' + Math.round(t / 1e6) + ' MB）');
+      }
+    };
+    tok = await TT.AutoTokenizer.from_pretrained(MODEL);
+    const mk = (d, t) => TT.AutoModelForCausalLM.from_pretrained(MODEL, { device: d, dtype: t, progress_callback: progress });
+    try { model = await mk(device, dtype); }
+    catch (e) { if (device === 'webgpu') { device = 'wasm'; dtype = 'q8'; model = await mk(device, dtype); } else throw e; }
+    $('loadBtn').textContent = '読み込み済み ✓'; st('準備完了（' + (device === 'webgpu' ? 'WebGPU' : 'CPU') + ' で実行）');
+    ['ask1', 'send2'].forEach(i => $(i).disabled = false);
+    if (!hist.length) renderChat();
+    showTip();
+  } catch (e) {
+    model = null; $('loadBtn').disabled = false; st('読み込みに失敗：' + (e.message || e) + '（ネット接続を確認してください）');
+  }
+  loading = false;
+}
+function showTip() { $('tip').classList.toggle('show', tipOn && !!model && $('p1').style.display !== 'none'); }
+
+// メッセージ列 → チャット書式の文字列とトークン
+function prep(msgs) {
+  const opt = { add_generation_prompt: true, enable_thinking: false };
+  const text = tok.apply_chat_template(msgs, { ...opt, tokenize: false });
+  const inp = tok.apply_chat_template(msgs, { ...opt, return_dict: true });
+  return { text, inp };
+}
+// 生成（ストリーム表示）
+async function gen(msgs, onText) {
+  const { text, inp } = prep(msgs);
+  let acc = '';
+  const streamer = new TT.TextStreamer(tok, { skip_prompt: true, skip_special_tokens: true, callback_function: t => { acc += t; onText(clean(acc)); } });
+  stopper = new TT.InterruptableStoppingCriteria();
+  const T = +$('temp').value, o = { ...inp, max_new_tokens: +$('maxn').value, streamer, stopping_criteria: stopper };
+  if (T > 0) { o.do_sample = true; o.temperature = T; o.top_p = 0.9; } else o.do_sample = false;
+  await model.generate(o);
+  stopper = null;
+  return { text, answer: clean(acc).trim() };
+}
+function setBusy(b, which) {
+  busy = b;
+  $('ask1').disabled = b || !model; $('send2').disabled = b || !model;
+  $('stop1').disabled = !(b && which === 1); $('stop2').disabled = !(b && which === 2);
+}
+
+// ① 単発
+async function ask1() {
+  const q = $('q1').value.trim(); if (!q || busy || !model) return;
+  tipOn = false; showTip(); setBusy(true, 1);
+  $('out1').innerHTML = '<div class="q"></div><div class="ans"><span class="help">考え中…</span></div>';
+  $('out1').firstChild.textContent = q;
+  try {
+    const r = await gen([{ role: 'user', content: q }], t => { $('out1').lastChild.textContent = t || '…'; });
+    $('tpl1').textContent = r.text + r.answer;
+  } catch (e) { $('out1').lastChild.textContent = '失敗：' + (e.message || e); }
+  setBusy(false);
+}
+// ② チャット
+function renderChat() {
+  const c = $('chat'); c.innerHTML = '';
+  if (!hist.length) c.innerHTML = '<div class="help">メッセージを送ると会話が始まります。</div>';
+  for (const m of hist) { const d = document.createElement('div'); d.className = 'msg ' + (m.role === 'user' ? 'user' : 'bot'); d.textContent = m.content; c.appendChild(d); }
+  c.scrollTop = c.scrollHeight;
+  $('tpl2').textContent = hist.length ? tok ? prep(hist).text : '' : '（まだありません）';
+}
+async function send2(text) {
+  const q = (text || $('q2').value).trim(); if (!q || busy || !model) return;
+  $('q2').value = ''; hist.push({ role: 'user', content: q }); renderChat(); setBusy(true, 2);
+  const d = document.createElement('div'); d.className = 'msg bot'; d.textContent = '…'; $('chat').appendChild(d); $('chat').scrollTop = 1e9;
+  try {
+    const r = await gen(hist, t => { d.textContent = t || '…'; $('chat').scrollTop = 1e9; });
+    hist.push({ role: 'assistant', content: r.answer || '（空の返事）' });
+  } catch (e) { hist.pop(); d.textContent = '失敗：' + (e.message || e); setBusy(false); return; }
+  renderChat(); setBusy(false);
+}
+function tab(n) {
+  $('p1').style.display = n === 1 ? '' : 'none'; $('p2').style.display = n === 2 ? '' : 'none';
+  $('tab1').classList.toggle('on', n === 1); $('tab2').classList.toggle('on', n === 2); showTip();
+}
+$('loadBtn').onclick = loadModel;
+$('tab1').onclick = () => tab(1); $('tab2').onclick = () => tab(2);
+$('ask1').onclick = ask1; $('stop1').onclick = () => stopper && stopper.interrupt();
+$('send2').onclick = () => send2(); $('stop2').onclick = () => stopper && stopper.interrupt();
+$('clear2').onclick = () => { if (busy) return; hist = []; renderChat(); };
+$('q2').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send2(); } };
+$('sample1').onchange = e => { if (e.target.value) $('q1').value = e.target.value; };
+$('ex1').onclick = () => { $('q2').value = '私の名前は太郎です。覚えておいてください。'; $('q2').focus(); };
+$('ex2').onclick = () => { $('q2').value = '私の名前は何ですか？'; $('q2').focus(); };
+$('ex3').onclick = () => { $('q2').value = '好きな食べ物を3つ教えて。'; $('q2').focus(); };
+document.querySelectorAll('.fail button').forEach(b => b.onclick = () => { if (b.dataset.tab) { tab(2); $('q2').value = b.dataset.q; $('q2').focus(); } else { tab(1); $('q1').value = b.dataset.q; $('q1').scrollIntoView({ block: 'center' }); } });
+$('temp').oninput = () => $('tempV').textContent = (+$('temp').value).toFixed(1);
+$('maxn').oninput = () => $('maxnV').textContent = $('maxn').value;
+</script>
+</body>
+</html>

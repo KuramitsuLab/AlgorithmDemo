@@ -8,8 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="次の語の予測">
 <meta property="og:description" content="言語モデルは「次の1語」を確率で選んで文章を作る">
-<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/qwen3next.html">
-<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/qwen3next.png">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/llmnext.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/llmnext.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -147,7 +147,7 @@
     <p class="help">
       <b>貪欲</b>は毎回いちばん確率の高い語を選びます。いつも同じ文になり、同じ言い回しを<b>くり返す</b>ことがよくあります（「雪がとけると、」から貪欲に進めてみてください）。
       <b>くじ引き</b>は、確率に比例して選びます。毎回ちがう文になりますが、確率が低い語を引くと流れが変わります。<b>温度</b>を下げると貪欲に近づき、上げると珍しい語も出やすくなります。<b>top-p</b>は、あまりにも確率の低い語を最初から外すためのものです。
-      選んだ語の確率を<b>すべて掛けた</b>ものが、この文章をモデルが生み出す確率で、平均した「びっくり度」から求めたのが<a href="qwen3ppl.html">パープレキシティ</a>です。
+      選んだ語の確率を<b>すべて掛けた</b>ものが、この文章をモデルが生み出す確率で、平均した「びっくり度」から求めたのが<a href="llmppl.html">パープレキシティ</a>です。
     </p>
     <p class="help">
       このページでは、文の終わりを表す特殊トークンと、1文字がバイトの断片に割れるトークンは候補から外しています（そのため、確率は残りの候補の中で足して1になるよう計算し直しています）。
@@ -155,7 +155,7 @@
       モデルは <code>onnx-community/Qwen3-0.6B-ONNX</code>（WebGPU が使えれば q4f16、なければ CPU 上で q8）です。対話用に追加学習されたモデルなので、続きの出方は「ふつうの文章の続き」とは少し違います。
       6億パラメータの小型モデルなので、話の筋が通らなくなることもよくあります。
     </p>
-    <p class="help">関連教材：<a href="markov.html">マルコフ連鎖</a>（文字の並びを数えて同じ生成をする）、<a href="beam.html">ビームサーチ</a>（貪欲の欠点を探索で補う）、<a href="qwen3token.html">トークナイザー</a>。</p>
+    <p class="help">関連教材：<a href="markov.html">マルコフ連鎖</a>（文字の並びを数えて同じ生成をする）、<a href="beam.html">ビームサーチ</a>（貪欲の欠点を探索で補う）、<a href="llmtoken.html">トークナイザー</a>。</p>
   </details>
 </div>
 

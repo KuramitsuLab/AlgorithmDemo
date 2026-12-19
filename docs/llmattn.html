@@ -8,8 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="アテンション">
 <meta property="og:description" content="言語モデルは、どの語に着目して次を決めるのか">
-<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/qwen3attn.html">
-<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/qwen3attn.png">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/llmattn.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/llmattn.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -133,13 +133,13 @@
       <b>読み取り方の注意</b>：重みが大きい語が、そのまま「答えの理由」とは限りません（注意の重みは、判断の理由の説明としては不完全だと知られています）。ヘッドの役割は、見つけやすいものとそうでないものがあり、ここで選んだ例は<b>はっきり見えるものを選んだ</b>ものです。「彼女→花子」のような照応は、実際にはもっとばらばらで、1つのヘッドにきれいには現れないこともありました。
     </p>
     <p class="help">
-      データは <code>scripts/make_attn_data.py</code> が <code>Qwen/Qwen3-0.6B</code>（PyTorch・float32・eager attention）に例文を通して取り出し、<code>docs/data/qwen3attn.js</code> に保存したものです。ブラウザ上では計算していないため、<b>入力できるのは用意した例文だけ</b>です（ブラウザ用の高速な実装は注意の重みを外に出さないため）。
-      関連教材：<a href="qwen3next.html">次の語の予測</a>（この注意の先で確率が決まる）、<a href="qwen3embed.html">トークンの埋め込み</a>（注意に入る前のベクトル）、<a href="qwen3token.html">トークナイザー</a>。
+      データは <code>scripts/make_attn_data.py</code> が <code>Qwen/Qwen3-0.6B</code>（PyTorch・float32・eager attention）に例文を通して取り出し、<code>docs/data/llmattn.js</code> に保存したものです。ブラウザ上では計算していないため、<b>入力できるのは用意した例文だけ</b>です（ブラウザ用の高速な実装は注意の重みを外に出さないため）。
+      関連教材：<a href="llmnext.html">次の語の予測</a>（この注意の先で確率が決まる）、<a href="llmembed.html">トークンの埋め込み</a>（注意に入る前のベクトル）、<a href="llmtoken.html">トークナイザー</a>。
     </p>
   </details>
 </div>
 
-<script src="data/qwen3attn.js"></script>
+<script src="data/llmattn.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const D = window.ATTN, L = D.layers, H = D.heads;
@@ -281,7 +281,7 @@ const NOTES = {
   cap: '最後の「は」（フランスの首都は…）は、ヘッドによって「フランス」や「首都」に集中します。次に来る語（パリ）を決める手がかりを、文の中から探しています。',
   neko: '「猫は」をくり返した最後の「は」が、前の「猫は」の次にあった「魚」に着目するヘッドがあります。同じ並びを見つけて、その続きを手がかりにしているように見えます。',
   animal: '代名詞「it」は、「animal」を指しています。この「it」から「animal」に強く着目するヘッドが見つかります（ほかのヘッドは別の語を見ています）。',
-  calc: '「=」は、足し算の中の数字（2）や「+」に着目するヘッドがあります。ただし、モデルが計算しているわけではありません（qwen3next 参照）。',
+  calc: '「=」は、足し算の中の数字（2）や「+」に着目するヘッドがあります。ただし、モデルが計算しているわけではありません（llmnext 参照）。',
 };
 function refresh() {
   $('layer').value = layer + 1; $('layerV').textContent = layer + 1;

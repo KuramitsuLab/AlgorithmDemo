@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""qwen3attn.html 用データ docs/data/qwen3attn.js を作る。
+"""llmattn.html 用データ docs/data/llmattn.js を作る。
 
 Qwen/Qwen3-0.6B（PyTorch・float32・eager attention）に例文を通して、全層×全ヘッドの
 注意の重み（softmax 後。後ろの語は因果マスクで 0）を取り出す。
@@ -16,7 +16,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 
 MODEL = "Qwen/Qwen3-0.6B"
 BOS = 151643
-OUT = os.path.join(os.path.dirname(__file__), "..", "docs", "data", "qwen3attn.js")
+OUT = os.path.join(os.path.dirname(__file__), "..", "docs", "data", "llmattn.js")
 
 # id, 表示名, 文, 見る側の初期位置（None=最後）, ヒント用 (着目先のトークン位置のリスト, 説明)
 SENTENCES = [
