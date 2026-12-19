@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>パープレキシティ — 言語モデルは文にどれくらい「びっくり」するか</title>
+<meta name="description" content="パープレキシティ — 言語モデルは文にどれくらい「びっくり」するか">
+<meta property="og:type" content="website">
+<meta property="og:title" content="パープレキシティ">
+<meta property="og:description" content="言語モデルは文にどれくらい「びっくり」するか">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/qwen3ppl.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/qwen3ppl.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8; --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9; --compare:#ffd24a; --red:#ff6b6b; --green:#4ade80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:700; letter-spacing:.02em; }
+  header .sub { color:var(--muted); font-size:13px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
+  .intro { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; font-size:14px; }
+  .intro h2 { margin:0 0 6px; font-size:15px; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; min-width:0; }
+  .step h3 { margin:0 0 6px; font-size:14.5px; display:flex; align-items:center; gap:10px; }
+  .step h3 i { font-style:normal; background:var(--accent); color:#fff; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; flex:none; }
+  .lead { font-size:14px; margin:0 0 12px; }
+  .point { background:#fff8e1; border-left:3px solid var(--compare); border-radius:6px; padding:6px 12px; font-size:13px; margin:10px 0 0; }
+  .help { font-size:12.5px; color:var(--muted); }
+  select, button, input, textarea { font-family:inherit; }
+  textarea { width:100%; height:150px; font-size:14px; line-height:1.6; resize:vertical; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer; }
+  button:hover:not(:disabled) { background:#e4eaf5; border-color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; font-size:15px; padding:11px 20px; }
+  button.primary:hover:not(:disabled) { background:#1f6bc4; }
+  #st { font-size:13px; color:var(--muted); margin-left:12px; }
+  details { margin-top:10px; font-size:13px; }
+  details summary { cursor:pointer; color:var(--muted); font-weight:600; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-top:0; }
+  details.more[open] summary { margin-bottom:10px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .chips button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  code { background:var(--panel2); padding:1px 5px; border-radius:4px; font-size:12px; }
+
+  /* 結果カード */
+  .res { border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:10px; cursor:pointer; background:#fff; }
+  .res.sel { border-color:var(--accent); box-shadow:0 0 0 2px #2f7fd933; }
+  .res .top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .res .ppl { font-size:26px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; width:118px; flex:none; }
+  .res .ppl small { font-size:11px; color:var(--muted); font-weight:600; margin-right:4px; }
+  .bar { flex:1; min-width:140px; height:12px; background:var(--panel2); border-radius:6px; position:relative; }
+  .bar b { position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:var(--accent); }
+  .res .toks { margin-top:6px; font-size:16px; line-height:2.1; white-space:pre-wrap; word-break:break-all; }
+  .tk { display:inline; padding:2px 0; border-radius:4px; cursor:pointer; border-bottom:2px solid transparent; }
+  .tk:hover { border-bottom-color:var(--text); }
+  .tk.cur { outline:2px solid var(--red); outline-offset:0; }
+  .scale { display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); margin:0 0 8px; align-items:center; gap:10px; flex-wrap:wrap; }
+  .scale .grad { width:200px; height:10px; border-radius:5px; background:linear-gradient(90deg,rgba(255,107,107,0),rgba(255,107,107,1)); border:1px solid var(--line); }
+  .scale .gl { display:flex; align-items:center; gap:6px; }
+  .skip { color:var(--muted); font-size:12px; }
+
+  /* 予想パネル */
+  #detail { background:var(--panel2); border-radius:12px; padding:12px 16px; margin-top:6px; font-size:13.5px; display:none; }
+  #detail h4 { margin:0 0 6px; font-size:13.5px; }
+  .ctx { background:#fff; border-radius:8px; padding:6px 10px; margin-bottom:8px; font-size:14px; white-space:pre-wrap; word-break:break-all; }
+  .ctx u { text-decoration:none; background:#ffe9e9; border-bottom:2px solid var(--red); border-radius:3px; padding:0 2px; font-weight:700; }
+  .pr { display:grid; grid-template-columns:22px 130px 1fr 64px; gap:8px; align-items:center; margin:3px 0; font-size:13px; }
+  .pr .nm { font-family:Consolas,Menlo,monospace; white-space:pre; overflow:hidden; text-overflow:ellipsis; }
+  .pr .tr { background:#fff; height:14px; border-radius:7px; position:relative; }
+  .pr .tr b { position:absolute; left:0; top:0; bottom:0; border-radius:7px; background:#9db6d8; }
+  .pr.hit .tr b { background:var(--red); }
+  .pr.hit .nm { color:#b3262a; font-weight:700; }
+  .pr .pv { text-align:right; font-variant-numeric:tabular-nums; }
+  .pr .rk { color:var(--muted); font-size:11.5px; text-align:right; }
+
+  /* 計算表 */
+  table { border-collapse:collapse; font-size:12.5px; margin:6px 0; }
+  th, td { border:1px solid var(--line); padding:3px 9px; text-align:right; font-variant-numeric:tabular-nums; }
+  th { background:var(--panel2); } td.l { text-align:left; font-family:Consolas,Menlo,monospace; white-space:pre; }
+  .tbl { max-height:280px; overflow:auto; }
+  .formula { background:var(--panel2); border-radius:8px; padding:8px 12px; font-size:14px; margin:6px 0; }
+  .note-btns{margin-left:auto;display:flex;gap:8px}
+  .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+  .note-btn.soon{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>パープレキシティ</h1>
+  <span class="sub">言語モデルは、その文にどれくらい「びっくり」するのか？</span>
+  <span class="note-btns"><a class="note-btn soon" title="準備中">📝 講義ノート（準備中）</a></span>
+</header>
+<div class="wrap">
+  <div class="intro">
+    <h2>AI の「予想」で、文の自然さを測ってみよう</h2>
+    言語モデルは、文を<b>1語（トークン）ずつ読みながら、次に来る語を予想</b>しています。予想が当たれば「想定内」、外れれば「びっくり」。
+    その<b>びっくり度の平均</b>を<b>パープレキシティ（perplexity、PPL）</b>と呼びます。小さいほど、モデルにとって自然な文です。
+    小型の日本語対応モデル <b>Qwen3-0.6B</b>（6億パラメータ）を、あなたのブラウザの中で動かします。
+    <div style="margin-top:12px"><button id="loadBtn" class="primary">▶ はじめる（AIモデルを読み込む）</button><span id="st">初回だけ約600MBのデータを取得します（文は外部に送られません）</span></div>
+  </div>
+
+  <div class="step">
+    <h3><i>1</i>文を入れる</h3>
+    <p class="lead">調べたい文を<b>1行に1文</b>で入れます。例を選ぶか、自由に書き換えてください。</p>
+    <div class="chips" id="chips">
+      <button data-p="nat" class="on">自然さを比べる</button>
+      <button data-p="fact">事実とちがう文</button>
+      <button data-p="rep">くり返し</button>
+    </div>
+    <textarea id="txt" spellcheck="false"></textarea>
+    <div style="margin-top:8px"><button id="goBtn" class="primary" disabled>この文たちを調べる</button><span class="help" style="margin-left:10px">長い文は先頭の約80トークンまで読みます。</span></div>
+  </div>
+
+  <div class="step">
+    <h3><i>2</i>どこで「びっくり」した？</h3>
+    <p class="lead">文を区切り（トークン）ごとに色をつけました。<span style="background:rgba(255,107,107,.85);padding:0 6px;border-radius:4px">濃い赤</span>ほど、モデルが<b>予想していなかった</b>語です。区切りをクリックすると、その直前までを読んだモデルの予想（上位5つ）が見えます。</p>
+    <div class="scale"><span class="gl">びっくり度 <span class="grad"></span> 0 ビット（確実）→ 10 ビット以上（ほぼ予想外）</span><span>右の棒は PPL（対数目盛り：1 / 10 / 100 / 1000）</span></div>
+    <div id="out"><div class="help" style="padding:14px 0">モデルを読み込むと、ここに結果が出ます。</div></div>
+    <div id="detail"></div>
+    <div class="point" id="point" style="display:none"></div>
+  </div>
+
+  <details class="more">
+    <summary>計算のしくみ（パープレキシティの式と、選んだ文の内訳）</summary>
+    <div class="formula">
+      びっくり度 sᵢ = −log₂ pᵢ （ビット）　pᵢ ＝ モデルが実際の語に与えた確率<br>
+      PPL = 2<sup>（s₁〜sₙ の平均）</sup>　＝　exp（−ln p の平均）
+    </div>
+    <p class="help" style="margin:4px 0">例：p＝½ なら 1 ビット、p＝⅛ なら 3 ビット。平均が 3 ビットなら PPL＝2³＝8。「毎回、等しい確率の <b>8個の候補</b>から迷っている」のと同じ、という意味です。<br>
+    すべての語に確率 1 をつけたら PPL＝1（最小）。でたらめに選ぶなら、PPL＝語彙の数（このモデルでは約15万）です。</p>
+    <div id="calc"></div>
+    <p class="help">
+      モデルは <code>onnx-community/Qwen3-0.6B-ONNX</code> を <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">Transformers.js</a> 経由で動かしています（WebGPU が使えれば q4f16、なければ CPU 上で q8）。
+      文章を生成せず、<b>1回の順伝播で全位置の「次の語の確率」</b>を得て、実際の語の確率を取り出しています。先頭の語は文頭記号 <code>&lt;|endoftext|&gt;</code> だけを手がかりに予想します。<br>
+      これは対話用に追加学習されたモデルなので、ふつうの文章を使った本来の PPL とは少しずれます。日本語の1文字が複数トークンに分かれる場合は、1つの区切りにまとめて表示しています（色は合計のびっくり度）。
+    </p>
+  </details>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const MODEL = 'onnx-community/Qwen3-0.6B-ONNX', LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+const MAXTOK = 80, LN2 = Math.LN2;
+const PRESETS = {
+  nat: ['今日は天気がいいので、公園へ散歩に行きました。', '今日は公園がいいので、天気へ散歩に行きました。', '散歩に行きました、公園は天気がので今日いい。', 'Today the weather is nice, so I went for a walk in the park.', 'あいうえおかきくけこさしすせそ', 'ぬるぽ砂糖三角形ゆっくり昨日のりんご走る'],
+  fact: ['東京は日本の首都です。', '東京はフランスの首都です。', '富士山は日本で一番高い山です。', '富士山は日本で一番低い山です。', '1 + 1 = 2', '1 + 1 = 3'],
+  rep: ['はい、はい、はい、はい、はい、はい、はい、はい、はい、はい、はい、はい、', 'ありがとうありがとうありがとうありがとうありがとうありがとうありがとうありがとうありがとうありがとう', 'むかしむかし、あるところに、おじいさんとおばあさんがいました。', 'むかしむかし、あるところに、ぬるぽとガッがいました。', '国境の長いトンネルを抜けると雪国であった。'],
+};
+const NOTES = {
+  nat: '語順を入れ替えただけで、同じ単語でも PPL は大きく上がります。英語や意味のない並びは、さらに「びっくり」します。',
+  fact: '「富士山は一番高い／低い」は差が出ますが、東京の例は差が小さく、1+1 は逆転します。6億パラメータの小さなモデルは知識があいまいで、PPL では事実の正しさまでは測れません。',
+  rep: 'くり返しは「次も同じ」と予想できるので PPL がほぼ 1 に近づきます。一方、有名な小説の冒頭でも、小さなモデルは覚えていないので PPL は高いままです。',
+};
+let TT = null, tok = null, model = null, BOS = 151643, loading = false, busy = false;
+let results = [], sel = 0, selTok = -1, preset = 'nat';
+
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const vis = s => s.replace(/\uFFFD/g, '▯').replace(/\n/g, '↵');
+function st(m) { $('st').textContent = m; }
+
+function setPreset(k) {
+  preset = k;
+  $('txt').value = PRESETS[k].join('\n');
+  document.querySelectorAll('#chips button').forEach(b => b.classList.toggle('on', b.dataset.p === k));
+}
+document.querySelectorAll('#chips button').forEach(b => b.onclick = () => { setPreset(b.dataset.p); if (model) runAll(); });
+$('goBtn').onclick = () => runAll();
+$('loadBtn').onclick = () => loadModel();
+setPreset('nat');
+
+async function loadModel() {
+  if (loading || model) return; loading = true; $('loadBtn').disabled = true;
+  try {
+    st('ライブラリを読み込み中…');
+    TT = await import(LIB);
+    let device = 'wasm', dtype = 'q8';
+    try {
+      if (navigator.gpu) { const ad = await navigator.gpu.requestAdapter(); if (ad && ad.features.has('shader-f16')) { device = 'webgpu'; dtype = 'q4f16'; } }
+    } catch (e) { }
+    const files = {};
+    const progress = p => {
+      if (p.status === 'progress' && p.file) {
+        files[p.file] = [p.loaded || 0, p.total || 0];
+        let l = 0, t = 0; for (const v of Object.values(files)) { l += v[0]; t += v[1]; }
+        st('モデルを取得中… ' + (t ? Math.round(l / t * 100) : 0) + '%（' + Math.round(l / 1e6) + ' / ' + Math.round(t / 1e6) + ' MB）');
+      }
+    };
+    tok = await TT.AutoTokenizer.from_pretrained(MODEL);
+    try { const b = tok.encode('<|endoftext|>'); if (b.length === 1) BOS = b[0]; } catch (e) { }
+    const mk = (d, t) => TT.AutoModelForCausalLM.from_pretrained(MODEL, { device: d, dtype: t, progress_callback: progress });
+    try { model = await mk(device, dtype); }
+    catch (e) { if (device === 'webgpu') { device = 'wasm'; dtype = 'q8'; model = await mk(device, dtype); } else throw e; }
+    $('loadBtn').textContent = '読み込み済み ✓'; $('goBtn').disabled = false;
+    st('準備完了（' + (device === 'webgpu' ? 'WebGPU' : 'CPU') + ' で実行）');
+    await runAll();
+  } catch (e) {
+    model = null; $('loadBtn').disabled = false; st('読み込みに失敗：' + (e.message || e) + '（ネット接続を確認してください）');
+  }
+  loading = false;
+}
+
+// 半精度（Uint16Array で返る場合）を float に直す
+function h2f(h) {
+  const s = (h & 0x8000) ? -1 : 1, e = (h >> 10) & 0x1f, f = h & 0x3ff;
+  if (e === 0) return s * Math.pow(2, -14) * (f / 1024);
+  if (e === 31) return f ? NaN : s * Infinity;
+  return s * Math.pow(2, e - 15) * (1 + f / 1024);
+}
+
+// 1行を解析：全位置の「次の語」確率を1回の順伝播で求める
+async function analyze(text) {
+  let ids = Array.from(tok.encode(text));
+  const cut = ids.length > MAXTOK; if (cut) ids = ids.slice(0, MAXTOK);
+  if (!ids.length) return null;
+  const inp = [BOS, ...ids], n = inp.length;
+  const input_ids = new TT.Tensor('int64', BigInt64Array.from(inp.map(BigInt)), [1, n]);
+  const attention_mask = new TT.Tensor('int64', new BigInt64Array(n).fill(1n), [1, n]);
+  const out = await model({ input_ids, attention_mask });
+  const lg = out.logits, V = lg.dims[2], data = lg.data, isHalf = data instanceof Uint16Array;
+  const toks = [];
+  for (let i = 0; i < n - 1; i++) {
+    const row = data.subarray(i * V, (i + 1) * V), tgt = inp[i + 1];
+    const r = isHalf ? Float32Array.from(row, h2f) : row;
+    let mx = -Infinity; for (let v = 0; v < V; v++) if (r[v] > mx) mx = r[v];
+    let sum = 0; for (let v = 0; v < V; v++) sum += Math.exp(r[v] - mx);
+    const lse = mx + Math.log(sum);
+    // 上位5つと、実際の語の順位
+    const top = [], tv = r[tgt]; let rank = 1;
+    for (let v = 0; v < V; v++) {
+      const x = r[v]; if (x > tv) rank++;
+      if (top.length < 5 || x > top[top.length - 1][0]) {
+        let k = top.length; while (k > 0 && top[k - 1][0] < x) k--;
+        top.splice(k, 0, [x, v]); if (top.length > 5) top.pop();
+      }
+    }
+    toks.push({ id: tgt, lp: tv - lse, rank, top: top.map(([x, v]) => ({ id: v, p: Math.exp(x - lse) })) });
+  }
+  try { lg.dispose && lg.dispose(); } catch (e) { }
+  // 日本語は1文字が複数トークン（バイト）に割れるので、文字が完成するまでまとめる
+  const dec = a => tok.decode(a, { skip_special_tokens: false });
+  const groups = []; let i = 0;
+  while (i < ids.length) {
+    let j = i + 1, t = dec(ids.slice(i, j));
+    while (t.includes('\uFFFD') && j < ids.length) { j++; t = dec(ids.slice(i, j)); }
+    let nl = 0; for (let k = i; k < j; k++) nl -= toks[k].lp;
+    groups.push({ a: i, b: j, text: t, bits: nl / LN2, p: Math.exp(-nl), top: toks[i].top.map(x => ({ t: dec([x.id]), p: x.p })), rank: toks[i].rank, first: dec([ids[i]]) });
+    i = j;
+  }
+  let tot = 0; for (const t of toks) tot -= t.lp;
+  const mean = tot / toks.length;
+  return { text, cut, n: toks.length, groups, ppl: Math.exp(mean), bits: mean / LN2 };
+}
+
+async function runAll() {
+  if (!model || busy) return; busy = true; $('goBtn').disabled = true;
+  const lines = $('txt').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 12);
+  results = []; sel = 0; selTok = -1; render();
+  for (let k = 0; k < lines.length; k++) {
+    st('計算中… ' + (k + 1) + ' / ' + lines.length);
+    await new Promise(r => setTimeout(r, 20));
+    try { results.push((await analyze(lines[k])) || { text: lines[k], empty: true }); }
+    catch (e) { results.push({ text: lines[k], err: e.message || String(e) }); }
+    render();
+  }
+  st('完了'); busy = false; $('goBtn').disabled = false;
+  $('point').style.display = 'block'; $('point').textContent = NOTES[preset] && $('txt').value.trim() === PRESETS[preset].join('\n') ? NOTES[preset] : 'PPL が小さい文ほど、モデルにとって予想しやすい（自然な）文です。';
+}
+
+const col = bits => 'rgba(255,107,107,' + Math.min(1, Math.max(0, bits / 10)).toFixed(2) + ')';
+const fmtPPL = p => p >= 1000 ? Math.round(p).toLocaleString() : p >= 100 ? p.toFixed(0) : p.toFixed(1);
+
+function render() {
+  const ok = results.filter(r => r.ppl);
+  const mx = Math.max(100, ...ok.map(r => r.ppl));
+  const axis = Math.pow(10, Math.ceil(Math.log10(mx)));
+  let h = '';
+  results.forEach((r, k) => {
+    if (!r.ppl) { h += '<div class="res"><div class="skip">' + esc(r.text) + '　— ' + (r.err ? 'エラー：' + esc(r.err) : '読み取れませんでした') + '</div></div>'; return; }
+    const w = Math.max(1, Math.log(r.ppl) / Math.log(axis) * 100);
+    h += '<div class="res' + (k === sel ? ' sel' : '') + '" data-k="' + k + '"><div class="top"><div class="ppl"><small>PPL</small>' + fmtPPL(r.ppl) + '</div>' +
+      '<div class="bar" title="対数目盛り 1〜' + axis + '"><b style="width:' + w + '%"></b></div>' +
+      '<span class="help">平均 ' + r.bits.toFixed(2) + ' ビット／' + r.n + ' トークン</span></div><div class="toks">';
+    r.groups.forEach((g, m) => {
+      h += '<span class="tk' + (k === sel && m === selTok ? ' cur' : '') + '" data-k="' + k + '" data-m="' + m + '" style="background:' + col(g.bits) + '">' + esc(vis(g.text)) + '</span>';
+    });
+    h += '</div>' + (r.cut ? '<div class="skip">（長いので先頭 ' + MAXTOK + ' トークンまで）</div>' : '') + '</div>';
+  });
+  $('out').innerHTML = h || '<div class="help" style="padding:14px 0">モデルを読み込むと、ここに結果が出ます。</div>';
+  $('out').querySelectorAll('.res[data-k]').forEach(el => el.onclick = () => { sel = +el.dataset.k; selTok = -1; render(); });
+  $('out').querySelectorAll('.tk').forEach(el => el.onclick = e => { e.stopPropagation(); sel = +el.dataset.k; selTok = +el.dataset.m; render(); });
+  renderDetail(); renderCalc();
+}
+
+function renderDetail() {
+  const d = $('detail'), r = results[sel];
+  if (!r || !r.ppl || selTok < 0) { d.style.display = 'none'; return; }
+  const g = r.groups[selTok], before = r.groups.slice(0, selTok).map(x => x.text).join('');
+  const hit = g.top.findIndex(x => x.t === g.first);
+  let h = '<h4>この位置でモデルが立てた予想（次に来る語の確率・上位5つ）</h4>' +
+    '<div class="ctx">' + (before ? esc(vis(before)) : '<span class="skip">（文のはじめ）</span>') + '<u>' + esc(vis(g.text)) + '</u></div>' +
+    '<div class="help" style="margin:0 0 6px">下線の語が実際に来た語です。確率 ' + (g.p < 0.001 ? g.p.toExponential(1) : (g.p * 100).toFixed(g.p < 0.1 ? 2 : 1) + '%') + '（びっくり度 ' + g.bits.toFixed(2) + ' ビット）' + (g.b - g.a > 1 ? '。1文字が複数トークンなので、予想は最初のトークンのものです' : '') + '</div>';
+  g.top.forEach((x, k) => {
+    h += '<div class="pr' + (k === hit ? ' hit' : '') + '"><span class="rk">' + (k + 1) + '位</span><span class="nm">' + esc(vis(x.t)) + '</span><span class="tr"><b style="width:' + Math.max(1, x.p * 100) + '%"></b></span><span class="pv">' + (x.p * 100).toFixed(1) + '%</span></div>';
+  });
+  h += hit >= 0 ? '<div class="help">実際の語は予想の ' + (hit + 1) + ' 位でした。</div>' : '<div class="help">実際の語（' + esc(vis(g.first)) + '）は上位5つに入らず、予想の <b>' + g.rank.toLocaleString() + ' 位</b>でした。</div>';
+  d.innerHTML = h; d.style.display = 'block';
+}
+
+function renderCalc() {
+  const r = results[sel];
+  if (!r || !r.ppl) { $('calc').innerHTML = '<div class="help">結果が出ると、選んだ文の内訳がここに出ます。</div>'; return; }
+  let h = '<div class="help">選んだ文：<b>' + esc(r.text) + '</b></div><div class="tbl"><table><tr><th>#</th><th>区切り</th><th>確率 p</th><th>びっくり度 −log₂p</th></tr>';
+  r.groups.forEach((g, k) => {
+    h += '<tr><td>' + (k + 1) + '</td><td class="l">' + esc(vis(g.text)) + '</td><td>' + (g.p < 0.001 ? g.p.toExponential(1) : (g.p * 100).toFixed(1) + '%') + '</td><td style="background:' + col(g.bits) + '">' + g.bits.toFixed(2) + '</td></tr>';
+  });
+  h += '</table></div><div class="formula">平均 ＝ ' + r.bits.toFixed(3) + ' ビット／トークン　→　PPL ＝ 2<sup>' + r.bits.toFixed(3) + '</sup> ＝ <b>' + fmtPPL(r.ppl) + '</b>（トークン数 ' + r.n + '）</div>';
+  $('calc').innerHTML = h;
+}
+</script>
+</body>
+</html>

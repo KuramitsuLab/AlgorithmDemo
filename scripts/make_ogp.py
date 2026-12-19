@@ -61,6 +61,8 @@ ADVANCE = {
              "$('loadBtn').textContent='読み込み済み ✓';"
              "embedAll().then(function(){selA=1;selB=2;renderAll();var e=document.querySelector('#map');"
              "document.title='Y='+Math.round(e.getBoundingClientRect().top+scrollY)});",
+    # qwen3ppl：モデルはネット経由なので、実測した値（Qwen3-0.6B q8）を差し込む
+    "qwen3ppl": "function G(a){return a.map(function(x,i){var p=Math.pow(2,-x[1]);return{a:i,b:i+1,text:x[0],bits:x[1],p:p,rank:12,first:x[0],top:[{t:'の',p:.23},{t:'大',p:.05},{t:'市',p:.04},{t:'は',p:.01},{t:' ',p:.01}]}})}function R(t,a,pp){var g=G(a),m=g.reduce(function(s,x){return s+x.bits},0)/g.length;return{text:t,n:g.length,groups:g,ppl:pp,bits:m}}results=[R('今日は天気がいいので、公園へ散歩に行きました。',[['今日は',16.7],['天',8.5],['気が',9.1],['いい',2.5],['ので',4.6],['、',1.1],['公園',11.7],['へ',4.5],['散',11.8],['歩',.2],['に行',4.3],['きました',3.3],['。',1.1]],69.3),R('今日は公園がいいので、天気へ散歩に行きました。',[['今日は',16.7],['公園',15.8],['が',7.3],['いい',7.8],['ので',4.7],['、',.2],['天',8.8],['気',.6],['へ',12.8],['散',20.4],['歩',4.4],['に行',7.2],['きました',8.6],['。',2.7]],350.4),R('あいうえおかきくけこさしすせそ',[['あ',19.4],['いう',20.6],['え',7.8],['おか',16.9],['き',7.9],['く',8.7],['け',9.7],['こ',10.5],['さ',10.2],['し',7],['す',7.7],['せ',11.9],['そ',8.7]],2505.7),R('はい、はい、はい、はい、はい、はい、はい、はい、',[['はい',14],['、',3],['はい',3],['、',.3],['はい',.2],['、',.1],['はい',.1],['、',.1],['はい',.1],['、',.1]],3.8)];sel=0;selTok=6;render();document.title='Y='+Math.round(document.querySelector('.scale').getBoundingClientRect().top+scrollY);",
     # WordNet 系（データ読み込み後に init() が走り終えた状態で実行される）
     "wn": "render('犬');",
     "wnlca": "go('口紅 鉛筆',true);",
@@ -68,8 +70,8 @@ ADVANCE = {
     "wnsunburst": "var id=W['犬'][0];selected=id;hl=new Set(pathOf(id));zoomTo(pathOf(id)[N[id].d-3],true);"
                   "document.getElementById('cv').style.width='600px';resize();",
 }
-ANCHOR_SEL = {"prop": "#s2", "cooc": ".grid", "embed": "#map", "hanoi": "#modeViz .layout", "wnlca": "#out .res", "wnsugoroku": "#out"}   # 既定は .layout / .stage 以外を基準にしたい教材
-MARGIN = {"cooc": 4, "eliza": 3, "embed": 128, "hanoi": -4, "wnsunburst": 4}   # 切り出し位置の余白（既定 12px）
+ANCHOR_SEL = {"prop": "#s2", "cooc": ".grid", "embed": "#map", "qwen3ppl": ".scale", "hanoi": "#modeViz .layout", "wnlca": "#out .res", "wnsugoroku": "#out"}   # 既定は .layout / .stage 以外を基準にしたい教材
+MARGIN = {"cooc": 4, "eliza": 3, "embed": 128, "qwen3ppl": 4, "hanoi": -4, "wnsunburst": 4}   # 切り出し位置の余白（既定 12px）
 EXTRA = {"sat": 80}   # 撮影ウィンドウを切り出しより高くする（最下端の右側が白く抜ける描画不具合の回避）
 ANCHOR_TOP = {"logic", "adder", "tm"}   # 再生ボタンが無い対話型：先頭から撮る
 
