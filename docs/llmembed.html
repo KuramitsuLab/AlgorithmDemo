@@ -81,9 +81,6 @@
   .mx td.me { outline:2px solid var(--red); outline-offset:-2px; }
 
   /* 地図 */
-  #mapcv { max-width:100%; height:auto; border-radius:10px; background:#f7f9fc; display:block; }
-  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12.5px; margin-top:8px; }
-  .legend span i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
   .note-btns{margin-left:auto;display:flex;gap:8px}
   .note-btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
   .note-btn.soon{opacity:.5;pointer-events:none}
@@ -93,6 +90,21 @@
   .llmnav a:hover { border-color:var(--accent); color:var(--accent); }
   .llmnav a[aria-current] { background:var(--accent); color:#fff; font-weight:600; }
   .llmnav .all { font-weight:700; color:var(--text); margin-right:4px; }
+  /* ④ 文脈 */
+  .lys button { padding:4px 10px; font-size:12.5px; margin-right:4px; }
+  .lys button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .cctx { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; }
+  .cc { border:2px solid var(--line); border-radius:12px; padding:8px 10px; background:#fff; display:flex; gap:10px; align-items:center; }
+  .cc canvas { width:72px; height:72px; image-rendering:pixelated; background:#f1f3f8; border-radius:4px; flex:none; }
+  .cc .tx { font-size:14px; line-height:1.55; }
+  .cc mark { background:#ffe9a8; border-radius:4px; padding:0 2px; font-weight:700; }
+  .sn { display:inline-block; font-size:11px; border-radius:999px; padding:0 8px; color:#fff; margin-top:3px; }
+  .s0 { background:#2f7fd9; } .s1 { background:#9b5de5; }
+  .cc.s0b { border-color:#2f7fd9; } .cc.s1b { border-color:#9b5de5; }
+  #csum table { border-collapse:collapse; font-size:13px; }
+  #csum td, #csum th { padding:4px 12px; border-bottom:1px solid var(--line); text-align:center; font-variant-numeric:tabular-nums; }
+  #csum tr.cur td { background:#fff3c4; font-weight:700; }
+  #csum tr.lyr { cursor:pointer; } #csum tr.lyr:hover td { background:#eef4fc; }
 </style>
 </head>
 <body>
@@ -147,30 +159,37 @@
   </div>
 
   <div class="step">
-    <h3><i>4</i>意味の近い語は近くに並ぶ？（2次元の地図）</h3>
-    <p class="lead">グループごとに語を並べ、1024 次元を主成分分析（PCA）で 2 次元に落としました。書き換えると作り直します（<code>グループ名|語 語 語</code>）。1トークンになる語だけが対象です。</p>
-    <textarea id="grp" spellcheck="false" style="height:118px"></textarea>
-    <div style="margin:8px 0"><button id="mapBtn" disabled>この語たちで地図を作る</button><span class="help" id="mapSt" style="margin-left:10px"></span></div>
-    <canvas id="mapcv" width="900" height="420"></canvas>
-    <div class="legend" id="legend"></div>
-    <div class="point" id="point4" style="display:none"></div>
+    <h3><i>4</i>同じ語でも、文脈で変わる？（層を進める）</h3>
+    <p class="lead">①〜③の表引きでは、同じ ID なら必ず同じベクトルでした。でもモデルは、このベクトルを Transformer の<b>28層</b>に通すうちに、まわりの語の影響を混ぜていきます。同じトークン（同じ ID）が入った4つの文で、その<b>同じ語の位置のベクトル</b>が層ごとにどう変わるかを見ます（事前に計算したデータなので、読み込み前でも動きます）。</p>
+    <div style="margin-bottom:8px"><span class="help">語：</span><select id="cgrp"></select>
+      <span class="help" style="margin-left:14px">どこまで進める？</span> <span id="clayers" class="lys"></span></div>
+    <div class="cctx" id="cctx"></div>
+    <div class="two" style="grid-template-columns:minmax(260px,330px) 1fr;margin-top:12px">
+      <div class="mx" id="cmx"></div>
+      <div id="csum"></div>
+    </div>
+    <div class="point" id="point4"></div>
   </div>
 
   <details class="more">
     <summary>しくみ（埋め込み表と、このページの仕組み）</summary>
     <p class="help" style="margin-top:0">
-      埋め込み表は<b>学習で作られたパラメータ</b>で、Qwen3-Embedding-0.6B では 151,669 行 × 1024 列（約3.1億個の数、BF16 で約311MB）です。トークナイザーが決めた ID の行を取り出すだけの<b>表引き</b>なので、<b>同じ ID なら、文脈が違っても必ず同じベクトル</b>です（①で同じ語をくり返すと、模様がまったく同じになります）。
-      「文脈に応じて意味が変わる」のは、この後の Transformer の層（28層）の仕事です。ここで見ているのは、層を通る前の、いちばん最初のベクトルです。
+      埋め込み表は<b>学習で作られたパラメータ</b>で、Qwen3-Embedding-0.6B では 151,669 行 × 1024 列（約1.55億個の数、BF16 で約311MB）です。トークナイザーが決めた ID の行を取り出すだけの<b>表引き</b>なので、<b>同じ ID なら、文脈が違っても必ず同じベクトル</b>です（①で同じ語をくり返すと、模様がまったく同じになります）。
+      「文脈に応じて意味が変わる」のは、この後の Transformer の層（28層）の仕事です。①〜③で見ているのは、層を通る前の、いちばん最初のベクトルです。④では、層を通ったあとのベクトルを見ます。
     </p>
     <p class="help">
       <b>表の取り出し方</b>：モデル全体（1.2GB）は読みません。<code>model.safetensors</code> のヘッダー（目次）から <code>embed_tokens.weight</code> の位置を調べ、HTTP の Range 指定で、必要な行（1行＝1024×2バイト＝2KB）だけを取り出しています。<br>
       重みは Hugging Face の <code>Qwen/Qwen3-Embedding-0.6B</code>、トークナイザーは <code>onnx-community/Qwen3-Embedding-0.6B-ONNX</code>（語彙は Qwen3 と共通）です。Embedding 用に追加学習されたモデルなので、ふつうの Qwen3 とは表の値が少し違います。
       Embedding 用のトークナイザーは、文の最後に特殊トークンを足しますが、このページでは外して表示しています。<br>
-      ベクトルは、1つの語の意味ではなく<b>「この ID の使われ方」の最初の手がかり</b>です。④のように意味の近さがうっすら現れますが、きれいに分かれるとは限りません。
+      ベクトルは、1つの語の意味ではなく<b>「この ID の使われ方」の最初の手がかり</b>です。③のように意味の近さがうっすら現れますが、きれいに分かれるとは限りません。
+    </p>
+    <p class="help">
+      <b>④のデータ</b>：<code>scripts/make_ctx_data.py</code> が <code>Qwen/Qwen3-Embedding-0.6B</code>（PyTorch・float32）に例文を通し、同じトークンの位置の隠れ状態（0層＝表引きそのもの、7・14・21・28層）を <code>docs/data/llmembed_ctx.js</code> に保存したものです（入力は用意した例文のみ）。色格子は長さを 1 にそろえた値（±0.15）、類似度は量子化前の値で計算しています。途中の層には一部の次元だけ極端に大きくなる性質があり、そのせいで類似度が全体に高めに出ます。最終層（28層）のほうが、意味の違いがはっきり出ます。文頭のトークンは「注意の逃げ場」になって極端な値になるため、対象の語は文頭に置いていません。
     </p>
   </details>
 </div>
 
+<script src="data/llmembed_ctx.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const TOK_MODEL = 'onnx-community/Qwen3-Embedding-0.6B-ONNX', LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
@@ -188,8 +207,6 @@ const NOTES = {
   en: '同じ語（the、sat、on）は、くり返しても同じ模様です。',
   cross: '「猫」と「cat」は別のトークンなので別のベクトルですが、③で見ると類似度は約 0.6 と近く、「cat」と「dog」（約 0.4）より近くなっています。言語をまたいで、意味が近いものが近づいています。',
 };
-const MAPDEF = '動物|cat dog horse bird fish cow\n果物|apple banana orange grape lemon\n国|Japan France China Germany Brazil\n数|one two three four five\n日本語の動物|猫 犬 馬 鳥 魚';
-const GCOL = ['#2f7fd9', '#9b5de5', '#14a39a', '#b5651d', '#e0559b', '#5d6b82'];
 let tok = null, V = null, ready = false, loading = false, E = null, preset = 'ja';
 let items = [], sel = -1, seq = 0;
 const rowCache = new Map();
@@ -329,68 +346,57 @@ function renderRest() {
   p3.textContent = same ? '同じ ID（同じトークン）は類似度がちょうど 1.00 になります。' : '最も近いのは「' + vis(items[sims[0].k].txt) + '」（' + sims[0].s.toFixed(2) + '）。ほとんどの組は 0 に近く、「どれも同じくらい似ている」わけではないことがわかります。';
 }
 
-// ---- ④ PCA 地図
-function pca2(X) {
-  const n = X.length, D = X[0].length, mean = new Float32Array(D);
-  X.forEach(x => { for (let i = 0; i < D; i++) mean[i] += x[i] / n; });
-  const C = X.map(x => Float32Array.from(x, (v, i) => v - mean[i]));
-  const G = C.map(a => C.map(b => dot(a, b)));   // n×n のグラム行列
-  const out = [], vals = [];
-  for (let c = 0; c < 2; c++) {
-    let u = Array.from({ length: n }, (_, i) => Math.sin(i * 7.31 + c * 3.7) + 0.1);
-    let lam = 0;
-    for (let it = 0; it < 200; it++) {
-      const w = G.map(r => r.reduce((s, g, j) => s + g * u[j], 0));
-      lam = Math.sqrt(w.reduce((s, x) => s + x * x, 0)) || 1; u = w.map(x => x / lam);
-    }
-    out.push(u.map(x => x * Math.sqrt(lam))); vals.push(lam);
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) G[i][j] -= lam * u[i] * u[j];
-  }
-  let tot = 0; for (let i = 0; i < n; i++) tot += dot(C[i], C[i]);
-  return { x: out[0], y: out[1], var: vals.map(v => v / tot) };
+// ---- ④ 文脈でベクトルが変わる（事前計算データ）
+let cg = 0, cl = 0;
+function ctxVec(g, i, l) {   // int8 → float（長さ1に正規化した値）
+  const n = g.sentences.length, L = CTX.layers.length;
+  if (!g._raw) g._raw = Uint8Array.from(atob(g.V), c => c.charCodeAt(0));
+  const o = (i * L + l) * 1024, v = new Float32Array(1024);
+  for (let k = 0; k < 1024; k++) { const q = g._raw[o + k]; v[k] = (q > 127 ? q - 256 : q) / 127 * CTX.scale; }
+  return v;
 }
-async function buildMap() {
-  if (!ready) return; $('mapBtn').disabled = true;
-  const groups = $('grp').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const k = l.indexOf('|'); return k > 0 ? { g: l.slice(0, k).trim(), ws: l.slice(k + 1).trim().split(/\s+/).filter(Boolean) } : null; }).filter(Boolean).slice(0, 6);
-  const pts = [], skipped = [];
-  for (const [gi, g] of groups.entries()) for (const w of g.ws.slice(0, 12)) {
-    const cands = /^[A-Za-z]+$/.test(w) ? [' ' + w, w] : [w];
-    let hit = null; for (const c of cands) { const tk = tokenize(c); if (tk.length === 1) { hit = tk[0]; break; } }
-    if (hit) pts.push({ w, gi, id: hit.id }); else skipped.push(w);
-  }
-  try {
-    $('mapSt').textContent = 'ベクトルを取得中…';
-    await getRows(pts.map(p => p.id), (d, n) => { $('mapSt').textContent = 'ベクトルを取得中… ' + d + ' / ' + n; });
-  } catch (e) { $('mapSt').textContent = '取得に失敗：' + (e.message || e); $('mapBtn').disabled = false; return; }
-  pts.forEach(p => p.v = rowCache.get(p.id));
-  $('mapBtn').disabled = false;
-  if (pts.length < 4) { $('mapSt').textContent = '4語以上（1トークンになる語）が必要です。'; return; }
-  $('mapSt').textContent = pts.length + '語' + (skipped.length ? '（複数トークンのため除外：' + skipped.join('、') + '）' : '');
-  const P = pca2(pts.map(p => p.v)); pts.forEach((p, i) => { p.x = P.x[i]; p.y = P.y[i]; });
-  drawMap(pts, groups, P.var);
+const senseIdx = g => { const u = [...new Set(g.sentences.map(x => x.sense))]; return g.sentences.map(x => u.indexOf(x.sense)); };
+function pairAvg(g, l, same) {
+  const si = senseIdx(g), n = si.length; let t = 0, c = 0;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if ((si[i] === si[j]) === same) { t += g.cos[l][i][j]; c++; }
+  return t / c;
 }
-function drawMap(pts, groups, va) {
-  const cv = $('mapcv'), c = cv.getContext('2d'), W = cv.width, H = cv.height, m = 40;
-  c.clearRect(0, 0, W, H);
-  const xs = pts.map(p => p.x), ys = pts.map(p => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const sx = x => m + (x - x0) / (x1 - x0 || 1) * (W - 2 * m - 40), sy = y => H - m - (y - y0) / (y1 - y0 || 1) * (H - 2 * m);
-  c.strokeStyle = '#e1e6f0'; c.lineWidth = 1; c.strokeRect(m - 14, m - 14, W - 2 * m + 14 - 26, H - 2 * m + 28);
-  c.font = '15px -apple-system,"Hiragino Sans",sans-serif'; c.textBaseline = 'middle';
-  const dots = pts.map(p => [sx(p.x), sy(p.y)]), placed = [];
-  const hit = (x, y, w) => placed.some(r => x < r[0] + r[2] && x + w > r[0] && y - 7 < r[1] + 7 && y + 7 > r[1] - 7) || dots.some(d => d[0] > x - 6 && d[0] < x + w + 6 && Math.abs(d[1] - y) < 12);
-  pts.forEach(p => {
-    const X = sx(p.x), Y = sy(p.y), col = GCOL[p.gi % GCOL.length], w = c.measureText(p.w).width;
-    c.fillStyle = col; c.beginPath(); c.arc(X, Y, 6, 0, 7); c.fill();
-    const cand = [[10, 0], [-10 - w, 0], [-w / 2, -16], [-w / 2, 16], [10, -15], [10, 15], [-10 - w, -15], [-10 - w, 15], [10, 30], [-10 - w, 30], [10, -30], [-10 - w, -30]];
-    let pick = cand.find(o => !hit(X + o[0], Y + o[1], w)) || cand[0];
-    const tx = X + pick[0], ty = Y + pick[1];
-    placed.push([tx, ty, w]); c.fillStyle = '#1a2030'; c.fillText(p.w, tx, ty);
+function renderCtx() {
+  const g = CTX.groups[cg], si = senseIdx(g), n = g.sentences.length, LS = CTX.layers;
+  $('clayers').innerHTML = LS.map((L, k) => '<button data-k="' + k + '" class="' + (k === cl ? 'on' : '') + '">' + (L === 0 ? '0層（表引き）' : L === LS[LS.length - 1] ? L + '層（最終）' : L + '層') + '</button>').join('');
+  $('clayers').querySelectorAll('button').forEach(b => b.onclick = () => { cl = +b.dataset.k; renderCtx(); });
+  const box = $('cctx'); box.innerHTML = '';
+  g.sentences.forEach((x, i) => {
+    const d = document.createElement('div'); d.className = 'cc s' + si[i] + 'b';
+    const html = x.tokens.map((t, k) => k === x.pos ? esc(t.match(/^\s*/)[0]) + '<mark>' + esc(t.trim()) + '</mark>' : esc(t)).join('');
+    d.innerHTML = '<canvas width="32" height="32"></canvas><div class="tx">' + html + '<br><span class="sn s' + si[i] + '">' + esc(x.sense) + '</span> <span class="help">ID ' + g.tokenId + '</span></div>';
+    paint(d.querySelector('canvas'), ctxVec(g, i, cl));
+    box.appendChild(d);
   });
-  c.fillStyle = '#5d6b82'; c.font = '12px sans-serif'; c.textBaseline = 'alphabetic';
-  c.fillText('第1主成分（' + (va[0] * 100).toFixed(0) + '%）→', W - 190, H - 8); c.save(); c.translate(14, 160); c.rotate(-Math.PI / 2); c.fillText('第2主成分（' + (va[1] * 100).toFixed(0) + '%）→', 0, 0); c.restore();
-  $('legend').innerHTML = groups.map((g, i) => '<span><i style="background:' + GCOL[i % GCOL.length] + '"></i>' + esc(g.g) + '</span>').join('');
-  const p4 = $('point4'); p4.style.display = 'block';
-  p4.textContent = ($('grp').value === MAPDEF ? '英語の動物と日本語の動物（猫・犬…）が近くに集まっているのが見えます。' : '') + '2つの軸で説明できるのは全体の ' + ((va[0] + va[1]) * 100).toFixed(0) + '% だけです。2次元に潰した図なので、離れて見える語が本当に遠いとは限りません。';
+  const lab = i => '<span class="sn s' + si[i] + '">' + (i + 1) + '</span>';
+  let h = '<table><tr><th></th>' + g.sentences.map((x, i) => '<th>' + lab(i) + '</th>').join('') + '</tr>';
+  for (let i = 0; i < n; i++) {
+    h += '<tr><th>' + lab(i) + '</th>';
+    for (let j = 0; j < n; j++) {
+      const s = g.cos[cl][i][j], k = Math.max(0, Math.min(1, s));
+      h += '<td style="background:rgb(' + Math.round(255 - k * (255 - 47)) + ',' + Math.round(255 - k * (255 - 127)) + ',' + Math.round(255 - k * (255 - 217)) + ');' + (k > 0.6 ? 'color:#fff' : '') + '">' + s.toFixed(2) + '</td>';
+    }
+    h += '</tr>';
+  }
+  $('cmx').innerHTML = h + '</table><div class="help" style="margin-top:4px">文どうしの、その語の位置のベクトルのコサイン類似度（' + LS[cl] + '層）</div>';
+  let t = '<table><tr><th>層</th><th>同じ意味の組</th><th>ちがう意味の組</th></tr>';
+  LS.forEach((L, k) => { t += '<tr class="lyr' + (k === cl ? ' cur' : '') + '" data-k="' + k + '"><td>' + L + '</td><td>' + pairAvg(g, k, true).toFixed(2) + '</td><td>' + pairAvg(g, k, false).toFixed(2) + '</td></tr>'; });
+  $('csum').innerHTML = '<div class="help" style="margin-bottom:4px">類似度の平均（行をクリックでその層へ）</div>' + t + '</table>';
+  $('csum').querySelectorAll('tr.lyr').forEach(r => r.onclick = () => { cl = +r.dataset.k; renderCtx(); });
+  const a = pairAvg(g, cl, true), b = pairAvg(g, cl, false);
+  $('point4').textContent = LS[cl] === 0
+    ? '0層は表引きそのもの。同じ ID なので、4つとも類似度はちょうど 1.00 で、色格子もまったく同じです。層を進めてみてください。'
+    : LS[cl] + '層：同じ意味の組は平均 ' + a.toFixed(2) + '、ちがう意味の組は平均 ' + b.toFixed(2) + '。同じ ID から出発したのに、まわりの語を取り込んで、文ごとに別のベクトルになっています。' + (cl < LS.length - 1 ? '最終層まで進めると、意味による違いがはっきり出ます。' : '意味が同じ文どうしは近く、ちがう意味とは離れています。');
+}
+function initCtx() {
+  $('cgrp').innerHTML = CTX.groups.map((g, i) => '<option value="' + i + '">' + esc(g.label) + '</option>').join('');
+  $('cgrp').onchange = () => { cg = +$('cgrp').value; renderCtx(); };
+  renderCtx();
 }
 
 // ---- 操作
@@ -401,9 +407,8 @@ function setPreset(k) {
 $('sample').onchange = () => { if ($('sample').value !== 'custom') setPreset($('sample').value); else $('point1').style.display = 'none'; };
 let timer = 0;
 $('txt').addEventListener('input', () => { $('sample').value = 'custom'; $('point1').style.display = 'none'; clearTimeout(timer); timer = setTimeout(() => { sel = -1; run(); }, 400); });
-$('txt').value = PRESETS.ja; $('grp').value = MAPDEF;
-$('mapBtn').onclick = () => buildMap();
-$('loadBtn').onclick = () => loadAll();
+$('txt').value = PRESETS.ja; $('loadBtn').onclick = () => loadAll();
+initCtx();
 
 async function loadAll() {
   if (loading || ready) return; loading = true; $('loadBtn').disabled = true;
@@ -417,8 +422,8 @@ async function loadAll() {
     V = tok.model.vocab;
     st('埋め込み表の目次を読み込み中…');
     await loadHeader();
-    ready = true; $('loadBtn').textContent = '読み込み済み ✓'; $('mapBtn').disabled = false;
-    setPreset(preset); buildMap();
+    ready = true; $('loadBtn').textContent = '読み込み済み ✓'
+    setPreset(preset);
   } catch (e) {
     ready = false; $('loadBtn').disabled = false; st('読み込みに失敗：' + (e.message || e) + '（ネット接続を確認してください）');
   }
