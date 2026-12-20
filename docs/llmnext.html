@@ -74,6 +74,7 @@
   .cand .tr { background:var(--panel2); height:16px; border-radius:8px; position:relative; }
   .cand .tr b { position:absolute; left:0; top:0; bottom:0; border-radius:8px; background:var(--accent); }
   .cand .pv { text-align:right; font-variant-numeric:tabular-nums; font-size:14px; }
+  .cand.off { opacity:.4; }
   .cand.other { cursor:default; color:var(--muted); }
   .cand.other:hover { background:none; border-color:transparent; }
   .cover { height:12px; border-radius:6px; background:#c9d2e3; overflow:hidden; }
@@ -140,20 +141,21 @@
     <details class="opt"><summary>詳細設定</summary>
       <div class="row"><label for="temp">温度（ばらつき）</label><input type="range" id="temp" min="0.2" max="2" step="0.1" value="1"><output id="tempV">1.0</output><span class="help">小さいと上位に集中、大きいと平らになる</span></div>
       <div class="row"><label for="topn">表示する候補の数</label><input type="range" id="topn" min="5" max="20" step="1" value="10"><output id="topnV">10</output></div>
-      <div class="row"><label for="topp">くじ引きの範囲（top-p）</label><input type="range" id="topp" min="0.5" max="1" step="0.05" value="0.9"><output id="toppV">0.90</output><span class="help">確率の高い順に、合計がこの値になるまでの語だけから引く</span></div>
+      <div class="row"><label for="topk">くじ引きの範囲（top-k）</label><input type="range" id="topk" min="1" max="101" step="1" value="101"><output id="topkV">なし</output><span class="help">確率の高い順に、上位この個数の語だけから引く（右端＝制限なし）</span></div>
+      <div class="row"><label for="topp">くじ引きの範囲（top-p）</label><input type="range" id="topp" min="0.5" max="1" step="0.05" value="0.9"><output id="toppV">0.90</output><span class="help">確率の高い順に、合計がこの値になるまでの語だけから引く（top-k と両方に入る語から引く）</span></div>
     </details>
     <div class="point" id="point" style="display:none"></div>
   </div>
 
   <details class="more">
-    <summary>しくみ（確率の出し方・貪欲とくじ引き・温度）</summary>
+    <summary>しくみ（確率の出し方・貪欲とくじ引き・温度・top-k・top-p）</summary>
     <p class="help" style="margin-top:0">
       モデルは文を読み終えた位置で、語彙の全トークン（約15万個）に点数（ロジット）をつけます。これを <b>softmax</b>（<code>p ∝ exp(点数 ÷ 温度)</code>）で、足して1になる確率に直したものが、棒グラフの数字です。
       「その他」は、表示していない残りの語の確率の合計です。
     </p>
     <p class="help">
       <b>貪欲</b>は毎回いちばん確率の高い語を選びます。いつも同じ文になり、同じ言い回しを<b>くり返す</b>ことがよくあります（「雪がとけると、」から貪欲に進めてみてください）。
-      <b>くじ引き</b>は、確率に比例して選びます。毎回ちがう文になりますが、確率が低い語を引くと流れが変わります。<b>温度</b>を下げると貪欲に近づき、上げると珍しい語も出やすくなります。<b>top-p</b>は、あまりにも確率の低い語を最初から外すためのものです。
+      <b>くじ引き</b>は、確率に比例して選びます。毎回ちがう文になりますが、確率が低い語を引くと流れが変わります。<b>温度</b>を下げると貪欲に近づき、上げると珍しい語も出やすくなります。<b>top-k</b>は「上位 k 個だけから引く」、<b>top-p</b>は「確率の高い順に足して p に達するまでの語だけから引く」方法で、どちらも、あまりにも確率の低い語を最初から外すためのものです。top-k は確率が平らでも k 個で打ち切り、top-p は確率が集中していれば少ない個数で、平らなら多くの個数で打ち切ります（詳細設定で試せます。範囲の外の候補は棒グラフで薄くなります）。
       選んだ語の確率を<b>すべて掛けた</b>ものが、この文章をモデルが生み出す確率で、平均した「びっくり度」から求めたのが<a href="llmppl.html">パープレキシティ</a>です。
     </p>
     <p class="help">
@@ -272,6 +274,12 @@ function topIds(p, k) {
 }
 const curStep = () => steps[path.length];
 const temp = () => +$('temp').value;
+const topK = () => +$('topk').value > 100 ? Infinity : +$('topk').value;
+// くじ引きの範囲（top-k・top-p）の外にある候補（薄く表示する）
+function outOfRange(list) {
+  const K = topK(), lim = +$('topp').value; let cum = 0;
+  return list.map((c, k) => { const o = k >= K || cum >= lim; cum += c.p; return o; });
+}
 function candList() {   // 差し替え可能：表示する候補 [{id, t, p}] と「その他」
   const p = probsOf(curStep().logits, temp()), ids = topIds(p, +$('topn').value);
   const list = ids.map(id => ({ id, t: dec1(id), p: p[id] }));
@@ -297,12 +305,12 @@ async function choose(id, p) {
   catch (e) { path.pop(); st('エラー：' + (e.message || e)); }
   busy = false; setBtns(); render();
 }
-function draw() {   // 確率に比例した「くじ引き」（top-p の範囲内）
+function draw() {   // 確率に比例した「くじ引き」（top-k と top-p の範囲内）
   const p = probsOf(curStep().logits, temp()), ids = [];
   for (let i = 0; i < SPECIAL_FROM; i++) if (p[i] > 1e-7) ids.push(i);
   ids.sort((a, b) => p[b] - p[a]);
-  const lim = +$('topp').value; let cum = 0, cut = ids.length;
-  for (let k = 0; k < ids.length; k++) { cum += p[ids[k]]; if (cum >= lim) { cut = k + 1; break; } }
+  const lim = +$('topp').value; let cum = 0, cut = Math.min(ids.length, topK());
+  for (let k = 0; k < cut; k++) { cum += p[ids[k]]; if (cum >= lim) { cut = k + 1; break; } }
   const use = ids.slice(0, cut); let r = Math.random() * use.reduce((s, i) => s + p[i], 0);
   for (const i of use) { r -= p[i]; if (r <= 0) return { id: i, p: p[i] }; }
   return { id: use[use.length - 1], p: p[use[use.length - 1]] };
@@ -323,9 +331,9 @@ function render() {
   const bits = path.reduce((s, x) => s - Math.log2(x.p), 0), n = path.length;
   $('stats').innerHTML = n ? '<div><b>' + n + '</b>語を選んだ</div><div><b>' + bits.toFixed(1) + '</b>びっくり度の合計（ビット）</div><div><b>1／' + (bits < 40 ? Math.round(Math.pow(2, bits)).toLocaleString() : '2^' + bits.toFixed(0)) + '</b>この続きになる確率</div><div><b>' + Math.pow(2, bits / n).toFixed(1) + '</b>パープレキシティ</div>' : '';
   $('picks').innerHTML = path.map(x => '<span>' + esc(vis(x.t)) + '<b>' + pct(x.p) + '</b></span>').join('');
-  const { list, other } = candList(), mx = Math.max(...list.map(c => c.p), 1e-9), shown = 1 - other;
+  const { list, other } = candList(), off = outOfRange(list), mx = Math.max(...list.map(c => c.p), 1e-9), shown = 1 - other;
   $('cands').innerHTML = '<div class="cover" title="棒グラフに表示した候補の合計と、残り全部"><span style="width:' + (shown * 100) + '%"></span></div><div class="help" style="margin:2px 0 8px">全体の確率のうち、表示した候補が <b>' + pct(shown) + '</b>、その他が ' + pct(other) + '（下の棒は、いちばん上の候補を 100% とした長さ）</div>' + list.map((c, k) =>
-    '<div class="cand" data-i="' + k + '"><span class="rk">' + (k + 1) + '</span><span class="nm">' + esc(vis(c.t)) + '</span><span class="tr"><b style="width:' + Math.max(0.5, c.p / mx * 100) + '%"></b></span><span class="pv">' + pct(c.p) + '</span></div>').join('') +
+    '<div class="cand' + (off[k] ? ' off' : '') + '" data-i="' + k + '"><span class="rk">' + (k + 1) + '</span><span class="nm">' + esc(vis(c.t)) + '</span><span class="tr"><b style="width:' + Math.max(0.5, c.p / mx * 100) + '%"></b></span><span class="pv">' + pct(c.p) + '</span></div>').join('') +
     '<div class="cand other"><span class="rk"></span><span class="nm">その他（残り全部）</span><span class="tr"></span><span class="pv">' + pct(other) + '</span></div>';
   $('cands').querySelectorAll('.cand[data-i]').forEach(el => el.onclick = () => { const c = list[+el.dataset.i]; choose(c.id, c.p); });
   $('undoBtn').disabled = busy || !path.length;
@@ -339,8 +347,8 @@ $('undoBtn').onclick = () => { if (busy || !path.length) return; path.pop(); ste
 $('greedyBtn').onclick = () => { const c = greedy(); choose(c.id, c.p); };
 $('drawBtn').onclick = () => { const c = draw(); choose(c.id, c.p); };
 $('draw5Btn').onclick = async () => { for (let k = 0; k < 5; k++) { const c = draw(); await choose(c.id, c.p); } };
-['temp', 'topn', 'topp'].forEach(id => $(id).addEventListener('input', () => {
-  $(id + 'V').textContent = id === 'topn' ? $(id).value : (+$(id).value).toFixed(id === 'temp' ? 1 : 2); if (steps.length) render();
+['temp', 'topn', 'topk', 'topp'].forEach(id => $(id).addEventListener('input', () => {
+  $(id + 'V').textContent = id === 'topk' ? (+$(id).value > 100 ? 'なし' : $(id).value) : id === 'topn' ? $(id).value : (+$(id).value).toFixed(id === 'temp' ? 1 : 2); if (steps.length) render();
 }));
 function setSample(k) {
   $('sample').value = k; $('prompt').value = PROMPTS[k];
