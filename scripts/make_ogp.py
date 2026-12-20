@@ -25,7 +25,7 @@ def fr(f):  # frames[] の f 割の位置へ
 # 教材ごとの「少し進めた状態」にする JS。anchor を 0 にすると切り出さず先頭から撮る。
 ADVANCE = {
     "sort": fr(0.45), "maze": fr(0.5), "bpe": fr(0.1), "sieve": fr(0.35),
-    "beam": fr(0.5), "grad": fr(0.4), "jug": fr(0.4), "markov": fr(0.3),
+    "beam": fr(0.5), "grad": fr(0.4), "jug": fr(0.4), "markov": fr(0.3), "ngram": "stop();goTo(14);",
     "mnist": fr(0.5), "nw": fr(0.5), "nw2": fr(0.5), "recommend": fr(0.5),
     "euclid": "document.querySelector('button[data-v=rect]').click();stop();goTo(2);",
     "bucket": "[2,6,2,6,3,6].forEach(apply);",
