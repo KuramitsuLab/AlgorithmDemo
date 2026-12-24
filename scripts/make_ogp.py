@@ -74,7 +74,7 @@ ADVANCE = {
     # llmattn：データは docs/data/llmattn.js（事前計算済み）。吹き出しだけ消して、既定の見どころ（第21層・ヘッド14）を撮る
     "llmattn": "document.getElementById('tipOk').click();document.title='Y='+Math.round(document.querySelector('.step:nth-child(2)').getBoundingClientRect().top+scrollY);",
     # detectppl：モデルは取得しない。サンプル「Qwen3 が書いた作文」の実測値（分布の形は近似）を差し込む
-    "detectppl": "var _r=7;function R(){_r=(_r*16807)%2147483647;return _r/2147483647}var N=167,lp=-Math.log(6.24)*N,mu=lp-4.49*28.5,sims=new Float64Array(1000).map(function(){return mu+28.5*Math.sqrt(-2*Math.log(R()))*Math.cos(6.2832*R())});last={N:N,ppl:6.24,curv:4.49,burst:0.21,nsent:5,lp:lp,sims:sims,groups:[],cut:false};$('oBurst').checked=false;render();document.title='Y='+Math.round(document.getElementById('result').getBoundingClientRect().top+scrollY);",
+    "detectppl": "var _r=7;function R(){_r=(_r*16807)%2147483647;return _r/2147483647}var N=167,lp=-Math.log(6.24)*N,mu=lp-4.49*28.5,sims=new Float64Array(1000).map(function(){return mu+28.5*Math.sqrt(-2*Math.log(R()))*Math.cos(6.2832*R())});last={N:N,ppl:6.24,curv:4.49,burst:0.21,nsent:5,lp:lp,sims:sims,groups:[],cut:false};$('oBurst').checked=false;$('oCurve').checked=true;render();document.title='Y='+Math.round(document.getElementById('result').getBoundingClientRect().top+scrollY);",
     # WordNet 系（データ読み込み後に init() が走り終えた状態で実行される）
     "wn": "render('犬');",
     "wnlca": "go('口紅 鉛筆',true);",
