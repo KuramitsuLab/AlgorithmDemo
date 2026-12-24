@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI作文の検出 — PPL・バースト性・確率曲線で調べてみる</title>
+<meta name="description" content="AI作文の検出 — PPL・バースト性・確率曲線で調べてみる">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI作文の検出">
+<meta property="og:description" content="PPL・バースト性・確率曲線で調べてみる">
+<meta property="og:url" content="https://kuramitsulab.github.io/AlgorithmDemo/detectppl.html">
+<meta property="og:image" content="https://kuramitsulab.github.io/AlgorithmDemo/img/detectppl.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef1f7; --line:#d6dce8; --text:#1a2030; --muted:#5d6b82; --accent:#2f7fd9; --compare:#ffd24a; --red:#ff6b6b; --green:#4ade80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Yu Gothic",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--panel); display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; } header .sub { color:var(--muted); font-size:13px; }
+  .llmnav { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 24px; background:var(--panel2); border-bottom:1px solid var(--line); font-size:12.5px; }
+  .llmnav a { color:var(--muted); text-decoration:none; padding:3px 10px; border-radius:999px; border:1px solid transparent; }
+  .llmnav a:hover { border-color:var(--accent); color:var(--accent); }
+  .llmnav .all { font-weight:700; color:var(--text); margin-right:4px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px 24px 60px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:16px; min-width:0; }
+  .card h3 { margin:0 0 8px; font-size:14.5px; }
+  .warn { background:#fff8e1; border-left:3px solid var(--compare); border-radius:6px; padding:8px 12px; font-size:13px; margin-bottom:16px; }
+  textarea { width:100%; height:170px; font:14px/1.7 inherit; font-family:inherit; resize:vertical; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  select, button { font-family:inherit; font-size:13.5px; }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 14px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; font-size:15px; padding:10px 20px; }
+  .row { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-top:10px; font-size:13.5px; }
+  .help { font-size:12.5px; color:var(--muted); }
+  .verdict { font-size:19px; font-weight:700; margin:0 0 4px; }
+  .metric { border-top:1px solid var(--line); padding:12px 0 4px; }
+  .metric .top { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .metric .val { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .badge { font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; background:var(--panel2); color:var(--muted); }
+  .badge.ai { background:#f1e4fd; color:#6b21a8; } .badge.human { background:#e3f0fc; color:#17548f; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-size:11.5px; fill:var(--muted); }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin:6px 0; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
+  #toks { font-size:15px; line-height:2.1; white-space:pre-wrap; word-break:break-all; }
+  #toks span { border-radius:4px; padding:2px 0; }
+  details.more { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; font-size:13px; }
+  details.more summary { cursor:pointer; color:var(--muted); font-weight:600; }
+  table { border-collapse:collapse; font-size:12.5px; margin:6px 0; }
+  th, td { border:1px solid var(--line); padding:3px 9px; text-align:right; } th { background:var(--panel2); } td.l { text-align:left; }
+  .tbl { overflow-x:auto; }
+  .formula { background:var(--panel2); border-radius:8px; padding:8px 12px; margin:6px 0; }
+</style>
+</head>
+<body>
+<header><h1>AI作文の検出</h1><span class="sub">「AIが書いた文章」は、数値で見抜けるのか？</span></header>
+<nav class="llmnav"><a class="all" href="https://note.com/kkuramitsu/n/n2333ec628c21" target="_blank" rel="noopener">LLM 教材（一覧）</a><a href="llmchat.html">小さな言語モデルとの会話</a><a href="llmtoken.html">トークナイザー</a><a href="llmembed.html">トークンの埋め込み</a><a href="llmnext.html">次の語の予測</a><a href="llmppl.html">パープレキシティ</a></nav>
+<div class="wrap">
+  <div class="warn"><b>これは検出の考え方を学ぶデモです。結果を、誰かが AI を使った証拠にしないでください。</b>人が書いた文を AI と判定することも、その逆もよくあります。</div>
+
+  <div class="card">
+    <h3>調べる文章</h3>
+    <div style="margin-bottom:8px"><select id="sample"></select> <span class="help" id="src"></span></div>
+    <textarea id="txt" spellcheck="false" placeholder="作文の段落を貼り付けてください（3文以上、200字以上がおすすめ）"></textarea>
+    <div class="row">
+      <span>調べる指標：</span>
+      <label><input type="checkbox" id="oPpl" checked> PPL</label>
+      <label><input type="checkbox" id="oBurst" checked> バースト性</label>
+      <label><input type="checkbox" id="oCurve" checked> 確率曲線（Fast-DetectGPT）</label>
+    </div>
+    <div class="row">
+      <button id="loadBtn" class="primary">▶ AIモデルを読み込む</button>
+      <button id="goBtn" class="primary" disabled>分析する</button>
+      <span class="help" id="st">初回だけ約600MBを取得します（文章は外部に送られません）</span>
+    </div>
+  </div>
+
+  <div class="card" id="result" style="display:none">
+    <div class="verdict" id="verdict"></div>
+    <div class="help" id="vnote"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>人の文</span><span><i style="background:#c084fc"></i>Claude の文</span><span><i style="background:#14a39a"></i>Qwen3 自身の文</span><span><i style="background:var(--red)"></i>あなたの文章</span></div>
+    <div id="metrics"></div>
+  </div>
+
+  <div class="card" id="tokCard" style="display:none">
+    <h3>どこで「びっくり」した？</h3>
+    <div class="help">赤が濃いほど、モデルが予想していなかった語です。マウスを重ねると値が出ます。</div>
+    <div id="toks"></div>
+  </div>
+
+  <details class="more">
+    <summary>指標のしくみと、この判定の限界</summary>
+    <p><b>PPL（パープレキシティ）</b>：語ごとのびっくり度の平均を指数にした値。AI は「ありそうな語」を選びやすいので、低くなりがちです。ただし、ありふれた話題の人の文も低くなります。</p>
+    <p><b>バースト性</b>：文ごとの平均びっくり度のばらつき（標準偏差÷平均）。「人は文ごとのむらが大きい」と言われますが、下の実測では分けられませんでした。そのため総合判定には使いません。</p>
+    <p><b>確率曲線（Fast-DetectGPT）</b>：各位置でモデルが別の語を選んだ場合の文章をたくさん考え、実際の文章の「ありそうさ」がその中のどこにあるかを見ます。</p>
+    <div class="formula">d ＝（実際の対数確率の合計 − その期待値）÷ 標準偏差</div>
+    <p>モデル自身が書きそうな文は d が大きく、人の文は小さくなる傾向があります。もとの DetectGPT は文章の一部を別のモデルで書き換えて比べますが、ここでは1回の順伝播で計算できる改良版を使います（Bao ら, 2023）。図の分布は、1000 回くじを引いて作ります（各位置の文脈は実際の文章のままです）。d は文章が長いほど絶対値が大きくなりやすい点にも注意してください。</p>
+    <p><b>目安の決め方</b>：下の少数のサンプルから決めた値で、統計的な保証はありません。80 トークン未満は判定しません。別の AI、書き直した文、学生の作文などでは確かめていません。</p>
+    <div class="tbl" id="refTbl"></div>
+    <p class="help">モデル：<code>onnx-community/Qwen3-0.6B-ONNX</code>（Transformers.js）。同じ文章でも、GPU と CPU ではモデルの量子化が違うため値が大きく変わります（PPL は GPU のほうが半分ほど）。そのため目安も別にしています。長い文章は先頭の 400 トークンまで読みます。<br>
+    サンプル文の出典：夏目漱石『吾輩は猫である』（青空文庫）、日本語版ウィキペディアの各記事（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>、一部を抜粋）。</p>
+  </details>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const MODEL = 'onnx-community/Qwen3-0.6B-ONNX', LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+const MAXTOK = 400, MINTOK = 80, NSIM = 1000, LN2 = Math.LN2;
+// 実測サンプル（n=トークン数, ppl, d=Fast-DetectGPT, burst=バースト性）。量子化で値が大きく変わるので実行方式ごとに持つ
+const ALLREFS = [{"label":"human","name":"ウィキペディア「将棋」","wasm":{"n":170,"ppl":69.9,"d":-1.99,"burst":0.24},"webgpu":{"n":170,"ppl":47.7,"d":-0.86,"burst":0.19}},{"label":"human","name":"ウィキペディア「灯台」","wasm":{"n":127,"ppl":25.5,"d":-0.88,"burst":0.22},"webgpu":{"n":127,"ppl":13.5,"d":-1.15,"burst":0.24}},{"label":"human","name":"ウィキペディア「味噌」","wasm":{"n":128,"ppl":49.9,"d":0.96,"burst":null},"webgpu":{"n":128,"ppl":32.6,"d":-1.56,"burst":null}},{"label":"human","name":"ウィキペディア「自転車」","wasm":{"n":339,"ppl":52.3,"d":-1.29,"burst":0.27},"webgpu":{"n":339,"ppl":34.4,"d":-3.28,"burst":0.26}},{"label":"human","name":"ウィキペディア「万年筆」","wasm":{"n":338,"ppl":108.1,"d":-5.67,"burst":0.1},"webgpu":{"n":338,"ppl":65.2,"d":-5.35,"burst":0.12}},{"label":"human","name":"ウィキペディア「銭湯」","wasm":{"n":219,"ppl":109.3,"d":-3.63,"burst":0.18},"webgpu":{"n":219,"ppl":60.8,"d":-2.97,"burst":0.17}},{"label":"human","name":"ウィキペディア「盆栽」","wasm":{"n":195,"ppl":60.6,"d":-2.86,"burst":0.13},"webgpu":{"n":195,"ppl":44.9,"d":-3.95,"burst":0.18}},{"label":"human","name":"吾輩は猫である（抜粋1）","wasm":{"n":257,"ppl":271.5,"d":-3.85,"burst":0.18},"webgpu":{"n":257,"ppl":142.4,"d":-1.86,"burst":0.16}},{"label":"human","name":"吾輩は猫である（抜粋2）","wasm":{"n":260,"ppl":347.9,"d":-3.73,"burst":0.06},"webgpu":{"n":260,"ppl":221.6,"d":-2.57,"burst":0.08}},{"label":"human","name":"吾輩は猫である（抜粋3）","wasm":{"n":254,"ppl":303.7,"d":-5.94,"burst":0.09},"webgpu":{"n":254,"ppl":161.8,"d":-4.06,"burst":0.11}},{"label":"human","name":"吾輩は猫である（抜粋4）","wasm":{"n":309,"ppl":295.6,"d":-5.71,"burst":0.09},"webgpu":{"n":309,"ppl":216,"d":-2.26,"burst":0.1}},{"label":"claude","name":"作文「読書」","wasm":{"n":123,"ppl":34.4,"d":-0.37,"burst":0.29},"webgpu":{"n":123,"ppl":17.5,"d":-0.22,"burst":0.21}},{"label":"claude","name":"作文「環境」","wasm":{"n":131,"ppl":18.5,"d":1.37,"burst":0.17},"webgpu":{"n":131,"ppl":9.2,"d":0.47,"burst":0.19}},{"label":"claude","name":"作文「部活」","wasm":{"n":151,"ppl":67,"d":0.21,"burst":0.18},"webgpu":{"n":151,"ppl":24.7,"d":-0.57,"burst":0.16}},{"label":"claude","name":"作文「AI」","wasm":{"n":117,"ppl":46.9,"d":-0.52,"burst":0.16},"webgpu":{"n":117,"ppl":30.1,"d":-1.23,"burst":0.16}},{"label":"claude","name":"作文「旅行」","wasm":{"n":143,"ppl":72.1,"d":-0.5,"burst":0.28},"webgpu":{"n":143,"ppl":36.3,"d":-0.53,"burst":0.29}},{"label":"qwen","name":"作文「将棋の魅力」","wasm":{"n":148,"ppl":21.5,"d":2.38,"burst":0.24},"webgpu":{"n":148,"ppl":9.6,"d":4.69,"burst":0.25}},{"label":"qwen","name":"作文「朝ごはんの大切さ」","wasm":{"n":93,"ppl":16.6,"d":1.93,"burst":0.19},"webgpu":{"n":93,"ppl":10.4,"d":2.64,"burst":0.25}},{"label":"qwen","name":"作文「文化祭の思い出」","wasm":{"n":188,"ppl":19.1,"d":1.58,"burst":0.15},"webgpu":{"n":188,"ppl":10,"d":4.55,"burst":0.16}},{"label":"qwen","name":"作文「地域の図書館」","wasm":{"n":167,"ppl":13.7,"d":3.3,"burst":0.28},"webgpu":{"n":167,"ppl":6.2,"d":4.49,"burst":0.21}},{"label":"qwen","name":"作文「スポーツをすること」","wasm":{"n":123,"ppl":20,"d":0.37,"burst":0.31},"webgpu":{"n":123,"ppl":9.4,"d":3.05,"burst":0.2}}];
+const TH = { webgpu: { pplAi: 12, pplHu: 40, dAi: 1.5, dHu: -1.5 }, wasm: { pplAi: 23, pplHu: 75, dAi: 1.5, dHu: -1.5 } };
+const DEVNAME = { webgpu: 'GPU（WebGPU・q4f16）', wasm: 'CPU（q8）' };
+let dev = 'webgpu', REFS = [], th = TH.webgpu;
+function useDevice(d) {
+  dev = d; th = TH[d]; REFS = ALLREFS.map(r => ({ label: r.label, name: r.name, ...r[d] }));
+  $('refTbl').innerHTML = '<div class="help">' + DEVNAME[d] + ' での実測値。目安：PPL は ' + th.pplAi + ' 未満で「AI寄り」、' + th.pplHu + ' 超で「人寄り」。d は ' + th.dAi + ' 以上で「AI寄り」、' + th.dHu + ' 以下で「人寄り」。</div>' +
+    '<table><tr><th>書き手</th><th>サンプル</th><th>トークン</th><th>PPL</th><th>バースト性</th><th>d</th></tr>' +
+    REFS.map(r => '<tr><td class="l">' + WHO[r.label] + '</td><td class="l">' + esc(r.name) + '</td><td>' + r.n + '</td><td>' + r.ppl + '</td><td>' + (r.burst ?? '—') + '</td><td>' + r.d + '</td></tr>').join('') + '</table>';
+}
+const PICKS = [{"title":"Qwen3 が書いた作文","text":"「地域の図書館」は、各地域で活発に利用されていて、人や観光客などさまざまな人々にとって重要な役割を果たしています。図書館は、読者や観光客が知識や情報を得るために必要な場所であり、地域の文化や歴史を共有する機関としても機能しています。また、国際的な視点からも、図書館は世界各地に分布し、世界中の人々に知的財産や権利として貢献しているのです。地域の図書館は、情報の流通と文化的な交流にもつながっています。このような意味での図書館は、地域の社会と経済の変化に大きく響く重要な力となっています。","src":"出典：Qwen3-0.6B が生成"},{"title":"Claude が書いた作文","text":"読書は、私たちの視野を広げてくれる大切な習慣です。本を通じて、自分では経験できない世界や、さまざまな人の考え方に触れることができます。また、文章を読むことで、語彙力や読解力も自然と身についていきます。忙しい毎日の中でも、少しの時間を見つけて本を開くことが大切です。たとえば、通学の電車の中や寝る前の十分間だけでも、続けることで大きな力になります。これからも、読書の習慣を大切にしていきたいと思います。","src":"出典：Claude が生成"},{"title":"人の文：夏目漱石","text":"一吾輩は猫である。名前はまだ無い。どこで生れたかとんと見当がつかぬ。何でも薄暗いじめじめした所でニャーニャー泣いていた事だけは記憶している。吾輩はここで始めて人間というものを見た。しかもあとで聞くとそれは書生という人間中で一番獰悪な種族であったそうだ。この書生というのは時々我々を捕えて煮て食うという話である。しかしその当時は何という考もなかったから別段恐しいとも思わなかった。ただ彼の掌に載せられてスーと持ち上げられた時何だかフワフワした感じがあったばかりである。掌の上で少し落ちついて書生の顔を見たのがいわゆる人間というものの見始であろう。この時妙なものだと思った感じが今でも残っている。第一毛をもって装飾されべきはずの顔がつるつるしてまるで薬缶だ。その後猫にもだいぶ逢ったがこんな片輪には一度も出会わした事がない。のみならず顔の真中があまりに突起している。","src":"出典：『吾輩は猫である』"},{"title":"人の文：ウィキペディア","text":"日本では江戸時代後半の発明家国友藤兵衛が「御懐中筆」の名で万年筆あるいは筆ペンのようなものを発明していた。近代的な万年筆が日本に入ってきたのは1884年で、横浜のバンダイン商会が輸入し、東京・日本橋の丸善などで販売された。当時は後半部分がほぼ英名の直訳である「針先泉筆」と呼ばれており、「萬年筆」と命名したのは、1884年に日本初の国産万年筆を模作した大野徳三郎と言われている。大元堂の田中富三郎が万年筆の日本での普及に努めた。しかし、「末永く使える」という意味で「万年筆」の訳語を与えたのは内田魯庵というのが通説である。公文書へのインクの使用が解禁された1908年（明治41年）以降、毛筆に代わって普及するようになった。そして国産化も進んだ。当初はペン先を輸入し、木地師の技術を受け継ぎ轆轤を扱える職人がペン軸を造って仕上げた。大正時代にかけて、今日のセーラー万年筆、プラチナ万年筆といった万年筆を含む筆記具メーカーが創業され、並木製作所（現・パイロットコーポレーション）は蒔絵を施した。","src":"出典：ウィキペディア「万年筆」CC BY-SA 4.0"}];
+const COL = { human: '#2f7fd9', claude: '#c084fc', qwen: '#14a39a' };
+const WHO = { human: '人', claude: 'Claude', qwen: 'Qwen3' };
+let TT = null, tok = null, model = null, BOS = 151643, busy = false, last = null;
+
+// 1回の順伝播の logits（[n,V] の平らな配列）から、検出指標の材料を作る
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function scorePositions(data, V, inp, S, toFloat) {
+  const n = inp.length, toks = [], sims = new Float64Array(S), rnd = mulberry32(1), u = new Float64Array(S), p = new Float64Array(V);
+  for (let i = 0; i < n - 1; i++) {
+    let row = data.subarray(i * V, (i + 1) * V); if (toFloat) row = toFloat(row);
+    const tgt = inp[i + 1];
+    let mx = -Infinity; for (let v = 0; v < V; v++) if (row[v] > mx) mx = row[v];
+    let sum = 0; for (let v = 0; v < V; v++) { p[v] = Math.exp(row[v] - mx); sum += p[v]; }
+    const lse = mx + Math.log(sum);
+    let m1 = 0, m2 = 0, rank = 1; const tv = row[tgt], top = [];
+    for (let v = 0; v < V; v++) {
+      const q = p[v] / sum, l = row[v] - lse; m1 += q * l; m2 += q * l * l;
+      const x = row[v]; if (x > tv) rank++;
+      if (top.length < 5 || x > top[top.length - 1][0]) {
+        let k = top.length; while (k > 0 && top[k - 1][0] < x) k--;
+        top.splice(k, 0, [x, v]); if (top.length > 5) top.pop();
+      }
+    }
+    // この位置の分布から S 回くじを引き、引いた語の対数確率を足し込む（先頭の語は数えない）
+    if (i > 0 && S) {
+      // 昇順の一様乱数を作り、累積分布を1回なぞるだけで S 個まとめて引く
+      let acc = 0; for (let s = 0; s < S; s++) { acc -= Math.log(1 - rnd()); u[s] = acc; }
+      acc -= Math.log(1 - rnd());
+      const order = new Int32Array(S); for (let s = 0; s < S; s++) order[s] = s;
+      for (let s = S - 1; s > 0; s--) { const j = (rnd() * (s + 1)) | 0, t = order[s]; order[s] = order[j]; order[j] = t; }
+      let v = 0, c = p[0] / sum;
+      for (let s = 0; s < S; s++) {
+        const r = u[s] / acc; while (c < r && v < V - 1) c += p[++v] / sum;
+        sims[order[s]] += row[v] - lse;
+      }
+    }
+    toks.push({ id: tgt, lp: tv - lse, mu: m1, v: Math.max(0, m2 - m1 * m1), rank, top: top.map(([x, v]) => ({ id: v, p: Math.exp(x - lse) })) });
+  }
+  return { toks, sims };
+}
+// 全体の指標（先頭の語は手がかりが無いので除く）
+function metrics(toks, sentOf) {
+  const t = toks.slice(1), N = t.length;
+  let lp = 0, mu = 0, v = 0; for (const x of t) { lp += x.lp; mu += x.mu; v += x.v; }
+  const ppl = Math.exp(-lp / N), curv = (lp - mu) / Math.sqrt(v);
+  const sent = [];
+  for (let i = 1; i < toks.length; i++) { const k = sentOf[i]; (sent[k] = sent[k] || { s: 0, n: 0 }); sent[k].s -= toks[i].lp / Math.LN2; sent[k].n++; }
+  const ss = sent.filter(x => x && x.n >= 3).map(x => x.s / x.n);
+  let burst = null;
+  if (ss.length >= 3) { const m = ss.reduce((a, b) => a + b, 0) / ss.length; burst = Math.sqrt(ss.reduce((a, b) => a + (b - m) ** 2, 0) / ss.length) / m; }
+  return { N, lp, mu, sd: Math.sqrt(v), ppl, curv, burst, nsent: ss.length };
+}
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function st(m) { $('st').textContent = m; }
+PICKS.forEach((p, i) => $('sample').add(new Option(p.title, i)));
+$('sample').add(new Option('自分の文章を入れる', -1));
+function pick() {
+  const p = PICKS[+$('sample').value];
+  $('txt').value = p ? p.text : ''; $('src').textContent = p ? p.src : '';
+}
+$('sample').onchange = () => { pick(); if (model && $('txt').value) run(); };
+$('txt').oninput = () => { $('sample').value = -1; $('src').textContent = ''; };
+pick();
+
+async function loadModel() {
+  if (model) return; $('loadBtn').disabled = true;
+  try {
+    st('ライブラリを読み込み中…');
+    TT = await import(LIB);
+    let device = 'wasm', dtype = 'q8';
+    try {
+      if (navigator.gpu) { const ad = await navigator.gpu.requestAdapter(); if (ad && ad.features.has('shader-f16')) { device = 'webgpu'; dtype = 'q4f16'; } }
+    } catch (e) { }
+    const files = {};
+    const progress = p => {
+      if (p.status === 'progress' && p.file) {
+        files[p.file] = [p.loaded || 0, p.total || 0];
+        let l = 0, t = 0; for (const v of Object.values(files)) { l += v[0]; t += v[1]; }
+        st('モデルを取得中… ' + (t ? Math.round(l / t * 100) : 0) + '%（' + Math.round(l / 1e6) + ' / ' + Math.round(t / 1e6) + ' MB）');
+      }
+    };
+    tok = await TT.AutoTokenizer.from_pretrained(MODEL);
+    const mk = () => TT.AutoModelForCausalLM.from_pretrained(MODEL, { device, dtype, progress_callback: progress });
+    try { model = await mk(); }
+    catch (e) { if (device !== 'webgpu') throw e; device = 'wasm'; dtype = 'q8'; model = await mk(); }
+    useDevice(device); $('loadBtn').textContent = '読み込み済み ✓'; $('goBtn').disabled = false;
+    st('準備完了（' + DEVNAME[device] + ' で実行）');
+    await run();
+  } catch (e) {
+    model = null; $('loadBtn').disabled = false; st('読み込みに失敗：' + (e.message || e) + '（ネット接続を確認してください）');
+  }
+}
+
+// 半精度が Uint16Array で返る場合に float へ直す
+function h2f(a) {
+  return Float32Array.from(a, h => {
+    const s = (h & 0x8000) ? -1 : 1, e = (h >> 10) & 0x1f, f = h & 0x3ff;
+    if (e === 0) return s * Math.pow(2, -14) * (f / 1024);
+    if (e === 31) return f ? NaN : s * Infinity;
+    return s * Math.pow(2, e - 15) * (1 + f / 1024);
+  });
+}
+
+async function analyze(text) {
+  let ids = Array.from(tok.encode(text));
+  const cut = ids.length > MAXTOK; if (cut) ids = ids.slice(0, MAXTOK);
+  const inp = [BOS, ...ids], n = inp.length;
+  const out = await model({
+    input_ids: new TT.Tensor('int64', BigInt64Array.from(inp.map(BigInt)), [1, n]),
+    attention_mask: new TT.Tensor('int64', new BigInt64Array(n).fill(1n), [1, n]),
+  });
+  const lg = out.logits;
+  const { toks, sims } = scorePositions(lg.data, lg.dims[2], inp, NSIM, lg.data instanceof Uint16Array ? h2f : null);
+  try { lg.dispose && lg.dispose(); } catch (e) { }
+  // 日本語は1文字が複数トークンに割れるので、文字が完成するまでまとめる。文の切れ目も数える
+  const groups = [], sentOf = []; let i = 0, k = 0;
+  while (i < ids.length) {
+    let j = i + 1, t = tok.decode(ids.slice(i, j), { skip_special_tokens: false });
+    while (t.includes('\uFFFD') && j < ids.length) { j++; t = tok.decode(ids.slice(i, j), { skip_special_tokens: false }); }
+    let nl = 0; for (let m = i; m < j; m++) { nl -= toks[m].lp; sentOf[m] = k; }
+    groups.push({ text: t, bits: nl / LN2 });
+    if (/[。！？!?\n]|\.(\s|$)/.test(t)) k++;
+    i = j;
+  }
+  return { ...metrics(toks, sentOf), sims, groups, cut };
+}
+
+async function run() {
+  if (!model || busy) return;
+  const text = $('txt').value.trim();
+  if (tok.encode(text).length < 10) { st('もう少し長い文章を入れてください'); return; }
+  busy = true; $('goBtn').disabled = true; st('分析中…（CPU では数十秒かかることがあります）');
+  await new Promise(r => setTimeout(r, 30));
+  try { last = await analyze(text); render(); st('完了（' + DEVNAME[dev] + '）'); }
+  catch (e) { st('エラー：' + (e.message || e)); }
+  busy = false; $('goBtn').disabled = false;
+}
+
+const judgePpl = r => r.ppl < th.pplAi ? 'ai' : r.ppl > th.pplHu ? 'human' : null;
+const judgeD = r => r.curv >= th.dAi ? 'ai' : r.curv <= th.dHu ? 'human' : null;
+const badge = j => '<span class="badge ' + (j || '') + '">' + (j === 'ai' ? 'AI寄り' : j === 'human' ? '人寄り' : '判断できない') + '</span>';
+
+// 実測サンプルを点で並べ、あなたの値を赤い線で示す
+function strip(key, val, lo, hi, log, ticks) {
+  const f = v => log ? Math.log(v) : v;
+  const x = v => 30 + 640 * Math.min(1, Math.max(0, (f(v) - f(lo)) / (f(hi) - f(lo))));
+  const row = { human: 14, claude: 28, qwen: 42 };
+  let s = '<svg viewBox="0 0 700 72"><line x1="30" x2="670" y1="54" y2="54" stroke="#d6dce8"/>';
+  ticks.forEach(t => s += '<text x="' + x(t) + '" y="68" text-anchor="middle">' + t + '</text>');
+  REFS.forEach(r => { if (r[key] != null) s += '<circle cx="' + x(r[key]) + '" cy="' + row[r.label] + '" r="4.5" fill="' + COL[r.label] + '" opacity=".75"><title>' + esc(r.name) + '：' + r[key] + '</title></circle>'; });
+  if (val != null) s += '<line x1="' + x(val) + '" x2="' + x(val) + '" y1="4" y2="54" stroke="#ff6b6b" stroke-width="3"/>';
+  return s + '</svg>';
+}
+
+// くじ引きで作った「別の文章」の平均びっくり度の分布と、実際の文章
+function curveSvg(r) {
+  const xs = Array.from(r.sims, s => -s / r.N / LN2), real = -r.lp / r.N / LN2;
+  let lo = real, hi = real; for (const v of xs) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const pad = (hi - lo) * .06 + .05; lo -= pad; hi += pad;
+  const B = 60, h = new Array(B).fill(0);
+  for (const v of xs) h[Math.min(B - 1, Math.floor((v - lo) / (hi - lo) * B))]++;
+  const mx = Math.max(...h), x = v => 30 + 640 * (v - lo) / (hi - lo);
+  let s = '<svg viewBox="0 0 700 140">';
+  h.forEach((c, i) => s += '<rect x="' + (30 + 640 * i / B + .5) + '" y="' + (110 - 90 * c / mx) + '" width="' + (640 / B - 1) + '" height="' + (90 * c / mx) + '" fill="#9db6d8"/>');
+  s += '<line x1="30" x2="670" y1="110" y2="110" stroke="#d6dce8"/>';
+  for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4; s += '<text x="' + x(v) + '" y="124" text-anchor="middle">' + v.toFixed(2) + '</text>'; }
+  const rx = x(real), a = rx < 350 ? 'start' : 'end';
+  s += '<line x1="' + rx + '" x2="' + rx + '" y1="12" y2="110" stroke="#ff6b6b" stroke-width="3"/><text x="' + (rx + (a === 'start' ? 6 : -6)) + '" y="14" text-anchor="' + a + '" style="fill:#b3262a;font-weight:700">実際の文章</text>';
+  return s + '<text x="350" y="138" text-anchor="middle">平均びっくり度（ビット）　左ほど「ありそう」な文章</text></svg>';
+}
+
+function render() {
+  const r = last; if (!r) return;
+  const on = { ppl: $('oPpl').checked, burst: $('oBurst').checked, curve: $('oCurve').checked };
+  const js = []; if (on.ppl) js.push(judgePpl(r)); if (on.curve) js.push(judgeD(r));
+  const ai = js.includes('ai'), hu = js.includes('human'), short = r.N < MINTOK;
+  $('verdict').textContent = short ? '判定しません（文章が短すぎます）' : ai && !hu ? 'AI が書いた文章に多い特徴があります' : hu && !ai ? '人が書いた文章に多い特徴があります' : '判断できません';
+  $('vnote').textContent = (short ? r.N + ' トークンしかありません。' + MINTOK + ' トークン以上にしてください。' :
+    ai && !hu ? '証拠にはなりません。ありふれた話題の人の文でも、こうなることがあります。' :
+    hu && !ai ? 'AI が書いていない保証にはなりません。別の AI の文や、手直しした文は見逃します。' :
+    !js.length ? 'PPL か確率曲線を選ぶと判定します。' : '指標が中間の値か、指標どうしが食い違っています。') + (r.cut ? '（先頭 ' + MAXTOK + ' トークンまでを分析）' : '');
+  let h = '';
+  if (on.ppl) h += '<div class="metric"><div class="top"><span>PPL</span><span class="val">' + r.ppl.toFixed(1) + '</span>' + badge(short ? null : judgePpl(r)) + '<span class="help">' + r.N + ' トークン</span></div>' + strip('ppl', r.ppl, 5, 500, true, [5, 10, 20, 50, 100, 200, 500]) + '</div>';
+  if (on.burst) h += '<div class="metric"><div class="top"><span>バースト性</span><span class="val">' + (r.burst == null ? '—' : r.burst.toFixed(2)) + '</span><span class="badge">参考値（判定に使わない）</span><span class="help">' + (r.burst == null ? '3文以上が必要です' : r.nsent + ' 文のばらつき') + '</span></div>' + strip('burst', r.burst, 0, .4, false, [0, .1, .2, .3, .4]) + '<div class="help">人と AI の点が重なっていて、この値では区別できません。</div></div>';
+  if (on.curve) h += '<div class="metric"><div class="top"><span>確率曲線 d</span><span class="val">' + r.curv.toFixed(2) + '</span>' + badge(short ? null : judgeD(r)) + '</div>' + strip('d', r.curv, -7, 6, false, [-6, -4, -2, 0, 2, 4, 6]) + curveSvg(r) + '</div>';
+  $('metrics').innerHTML = h;
+  $('toks').innerHTML = r.groups.map(g => '<span style="background:rgba(255,107,107,' + Math.min(1, g.bits / 14).toFixed(2) + ')" title="' + g.bits.toFixed(2) + ' ビット">' + esc(g.text) + '</span>').join('');
+  $('result').style.display = $('tokCard').style.display = 'block';
+}
+
+useDevice('webgpu');
+['oPpl', 'oBurst', 'oCurve'].forEach(id => $(id).onchange = render);
+$('loadBtn').onclick = loadModel;
+$('goBtn').onclick = run;
+</script>
+</body>
+</html>

@@ -73,6 +73,8 @@ ADVANCE = {
     "llmchat": "tab(2);hist=[{role:'user',content:'私の名前は太郎です。覚えておいてください。'},{role:'assistant',content:'はい、覚えました。太郎さん、よろしくお願いします。'},{role:'user',content:'私の名前は何ですか？'},{role:'assistant',content:'あなたの名前は太郎さんです。'}];renderChat();var T='';hist.forEach(function(m){T+='<|im_start|>'+m.role+'\\n'+m.content+'<|im_end|>\\n'});document.getElementById('tpl2').textContent=T+'<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n';document.title='Y='+Math.round(document.querySelector('.warn').getBoundingClientRect().top+scrollY);",
     # llmattn：データは docs/data/llmattn.js（事前計算済み）。吹き出しだけ消して、既定の見どころ（第21層・ヘッド14）を撮る
     "llmattn": "document.getElementById('tipOk').click();document.title='Y='+Math.round(document.querySelector('.step:nth-child(2)').getBoundingClientRect().top+scrollY);",
+    # detectppl：モデルは取得しない。サンプル「Qwen3 が書いた作文」の実測値（分布の形は近似）を差し込む
+    "detectppl": "var _r=7;function R(){_r=(_r*16807)%2147483647;return _r/2147483647}var N=167,lp=-Math.log(6.24)*N,mu=lp-4.49*28.5,sims=new Float64Array(1000).map(function(){return mu+28.5*Math.sqrt(-2*Math.log(R()))*Math.cos(6.2832*R())});last={N:N,ppl:6.24,curv:4.49,burst:0.21,nsent:5,lp:lp,sims:sims,groups:[],cut:false};$('oBurst').checked=false;render();document.title='Y='+Math.round(document.getElementById('result').getBoundingClientRect().top+scrollY);",
     # WordNet 系（データ読み込み後に init() が走り終えた状態で実行される）
     "wn": "render('犬');",
     "wnlca": "go('口紅 鉛筆',true);",
@@ -80,8 +82,8 @@ ADVANCE = {
     "wnsunburst": "var id=W['犬'][0];selected=id;hl=new Set(pathOf(id));zoomTo(pathOf(id)[N[id].d-3],true);"
                   "document.getElementById('cv').style.width='600px';resize();",
 }
-ANCHOR_SEL = {"prop": "#s2", "cooc": ".grid", "embed": "#map", "llmppl": ".scale", "llmtoken": ".step:nth-child(2)", "llmembed": ".step:nth-child(5)", "llmnext": ".step:nth-child(3)", "llmattn": ".step:nth-child(2)", "llmchat": ".warn", "hanoi": "#modeViz .layout", "wnlca": "#out .res", "wnsugoroku": "#out"}   # 既定は .layout / .stage 以外を基準にしたい教材
-MARGIN = {"cooc": 4, "eliza": 3, "embed": 128, "llmppl": 4, "llmtoken": 4, "llmembed": 4, "llmnext": 4, "llmattn": 4, "llmchat": 4, "hanoi": -4, "wnsunburst": 4}   # 切り出し位置の余白（既定 12px）
+ANCHOR_SEL = {"detectppl": "#result", "prop": "#s2", "cooc": ".grid", "embed": "#map", "llmppl": ".scale", "llmtoken": ".step:nth-child(2)", "llmembed": ".step:nth-child(5)", "llmnext": ".step:nth-child(3)", "llmattn": ".step:nth-child(2)", "llmchat": ".warn", "hanoi": "#modeViz .layout", "wnlca": "#out .res", "wnsugoroku": "#out"}   # 既定は .layout / .stage 以外を基準にしたい教材
+MARGIN = {"detectppl": 4, "cooc": 4, "eliza": 3, "embed": 128, "llmppl": 4, "llmtoken": 4, "llmembed": 4, "llmnext": 4, "llmattn": 4, "llmchat": 4, "hanoi": -4, "wnsunburst": 4}   # 切り出し位置の余白（既定 12px）
 EXTRA = {"sat": 80}   # 撮影ウィンドウを切り出しより高くする（最下端の右側が白く抜ける描画不具合の回避）
 ANCHOR_TOP = {"logic", "adder", "tm"}   # 再生ボタンが無い対話型：先頭から撮る
 
